@@ -1,0 +1,38 @@
+# CODEOWNERS — who is automatically requested to review a pull request.
+# Docs: https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+#
+# ── How to edit ──────────────────────────────────────────────────────────────
+# Each line is:  <path pattern>  <owner> [<owner> ...]
+#   * Owners are GitHub users (@user) or teams (@org/team).
+#   * `*` matches everything; a trailing `/` matches a directory tree.
+#   * The LAST matching pattern wins, so keep specific rules below general ones.
+#   * Replace @mr-baviskar below with the real maintainers/teams for this repo.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Default owner for anything not matched by a more specific rule.
+*                             @mr-baviskar
+
+# ── CI / automation ──────────────────────────────────────────────────────────
+/.github/                     @mr-baviskar
+/*.json                       @mr-baviskar
+
+# ── Infrastructure as code (Terraform) ───────────────────────────────────────
+/environments/                @mr-baviskar
+/modules/                     @mr-baviskar
+/bootstrap/                   @mr-baviskar
+/.tflint.hcl                  @mr-baviskar
+/checkov.yaml                 @mr-baviskar
+
+# ── Node / Express API ───────────────────────────────────────────────────────
+/src/app/                     @mr-baviskar
+/api/                         @mr-baviskar
+
+# ── Frontend (Vite + React SPA) ──────────────────────────────────────────────
+/src/                         @mr-baviskar
+/public/                      @mr-baviskar
+/index.html                   @mr-baviskar
+
+# ── Container / deployment ───────────────────────────────────────────────────
+/Dockerfile                   @mr-baviskar
+/docker-compose.yml           @mr-baviskar
+/vercel.json                  @mr-baviskar

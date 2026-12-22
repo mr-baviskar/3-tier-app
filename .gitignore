@@ -1,0 +1,51 @@
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.env.local
+
+# Playwright / test artifacts
+playwright-report/
+test-results/
+blob-report/
+.playwright/
+
+# Lighthouse CI artifacts
+.lighthouseci/
+
+# Vercel
+.vercel
+
+# Terraform
+.terraform/
+**/.terraform/
+.terraform-build/
+**/.terraform-build/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

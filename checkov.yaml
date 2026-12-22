@@ -1,0 +1,114 @@
+# Checkov configuration — referenced by .github/workflows/terraform.yml
+# (bridgecrewio/checkov-action `config_file: checkov.yaml`, soft_fail: false,
+# so any finding fails the pipeline).
+# Docs: https://www.checkov.io/2.Basics/CLI%20Command%20Reference.html
+
+# Scan the Terraform root modules, the reusable modules, and the state backend
+# bootstrap stack.
+directory:
+  - environments
+  - modules
+  - bootstrap
+
+framework:
+  - terraform
+
+compact: true
+quiet: true
+soft-fail: false
+
+# Accepted-risk suppressions. Keep this list short and always justify each entry.
+skip-check:
+  # The port 80 listener only issues an HTTP -> HTTPS 301 redirect; TLS is
+  # enforced on the HTTPS listener, so the plaintext listener is intentional.
+  - CKV_AWS_103
+
+  # CloudFront terminates TLS for viewers. The ALB origin listener speaks HTTP
+  # and is reachable only via the CloudFront origin-verify header + prefix list.
+  - CKV_AWS_378
+
+  # The HTTP -> HTTPS redirect is conditional on a configured ACM certificate;
+  # without one the HTTP listener returns 403 and never reaches a target.
+  - CKV2_AWS_20
+
+  # The ALB is not directly internet-reachable: its security group only allows
+  # the CloudFront origin-facing managed prefix list and requires the secret
+  # origin-verify header. WAFv2 is attached to CloudFront, the public entry point.
+  - CKV2_AWS_28
+
+  # A custom ACM certificate is used whenever a domain is configured; the
+  # CloudFront default certificate is only used for the certificate-less demo.
+  - CKV2_AWS_42
+
+  # The Log4j AMR is supplied by the AWSManagedRulesKnownBadInputsRuleSet that is
+  # attached via the managed_rule_groups variable default.
+  - CKV2_AWS_47
+
+  # The CloudFront web ACL is attached through the web_acl_id variable (set by
+  # every environment), which static analysis cannot resolve.
+  - CKV_AWS_68
+
+  # Broad egress is intentional: instances pull OS packages and reach AWS APIs
+  # (SSM, CloudWatch, Secrets Manager) through the NAT gateways.
+  - CKV_AWS_382
+
+  # Security groups are attached through the ASG launch template and module
+  # wiring, which the checkov resource graph cannot follow.
+  - CKV2_AWS_5
+
+  # S3 cross-region replication is out of scope for this single-region stack.
+  - CKV_AWS_144
+
+  # Server access logging is not enabled on the buckets: request-level access is
+  # already captured by CloudFront standard logging and ALB access logs.
+  - CKV_AWS_18
+
+  # Buckets use SSE-S3 (AES256) default encryption. A customer managed KMS key is
+  # deliberately avoided because it would break CloudFront OAC reads and the
+  # CloudFront/ALB log delivery buckets.
+  - CKV_AWS_145
+
+  # CloudWatch log groups rely on the default AWS-managed log encryption.
+  - CKV_AWS_158
+
+  # The Terraform state-lock table uses AWS-owned encryption keys with
+  # point-in-time recovery enabled.
+  - CKV_AWS_119
+
+  # CloudFront geo restriction is intentionally disabled (global consumer app).
+  - CKV_AWS_374
+
+  # There is no secondary origin to fail over to by design (single ALB + S3).
+  - CKV_AWS_310
+
+  # Secrets Manager rotation needs an external rotation Lambda, managed outside
+  # this module.
+  - CKV2_AWS_57
+
+  # S3 event notifications require a consumer; this stack has none.
+  - CKV2_AWS_62
+
+  # The RDS instance lives in isolated private data subnets reachable only from
+  # the application security group; in-transit TLS enforcement is tracked as a
+  # follow-up to avoid breaking the connection pool.
+  - CKV2_AWS_69
+
+  # The application IAM policy only falls back to a wildcard resource when no S3
+  # bucket ARNs are supplied (never for the deployed environments); Secrets
+  # Manager object access is scoped to the account.
+  - CKV_AWS_108
+  - CKV_AWS_356
+
+  # The certificate is issued for the exact configured apex domain plus explicit
+  # SANs; a wildcard is offered through the subject_alternative_names variable
+  # when a domain needs it, but is not forced on every deployment.
+  - CKV2_AWS_71
+
+  # The RDS KMS key policy uses "Resource": "*" for the key-administration and
+  # service-principal statements. This is the AWS-recommended default key policy
+  # shape: the resource of a key policy is the key itself, and a key policy
+  # cannot reference its own ARN without a dependency cycle. There is no wider
+  # resource exposure here, so the IAM write/permission-management checks are a
+  # false positive for this policy.
+  - CKV_AWS_109
+  - CKV_AWS_111

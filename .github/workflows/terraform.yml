@@ -1,0 +1,247 @@
+name: Terraform CI/CD
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Pipeline
+#   validate  fmt, per-environment init/validate, tflint, checkov   (always)
+#   plan      OIDC-authenticated `terraform plan` per env           (PR + main)
+#   apply     OIDC-authenticated `terraform apply` per env          (main only)
+#
+# AWS access uses GitHub OIDC — there are NO long-lived AWS keys anywhere in
+# this repository. Create an IAM role whose trust policy allows the GitHub
+# OIDC provider for this repo, then store its ARN and the region as repository
+# *variables* (not secrets) so the plan/apply jobs can be gated on their
+# presence and fork PRs still pass `validate`:
+#
+#   Settings → Secrets and variables → Actions → Variables
+#     AWS_ROLE_ARN = arn:aws:iam::<account-id>:role/<role-name>
+#     AWS_REGION   = us-east-1
+#
+# Example IAM trust policy (scope the subject to this repository):
+#   {
+#     "Version": "2012-10-17",
+#     "Statement": [{
+#       "Effect": "Allow",
+#       "Principal": {
+#         "Federated": "arn:aws:iam::<account-id>:oidc-provider/token.actions.githubusercontent.com"
+#       },
+#       "Action": "sts:AssumeRoleWithWebIdentity",
+#       "Condition": {
+#         "StringEquals": {
+#           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
+#         },
+#         "StringLike": {
+#           "token.actions.githubusercontent.com:sub": "repo:mr-baviskar/3-tier-app:*"
+#         }
+#       }
+#     }]
+#   }
+#
+# Action versions are pinned to major tags; Dependabot (.github/dependabot.yml)
+# bumps them automatically.
+# ─────────────────────────────────────────────────────────────────────────────
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# Least privilege by default; jobs that need more raise it locally.
+permissions:
+  contents: read
+
+# Serialise runs per ref so two applies can never race on the same state.
+concurrency:
+  group: terraform-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Pinned Terraform (>= 1.9); Dependabot keeps the pin fresh.
+  TF_VERSION: "1.9.8"
+  TF_IN_AUTOMATION: "true"
+
+jobs:
+  validate:
+    name: Validate / Lint / Security
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Terraform fmt (recursive, check)
+        run: terraform fmt -check -recursive
+
+      - name: Terraform init + validate (dev, staging, prod)
+        run: |
+          set -euo pipefail
+          for env in dev staging prod; do
+            echo "::group::terraform init & validate (${env})"
+            terraform -chdir="environments/${env}" init -backend=false -input=false
+            terraform -chdir="environments/${env}" validate
+            echo "::endgroup::"
+          done
+
+      - name: Set up TFLint
+        uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: v0.53.0
+
+      - name: TFLint init
+        run: tflint --init
+        env:
+          # Allows TFLint to fetch its ruleset plugins from GitHub.
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: TFLint run
+        run: tflint --recursive --format compact
+
+      - name: Checkov security scan
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          config_file: checkov.yaml
+          soft_fail: false
+
+  plan:
+    name: Plan (${{ matrix.environment }})
+    needs: validate
+    # Gate: only run when the OIDC role variable exists, so fork/bot PRs that
+    # cannot assume the role still finish green after `validate`.
+    if: ${{ vars.AWS_ROLE_ARN != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write      # mint the OIDC token that AWS trusts
+      contents: read
+      pull-requests: write # post/update the plan comment on the PR
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [dev, staging, prod]
+    defaults:
+      run:
+        working-directory: environments/${{ matrix.environment }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-session-name: gha-terraform-plan-${{ matrix.environment }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Terraform init
+        run: terraform init -input=false
+
+      - name: Terraform plan
+        run: terraform plan -no-color -lock=false -input=false -out=tfplan
+
+      - name: Render plan output
+        run: terraform show -no-color tfplan > plan.txt
+
+      - name: Upload plan artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfplan-${{ matrix.environment }}
+          path: environments/${{ matrix.environment }}/tfplan
+          retention-days: 5
+          if-no-files-found: error
+
+      - name: Post plan to pull request
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/github-script@v7
+        env:
+          TF_ENV: ${{ matrix.environment }}
+          PLAN_FILE: environments/${{ matrix.environment }}/plan.txt
+        with:
+          script: |
+            const fs = require('fs');
+            const env = process.env.TF_ENV;
+            const planFile = process.env.PLAN_FILE;
+            let plan = fs.existsSync(planFile)
+              ? fs.readFileSync(planFile, 'utf8')
+              : 'No plan output was produced.';
+            const MAX = 60000;
+            if (plan.length > MAX) {
+              plan = `… output truncated, see the \`tfplan-${env}\` workflow artifact …\n\n${plan.slice(-MAX)}`;
+            }
+            const marker = `<!-- terraform-plan:${env} -->`;
+            const body =
+              `${marker}\n### Terraform plan — \`${env}\`\n\n` +
+              `<details><summary>Show plan output</summary>\n\n\`\`\`hcl\n${plan}\n\`\`\`\n\n</details>`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const { data: comments } = await github.rest.issues.listComments({
+              owner, repo, issue_number, per_page: 100,
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+
+  apply:
+    name: Apply (${{ matrix.environment }})
+    needs: plan
+    # Only on merges to main (or a manual dispatch), and only when OIDC is set.
+    if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && vars.AWS_ROLE_ARN != '' }}
+    runs-on: ubuntu-latest
+    # Human approval gate (configure required reviewers on this environment).
+    environment: production
+    permissions:
+      id-token: write
+      contents: read
+    concurrency:
+      group: terraform-apply-${{ matrix.environment }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [dev, staging, prod]
+    defaults:
+      run:
+        working-directory: environments/${{ matrix.environment }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-session-name: gha-terraform-apply-${{ matrix.environment }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Download plan artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: tfplan-${{ matrix.environment }}
+          path: environments/${{ matrix.environment }}
+
+      - name: Terraform init
+        run: terraform init -input=false
+
+      - name: Terraform apply
+        run: terraform apply -auto-approve -input=false tfplan

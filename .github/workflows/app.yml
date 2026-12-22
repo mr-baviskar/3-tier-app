@@ -1,0 +1,90 @@
+name: Application CI
+
+# Lint, unit-test, build, container-scan and health-check the Node/Express API
+# + Vite/React SPA that ship together in the Docker image.
+#
+# Action versions are pinned to major tags; Dependabot bumps them.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-test-build:
+    name: Lint / Test / Build / Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build container image
+        run: docker build -t three-tier-app:ci .
+
+      - name: Scan container image (Trivy)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: three-tier-app:ci
+          scan-type: image
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: 1
+          ignore-unfixed: true
+
+      - name: Start container and verify /api/health
+        run: |
+          set -euo pipefail
+          docker run -d --name app-ci -p 8080:8080 \
+            -e NODE_ENV=production -e PORT=8080 three-tier-app:ci
+          for attempt in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/health || true)
+            if [ "$code" = "200" ]; then
+              echo "Health endpoint returned 200 after ${attempt} attempt(s)."
+              curl -s http://127.0.0.1:8080/api/health
+              exit 0
+            fi
+            echo "attempt ${attempt}: got '${code}', retrying in 2s..."
+            sleep 2
+          done
+          echo "::error::/api/health did not return 200 within the timeout"
+          docker logs app-ci || true
+          exit 1
+
+      - name: Container logs (on failure)
+        if: ${{ failure() }}
+        run: docker logs app-ci || true
+
+      - name: Remove container
+        if: ${{ always() }}
+        run: docker rm -f app-ci || true

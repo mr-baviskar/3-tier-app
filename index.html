@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#121413" />
+    <title>AWS Three-Tier Console</title>
+    <meta
+      name="description"
+      content="Operations console for an AWS three-tier architecture: CloudWatch metrics, an interactive topology, a Terraform module explorer, environment comparison and cost analysis — connected to your own account with a read-only role."
+    />
+    <link rel="canonical" href="https://three-tier-app.vercel.app/welcome" />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AWS Three-Tier Console" />
+    <meta property="og:title" content="AWS Three-Tier Console — understand and operate your architecture" />
+    <meta
+      property="og:description"
+      content="CloudWatch metrics, an interactive topology, Terraform modules, cost analysis and a live API sandbox — plus a secure, read-only connection to your own AWS account."
+    />
+    <meta property="og:url" content="https://three-tier-app.vercel.app/welcome" />
+    <meta property="og:image" content="https://three-tier-app.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="AWS Three-Tier Console — an operations console for a three-tier AWS architecture" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AWS Three-Tier Console — understand and operate your architecture" />
+    <meta
+      name="twitter:description"
+      content="CloudWatch metrics, an interactive topology, Terraform modules, cost analysis and an API sandbox — in one console."
+    />
+    <meta name="twitter:image" content="https://three-tier-app.vercel.app/og-image.png" />
+
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+    <link rel="alternate icon" href="/icons/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/icon.svg" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="3-Tier Console" />
+    <!-- Type uses the platform UI font stack (see tailwind.config.js): no
+         third-party stylesheet, so nothing render-blocks and there is no
+         font-swap layout shift. -->
+    <!-- External, same-origin theme bootstrap keeps the strict CSP happy while
+         still applying the persisted theme before first paint (no flash). -->
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

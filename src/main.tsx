@@ -1,0 +1,48 @@
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Toaster } from 'sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import type { CSSProperties } from 'react';
+import { AuthProvider } from '@/lib/auth';
+import App from './App';
+import './index.css';
+
+// Dev-only layout audit helper — exposes `window.__auditOverflow()`.
+// Tree-shaken out of production builds (see src/scripts/overflow-audit.ts).
+if (import.meta.env.DEV) void import('./scripts/overflow-audit');
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 30_000 },
+  },
+});
+
+ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
+  <React.StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider delayDuration={150}>
+        <AuthProvider>
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+          <Toaster
+            position="bottom-right"
+            closeButton
+            theme="system"
+            duration={5000}
+            visibleToasts={3}
+            offset={{ bottom: 'calc(env(safe-area-inset-bottom) + 5rem)', right: '16px' }}
+            mobileOffset={{ bottom: 'calc(env(safe-area-inset-bottom) + 5rem)', left: '16px', right: '16px' }}
+            toastOptions={{
+              className: 't3-toast',
+              classNames: { closeButton: 't3-toast-close' },
+            }}
+            style={{ '--width': 'min(420px, calc(100vw - 32px))' } as CSSProperties}
+          />
+        </AuthProvider>
+      </TooltipProvider>
+    </QueryClientProvider>
+  </React.StrictMode>,
+);
