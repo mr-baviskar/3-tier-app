@@ -164,7 +164,7 @@ jobs:
 
       - name: Post plan to pull request
         if: ${{ github.event_name == 'pull_request' }}
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           TF_ENV: ${{ matrix.environment }}
           PLAN_FILE: environments/${{ matrix.environment }}/plan.txt
