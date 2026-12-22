@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ── Stage 1: build the frontend ──────────────────────────────
-FROM node:22.22-alpine3.24 AS web
+FROM node:26.15-alpine3.24 AS web
 WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm ci
@@ -9,13 +9,13 @@ COPY . .
 RUN npm run build
 
 # ── Stage 2: production dependencies only ────────────────────
-FROM node:22.22-alpine3.24 AS deps
+FROM node:26.15-alpine3.24 AS deps
 WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 # ── Stage 3: minimal runtime ─────────────────────────────────
-FROM node:22.22-alpine3.24 AS runner
+FROM node:26.15-alpine3.24 AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=8080
