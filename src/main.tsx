@@ -13,6 +13,22 @@ import './index.css';
 // Tree-shaken out of production builds (see src/scripts/overflow-audit.ts).
 if (import.meta.env.DEV) void import('./scripts/overflow-audit');
 
+// Vite raises `vite:preloadError` when a lazily-imported chunk fails to load.
+// The usual cause in production is a redeploy: a stale tab still asks for a
+// chunk hash that no longer exists, and the SPA rewrite answers with HTML, so
+// the module import fails and the route would otherwise go blank. Reload once
+// to pick up the new build; the ErrorBoundary covers anything that remains.
+window.addEventListener('vite:preloadError', () => {
+  const key = 't3:preload-reloaded';
+  if (sessionStorage.getItem(key)) return;
+  try {
+    sessionStorage.setItem(key, '1');
+  } catch {
+    /* private mode: fall through to the reload anyway */
+  }
+  window.location.reload();
+});
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 30_000 },

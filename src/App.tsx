@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { ProtectedRoute, FullPageLoader } from '@/components/auth/ProtectedRoute';
+import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/hooks/useTheme';
 import { useIdleTimeout } from '@/hooks/useIdleTimeout';
@@ -45,9 +46,14 @@ function RouteFallback() {
   );
 }
 
-/** Suspense wrapper so every lazy route shares the same loading skeleton. */
+/** Suspense + error boundary so every lazy route shares the same loading
+ *  skeleton and a failed chunk import shows a recoverable page, not a blank one. */
 function page(element: React.ReactNode) {
-  return <Suspense fallback={<RouteFallback />}>{element}</Suspense>;
+  return (
+    <ErrorBoundary>
+      <Suspense fallback={<RouteFallback />}>{element}</Suspense>
+    </ErrorBoundary>
+  );
 }
 
 /**
