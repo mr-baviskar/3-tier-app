@@ -82,9 +82,9 @@ export function CookieConsent() {
     <div
       role="region"
       aria-label="Cookie notice"
-      className="fixed inset-x-3 bottom-3 z-50 animate-fade-in motion-reduce:animate-none md:inset-x-auto md:bottom-4 md:left-1/2 md:w-[400px] md:max-w-[calc(100vw-2rem)] md:-translate-x-1/2"
+      className="pointer-events-none fixed inset-x-0 bottom-3 z-50 flex justify-center px-3 md:bottom-4"
     >
-      <div className="rounded-lg border border-border bg-surface p-4 shadow-pop">
+      <div className="pointer-events-auto w-full max-w-[400px] animate-fade-in rounded-lg border border-border bg-surface p-4 shadow-pop motion-reduce:animate-none">
         <div className="flex items-start gap-3">
           <span
             aria-hidden
