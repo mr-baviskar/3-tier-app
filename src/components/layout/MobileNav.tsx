@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { ACCOUNT_ITEMS, BOTTOM_NAV_ITEMS, NAV_ITEMS, OPS_ITEMS, type NavItem } from '@/lib/nav';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 
-const DOCS_ITEMS = NAV_ITEMS.filter((i) => i.path === '/docs');
+const DOCS_ITEMS = NAV_ITEMS.filter((i) => i.path === '/docs' || i.path === '/manual');
 
 /** Hide the bottom bar while the on-screen keyboard is open. */
 function useKeyboardOpen() {

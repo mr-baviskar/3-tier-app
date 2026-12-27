@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
-import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
+import { ProtectedRoute, FullPageLoader } from '@/components/auth/ProtectedRoute';
+import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/hooks/useTheme';
 import { useIdleTimeout } from '@/hooks/useIdleTimeout';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -22,6 +23,7 @@ const SecurityPage = lazy(() => import('@/pages/SecurityPage'));
 const LogsPage = lazy(() => import('@/pages/LogsPage'));
 const DeploymentsPage = lazy(() => import('@/pages/DeploymentsPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
+const UserManualPage = lazy(() => import('@/pages/UserManualPage'));
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage'));
 const SignupPage = lazy(() => import('@/pages/auth/SignupPage'));
 const ForgotPasswordPage = lazy(() => import('@/pages/auth/ForgotPasswordPage'));
@@ -46,6 +48,22 @@ function RouteFallback() {
 /** Suspense wrapper so every lazy route shares the same loading skeleton. */
 function page(element: React.ReactNode) {
   return <Suspense fallback={<RouteFallback />}>{element}</Suspense>;
+}
+
+/**
+ * Always-available 404. Signed-out visitors get a chrome-less page so an
+ * unknown URL resolves to a real "not found" instead of being swallowed by the
+ * login redirect; signed-in operators get it inside the console shell.
+ */
+function NotFoundRoute() {
+  const { status } = useAuth();
+  if (status === 'loading') return <FullPageLoader />;
+  if (status === 'unauthenticated') return page(<NotFoundPage standalone />);
+  return (
+    <ProtectedRoute>
+      <AppShell>{page(<NotFoundPage />)}</AppShell>
+    </ProtectedRoute>
+  );
 }
 
 export default function App() {
@@ -84,11 +102,15 @@ export default function App() {
         <Route path="deployments" element={page(<DeploymentsPage />)} />
         <Route path="docs" element={page(<DocsPage />)} />
         <Route path="docs/aws" element={page(<DocsAwsPage />)} />
+        <Route path="manual" element={page(<UserManualPage />)} />
         <Route path="dashboard" element={page(<DashboardPage />)} />
         <Route path="connect-aws" element={page(<ConnectAwsPage />)} />
         <Route path="settings" element={page(<SettingsPage />)} />
-        <Route path="*" element={page(<NotFoundPage />)} />
       </Route>
+
+      {/* Catch-all is public: an unknown URL always resolves to a real 404
+          (chrome-less when signed out, inside the console when signed in). */}
+      <Route path="*" element={<NotFoundRoute />} />
     </Routes>
   );
 }

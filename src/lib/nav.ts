@@ -4,6 +4,7 @@ import {
   Layers,
   Code2,
   BookOpen,
+  BookMarked,
   Gauge,
   PlugZap,
   Settings,
@@ -31,13 +32,14 @@ export const NAV_ITEMS: NavItem[] = [
   { path: '/environments', label: 'Environments', shortLabel: 'Envs', icon: Layers, description: 'Compare environments & estimate cost' },
   { path: '/source', label: 'Source', shortLabel: 'Source', icon: Code2, description: 'Source code viewer & API sandbox' },
   { path: '/docs', label: 'Docs', shortLabel: 'Docs', icon: BookOpen, description: 'Guides, playbooks & onboarding' },
+  { path: '/manual', label: 'User Manual', shortLabel: 'Manual', icon: BookMarked, description: 'Interactive guide to using the console' },
 ];
 
 /**
- * The mobile bottom bar shows at most 5 slots. Docs is reachable from the
- * "More" sheet, so it is excluded here (4 dests + More = 5).
+ * The mobile bottom bar shows at most 5 slots. Docs and the User Manual are
+ * reachable from the "More" sheet, so they are excluded here (4 dests + More = 5).
  */
-export const BOTTOM_NAV_ITEMS: NavItem[] = NAV_ITEMS.filter((i) => i.path !== '/docs');
+export const BOTTOM_NAV_ITEMS: NavItem[] = NAV_ITEMS.filter((i) => i.path !== '/docs' && i.path !== '/manual');
 
 /** Operations surfaces — secondary nav, surfaced in the sidebar and mobile sheet. */
 export const OPS_ITEMS: NavItem[] = [

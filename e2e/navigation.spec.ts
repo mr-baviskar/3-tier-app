@@ -8,6 +8,7 @@ const ROUTES: { path: string; heading: string }[] = [
   { path: '/environments', heading: 'Multi-Environment Dashboard' },
   { path: '/source', heading: 'Source & API Sandbox' },
   { path: '/docs', heading: 'Documentation & Knowledge Base' },
+  { path: '/manual', heading: 'User Manual' },
 ];
 
 test.describe('Routing and layout', () => {
@@ -35,11 +36,10 @@ test.describe('Routing and layout', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Documentation & Knowledge Base' })).toBeVisible();
   });
 
-  test('unknown route falls back to the console from the SPA shell', async ({ page }) => {
+  test('unknown route shows the 404 page from inside the console shell', async ({ page }) => {
     const response = await page.goto('/this/route/does-not-exist');
     expect(response?.status()).toBe(200);
-    // The SPA shell loads and the router redirects unknown paths to the console.
-    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
   });
 
   test('primary navigation links move between sections', async ({ page }) => {
@@ -86,5 +86,13 @@ test.describe('Auth gate', () => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/welcome$/);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  });
+
+  test('an unknown route shows a public 404 instead of the login redirect', async ({ page }) => {
+    await seedApp(page);
+    await page.goto('/this/route/does-not-exist');
+    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to home' })).toBeVisible();
   });
 });

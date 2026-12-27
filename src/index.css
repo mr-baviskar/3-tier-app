@@ -123,22 +123,24 @@
     background: rgb(var(--c-brand) / 0.22);
   }
 
+  /*
+   * Scrollbars are hidden across the whole project. Content still scrolls
+   * (wheel, touch, keyboard, drag) — only the visible track/thumb is removed,
+   * so the flat, chrome-less look is preserved on every surface. Firefox uses
+   * `scrollbar-width`; Chromium/Safari/Edge use the `::-webkit-scrollbar` rules.
+   */
+  html {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* legacy Edge / IE */
+  }
+  * {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* legacy Edge / IE */
+  }
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: rgb(var(--c-border));
-    border-radius: 999px;
-    border: 2px solid transparent;
-    background-clip: content-box;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgb(var(--c-muted) / 0.5);
-    background-clip: content-box;
+    width: 0;
+    height: 0;
+    display: none; /* WebKit / Blink */
   }
 }
 

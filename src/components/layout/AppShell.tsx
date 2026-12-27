@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAppStore } from '@/store/useAppStore';
 import { Container } from '@/components/common/Container';
@@ -10,7 +10,7 @@ import { KeyboardShortcuts } from './KeyboardShortcuts';
 import { OnboardingTour } from './OnboardingTour';
 import { ACCOUNT_ITEMS, ALL_NAV_ITEMS, OPS_ITEMS } from '@/lib/nav';
 
-const GOTO: Record<string, string> = { c: '/', t: '/topology', m: '/modules', e: '/environments', s: '/source', d: '/docs', l: '/logs', x: '/costs' };
+const GOTO: Record<string, string> = { c: '/', t: '/topology', m: '/modules', e: '/environments', s: '/source', d: '/docs', l: '/logs', x: '/costs', u: '/manual' };
 
 /**
  * Accurate browser-tab titles per console route. Centralised here so every
@@ -30,6 +30,7 @@ const TITLE_BY_PATH: Record<string, string> = {
   '/deployments': 'Deployments',
   '/docs': 'Docs',
   '/docs/aws': 'Connecting AWS',
+  '/manual': 'User Manual',
   '/dashboard': 'Dashboard',
   '/connect-aws': 'Connections',
   '/settings': 'Settings',
@@ -40,7 +41,7 @@ function isTyping(el: EventTarget | null) {
   return !!node && (node.tagName === 'INPUT' || node.tagName === 'TEXTAREA' || node.isContentEditable);
 }
 
-export function AppShell() {
+export function AppShell({ children }: { children?: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const setCommandOpen = useAppStore((s) => s.setCommandOpen);
@@ -127,6 +128,7 @@ export function AppShell() {
               )}
             </nav>
             <Outlet />
+            {children}
           </Container>
         </main>
         <footer className="border-t border-border pb-[calc(4rem+env(safe-area-inset-bottom)+1.5rem)] pt-6 md:pb-6">

@@ -10,7 +10,7 @@ const PUBLIC_ROUTES = ['/welcome', '/login', '/signup', '/forgot-password', '/re
  * Console routes — the primary console destinations plus the AWS setup guide.
  * These sit behind the auth gate, so they are rendered with a seeded session.
  */
-const CONSOLE_ROUTES = ['/', '/topology', '/modules', '/environments', '/source', '/docs', '/docs/aws'];
+const CONSOLE_ROUTES = ['/', '/topology', '/modules', '/environments', '/source', '/docs', '/docs/aws', '/manual'];
 
 /**
  * Account routes — also gated, and asserted to stay on their own URL.

@@ -11,6 +11,7 @@ const SHORTCUTS: { keys: string; label: string }[] = [
   { keys: 'g then e', label: 'Go to Environments' },
   { keys: 'g then s', label: 'Go to Source' },
   { keys: 'g then d', label: 'Go to Docs' },
+  { keys: 'g then u', label: 'Go to User Manual' },
   { keys: 'g then x', label: 'Go to Cost Explorer' },
   { keys: 'g then l', label: 'Go to Logs' },
   { keys: '⌘ / Ctrl + Enter', label: 'Send request (API sandbox)' },
