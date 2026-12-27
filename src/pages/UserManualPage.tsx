@@ -8,7 +8,9 @@ import {
   Check,
   Code2,
   Coins,
+  Gauge,
   Home,
+  KeyRound,
   Keyboard,
   Layers,
   LayoutDashboard,
@@ -28,6 +30,7 @@ import {
 import { PageHeader } from '@/components/common/PageHeader';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Container } from '@/components/common/Container';
+import { CodeBlock } from '@/components/common/CodeBlock';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -52,6 +55,7 @@ const CHECKLIST: ChecklistStep[] = [
   { id: 'connect', label: 'Connect a read-only AWS account', description: 'Link an account using a cross-account IAM role.', to: '/connect-aws' },
   { id: 'console', label: 'Open the Console overview', description: 'Read live metrics, health and real resources.', to: '/' },
   { id: 'topology', label: 'Review the Topology', description: 'See how the three tiers connect end to end.', to: '/topology' },
+  { id: 'logs', label: 'Enable the optional permissions', description: 'Add the Logs/Security actions to unlock every pane.', to: '/connect-aws' },
   { id: 'settings', label: 'Set your preferences', description: 'Appearance, session timeout and more.', to: '/settings' },
 ];
 
@@ -63,8 +67,12 @@ interface GuideStep {
   toLabel?: string;
 }
 
+type GuideGroup = 'Access & account' | 'Console' | 'Operations' | 'Reference';
+
 interface Guide {
   id: string;
+  /** Section this guide belongs to. */
+  group: GuideGroup;
   /** Short label for the console area this guide belongs to. */
   area: string;
   /** The page the whole guide is about. */
@@ -77,14 +85,64 @@ interface Guide {
   steps: GuideStep[];
 }
 
+/** Order the guide sections render in. */
+const GUIDE_GROUPS: GuideGroup[] = ['Access & account', 'Console', 'Operations', 'Reference'];
+
 /**
- * Detailed, task-by-task walkthroughs. Every step mirrors a real control in the
+ * Detailed, page-by-page walkthroughs. Every step mirrors a real control in the
  * console (labels are quoted verbatim) so a new operator can follow along
  * without guesswork — this is the difference between an overview and a manual.
  */
 const GUIDES: Guide[] = [
+  // ── Access & account ────────────────────────────────────────────────────
+  {
+    id: 'welcome',
+    group: 'Access & account',
+    area: 'Welcome',
+    to: '/welcome',
+    icon: Home,
+    title: 'Start from the Welcome page',
+    summary: 'The public landing page — what it explains and where each button goes.',
+    steps: [
+      { text: 'Open the site; the Welcome (landing) page is the first screen and needs no account.' },
+      { text: 'Read the hero and the three-tier overview to understand what the console does.' },
+      { text: 'Use the top-bar buttons: Sign in goes to the login page, Get started goes to sign-up.', to: '/manual', toLabel: 'This manual' },
+      { text: 'Open User Manual from the header at any time to read these guides before signing up.' },
+    ],
+  },
+  {
+    id: 'signup',
+    group: 'Access & account',
+    area: 'Sign up',
+    to: '/signup',
+    icon: LogIn,
+    title: 'Create your account',
+    summary: 'Register with your email so you can sign in to the console.',
+    steps: [
+      { text: 'Open Sign up from the header (or Get started).' },
+      { text: 'Enter your Full name, Email and Password, then submit the form.' },
+      { text: 'If email verification is enabled, open the message we send and confirm your address; otherwise you go straight in.' },
+      { text: 'Already have an account? Use the “Sign in” link on the form.' },
+    ],
+  },
+  {
+    id: 'signin',
+    group: 'Access & account',
+    area: 'Sign in',
+    to: '/login',
+    icon: LogIn,
+    title: 'Sign in and recover your password',
+    summary: 'Authenticate, or reset the password when you have forgotten it.',
+    steps: [
+      { text: 'Open Sign in and enter your Email and Password, then submit.' },
+      { text: 'No password? Use the magic-link form to get a one-time sign-in link by email.' },
+      { text: 'Forgot your password? Click “Forgot password”, then open the emailed link to set a new one.', to: '/forgot-password' },
+      { text: 'After confirming an email link you land on the Verify email page, which signs you in automatically.', to: '/verify-email' },
+    ],
+  },
   {
     id: 'connect',
+    group: 'Access & account',
     area: 'Connections',
     to: '/connect-aws',
     icon: PlugZap,
@@ -94,13 +152,50 @@ const GUIDES: Guide[] = [
       { text: 'Open Connections from the sidebar (or the Dashboard callout) to start the wizard.' },
       { text: 'Step 1 — “Why connect”: read what the role can read, then press Next.' },
       { text: 'Step 2 — “External ID”: click Copy External ID and keep it handy; it goes into the role trust policy.' },
-      { text: 'Step 3 — “Create the role”: pick CloudFormation (click Open AWS quick-create), Terraform, or the raw Trust policy tab, and create the role in your AWS account.' },
+      { text: 'Step 3 — “Create the role”: pick CloudFormation (click Open AWS quick-create), Terraform, or the raw Trust policy tab, and create the role in your AWS account. See the “AWS setup” tab for the full click-by-click steps.' },
       { text: 'Step 4 — “Paste & test”: paste the Role ARN, choose a Region, and click Test connection. A green “Role is reachable” confirms sts:AssumeRole works.' },
       { text: 'Click Save connection — you land on the Dashboard with the account wired in.' },
     ],
   },
   {
+    id: 'dashboard',
+    group: 'Access & account',
+    area: 'Dashboard',
+    to: '/dashboard',
+    icon: Gauge,
+    title: 'Read the account Dashboard',
+    summary: 'A single-screen health and spend overview for the connected account.',
+    steps: [
+      { text: 'Open Dashboard (Account section of the sidebar).' },
+      { text: 'If nothing is connected yet, read the “No AWS account connected” callout and click Connect AWS.' },
+      { text: 'Read the Status Island banner for the overall health verdict and the per-tier rows beneath it.' },
+      { text: 'Scan the four KPI cards: Avg CPU, Instances, Resources and Cost (month to date).' },
+      { text: 'Study the “CPU utilisation” chart (switch CPU / Network) and the “Resources” and “Cost by service” tables.' },
+      { text: 'Use Re-test to re-check the connection, Refresh to reload everything, or Disconnect to revoke access.' },
+    ],
+  },
+  {
+    id: 'settings',
+    group: 'Access & account',
+    area: 'Settings',
+    to: '/settings',
+    icon: Settings,
+    title: 'Manage your account',
+    summary: 'Profile, appearance, session and account removal.',
+    steps: [
+      { text: 'Open Settings.' },
+      { text: 'Update Full name and click Save changes — email is read-only and shows its verification status.' },
+      { text: 'Pick a theme under “Appearance”: Light, Dark or System.' },
+      { text: 'Set “Automatic sign-out” to Never, After 15 minutes, After 30 minutes, After 1 hour or After 2 hours.' },
+      { text: 'Use Send password reset, Sign out, or Sign out of all devices — signing out asks you to confirm first.' },
+      { text: '“Delete account” (Danger zone) asks for confirmation before removing the account.' },
+    ],
+  },
+
+  // ── Console ─────────────────────────────────────────────────────────────
+  {
     id: 'console',
+    group: 'Console',
     area: 'Console',
     to: '/',
     icon: LayoutDashboard,
@@ -117,6 +212,7 @@ const GUIDES: Guide[] = [
   },
   {
     id: 'topology',
+    group: 'Console',
     area: 'Topology',
     to: '/topology',
     icon: Network,
@@ -133,6 +229,7 @@ const GUIDES: Guide[] = [
   },
   {
     id: 'modules',
+    group: 'Console',
     area: 'Modules',
     to: '/modules',
     icon: Boxes,
@@ -148,6 +245,7 @@ const GUIDES: Guide[] = [
   },
   {
     id: 'environments',
+    group: 'Console',
     area: 'Environments',
     to: '/environments',
     icon: Layers,
@@ -164,6 +262,7 @@ const GUIDES: Guide[] = [
   },
   {
     id: 'source',
+    group: 'Console',
     area: 'Source',
     to: '/source',
     icon: Code2,
@@ -178,8 +277,11 @@ const GUIDES: Guide[] = [
       { text: 'Use Save request to keep it, click a saved request to reload it, or Copy as cURL to reuse it. Only /api/*, /health and /ready on this origin are allowed.' },
     ],
   },
+
+  // ── Operations ──────────────────────────────────────────────────────────
   {
     id: 'costs',
+    group: 'Operations',
     area: 'Cost Explorer',
     to: '/costs',
     icon: Coins,
@@ -190,10 +292,12 @@ const GUIDES: Guide[] = [
       { text: 'Read the summary cards: Spend (period), Top service, Services tracked, Average per service.' },
       { text: 'Study the “Cost by service” bar chart, then the “All services” table (largest first).' },
       { text: 'Download the data with the CSV or JSON buttons.' },
+      { text: 'If the page is empty, make sure Cost Explorer is enabled in your AWS account and ce:GetCostAndUsage is granted (see the “AWS setup” tab).' },
     ],
   },
   {
     id: 'security',
+    group: 'Operations',
     area: 'Security',
     to: '/security',
     icon: ShieldCheck,
@@ -205,11 +309,12 @@ const GUIDES: Guide[] = [
       { text: 'Read the “Findings” card — each finding lists its resource and severity.' },
       { text: 'Check “Network exposure” for security groups and any rules marked public.' },
       { text: 'Scan “RDS posture” and “S3 public access block”, then “Secrets Manager” and “Threat detection”.' },
-      { text: 'Finish with “Service read status” to see which services were readable (ok / Access denied / error / not connected).' },
+      { text: 'Finish with “Service read status” to see which services were readable (ok / Access denied / error / not connected). “Access denied” rows need the optional permissions — see the “AWS setup” tab.' },
     ],
   },
   {
     id: 'logs',
+    group: 'Operations',
     area: 'Logs',
     to: '/logs',
     icon: ScrollText,
@@ -217,14 +322,16 @@ const GUIDES: Guide[] = [
     summary: 'Search CloudWatch log groups and recent events.',
     steps: [
       { text: 'Open Logs.' },
-      { text: 'Pick a log group from the dropdown.' },
+      { text: 'Pick a log group from the dropdown (the first one is selected automatically).' },
       { text: 'Type a filter pattern such as ERROR and press Enter or click Search.' },
       { text: 'Change the window with the 15m / 1h / 6h / 24h / 7d buttons.' },
       { text: 'Read the events table (Time, Stream, Message).' },
+      { text: 'If you see “Could not load logs”, the connected role is missing the two logs: actions — add them in AWS (see the “AWS setup” tab, “Enable CloudWatch Logs”).' },
     ],
   },
   {
     id: 'deployments',
+    group: 'Operations',
     area: 'Deployments',
     to: '/deployments',
     icon: Rocket,
@@ -235,11 +342,14 @@ const GUIDES: Guide[] = [
       { text: 'Review “Workflow configuration” for each workflow’s name, path and state.' },
       { text: 'In “Workflow runs”, read the Workflow, Branch, Event, Status, Actor, Started and Duration columns.' },
       { text: 'Click a run row to expand “Run detail” — its jobs and steps with times — and click again to collapse.' },
-      { text: 'Use View on GitHub to open the run in a new tab.' },
+      { text: 'Use View on GitHub to open the run in a new tab. This page is read-only — it reports pipeline status, it does not trigger or roll back a deploy.' },
     ],
   },
+
+  // ── Reference ───────────────────────────────────────────────────────────
   {
     id: 'docs',
+    group: 'Reference',
     area: 'Docs',
     to: '/docs',
     icon: BookOpen,
@@ -254,19 +364,112 @@ const GUIDES: Guide[] = [
     ],
   },
   {
-    id: 'settings',
-    area: 'Settings',
-    to: '/settings',
-    icon: Settings,
-    title: 'Manage your account',
-    summary: 'Profile, appearance, session and account removal.',
+    id: 'docs-aws',
+    group: 'Reference',
+    area: 'Connecting AWS (reference)',
+    to: '/docs/aws',
+    icon: KeyRound,
+    title: 'Read the AWS connection reference',
+    summary: 'Exactly which permissions the role uses, the trust policy, and how to revoke access.',
     steps: [
-      { text: 'Open Settings.' },
-      { text: 'Update Full name and click Save changes — email is read-only and shows its verification status.' },
-      { text: 'Pick a theme under “Appearance”: Light, Dark or System.' },
-      { text: 'Set “Automatic sign-out” to Never, After 15 minutes, After 30 minutes, After 1 hour or After 2 hours.' },
-      { text: 'Use Send password reset, Sign out, or Sign out of all devices — signing out asks you to confirm first.' },
-      { text: '“Delete account” (Danger zone) asks for confirmation before removing the account.' },
+      { text: 'Open Docs → “Connecting your AWS account” (also linked inside the Connect AWS wizard).' },
+      { text: 'Read the four cards — No access keys, Read-only, External ID, Revocable — for the security model.' },
+      { text: 'Copy the Console AWS account ID and your External ID into your role’s trust policy.' },
+      { text: 'Read “Permissions used” for the exact read-only actions the console needs.' },
+      { text: 'Follow “How to revoke access” to delete the role/stack and disconnect the console when you are done.' },
+    ],
+  },
+];
+
+/** Required vs optional AWS actions — mirrors the role policy the console generates. */
+const REQUIRED_ACTIONS = [
+  'sts:GetCallerIdentity',
+  'cloudwatch:GetMetricData, ListMetrics',
+  'ec2:Describe* (instances, VPCs, subnets, security groups, …)',
+  'autoscaling:DescribeAutoScalingGroups, DescribeAutoScalingInstances',
+  'elasticloadbalancing:DescribeLoadBalancers, DescribeTargetGroups, DescribeTargetHealth',
+  'rds:DescribeDBInstances, DescribeDBClusters',
+  'ce:GetCostAndUsage',
+];
+
+const OPTIONAL_ACTIONS = [
+  'logs:DescribeLogGroups, logs:FilterLogEvents — unlocks the Logs page',
+  's3:ListAllMyBuckets, GetBucketLocation, GetBucketVersioning, GetBucketPublicAccessBlock — S3 posture',
+  'secretsmanager:ListSecrets — Secrets Manager card',
+  'securityhub:DescribeHub, GetFindings — Security Hub findings',
+  'guardduty:ListDetectors, GetDetector — Threat detection',
+  'cloudwatch:GetMetricStatistics, DescribeAlarms — extra CloudWatch panels',
+  'ce:GetCostForecast, GetDimensionValues — cost forecast',
+];
+
+/** The exact JSON to paste when editing the optional statement by hand. */
+const LOGS_POLICY_JSON = `{
+  "Sid": "OptionalReadOnly",
+  "Effect": "Allow",
+  "Action": [
+    "logs:DescribeLogGroups",
+    "logs:FilterLogEvents"
+  ],
+  "Resource": "*"
+}`;
+
+interface Problem {
+  id: string;
+  title: string;
+  symptom: string;
+  fixes: string[];
+}
+
+/** Symptom → fix. Every entry points at the real cause the console reports. */
+const PROBLEMS: Problem[] = [
+  {
+    id: 'blank',
+    title: 'A page is blank or went white',
+    symptom: 'The URL loads but the screen is empty, usually right after a deploy.',
+    fixes: [
+      'Hard-refresh the tab (Ctrl + Shift + R, or ⌘ + Shift + R on a Mac) to pull the new build.',
+      'If it still fails, the app shows “This page didn’t load” with a Reload button — click Reload.',
+      'Close the tab and reopen the URL; a stale cache is the usual cause.',
+    ],
+  },
+  {
+    id: 'logs-denied',
+    title: 'Logs says “Could not load logs”',
+    symptom: 'The Logs page shows a permission error even though the account is connected.',
+    fixes: [
+      'The connected role is missing two actions: logs:DescribeLogGroups and logs:FilterLogEvents.',
+      'Add them in AWS — see the “AWS setup” tab, “Enable CloudWatch Logs”, and follow the click-by-click steps.',
+      'Return to the app and press Refresh on the Logs page.',
+    ],
+  },
+  {
+    id: 'access-denied',
+    title: '“Access denied” on Security / empty S3',
+    symptom: 'Some cards on the Security page (and S3) read nothing.',
+    fixes: [
+      'Those panes need the optional actions, not just the required set.',
+      'Attach one more managed policy or add the optional actions to your role policy (see the “AWS setup” tab).',
+      'Read “Service read status” on the Security page to see exactly which service was denied.',
+    ],
+  },
+  {
+    id: 'no-resources',
+    title: '“No resources found” everywhere',
+    symptom: 'Metrics and resource tables are empty although the account is connected.',
+    fixes: [
+      'Check the Region — the console reads one region at a time; confirm it matches where your resources live.',
+      'Confirm the account actually has EC2 / ASG / ELB / RDS resources in that region.',
+      'Re-test the connection from the Dashboard to be sure sts:AssumeRole still succeeds.',
+    ],
+  },
+  {
+    id: 'signed-out',
+    title: 'I was signed out automatically',
+    symptom: 'The console returns to the login page after a period of inactivity.',
+    fixes: [
+      'This is the idle-timeout safety feature.',
+      'Adjust it under Settings → “Automatic sign-out” (Never up to 2 hours).',
+      'Sign back in — your saved connection and preferences remain.',
     ],
   },
 ];
@@ -278,6 +481,10 @@ const SHORTCUTS: { keys: string; label: string }[] = [
   { keys: 'g then c', label: 'Go to Console' },
   { keys: 'g then t', label: 'Go to Topology' },
   { keys: 'g then m', label: 'Go to Modules' },
+  { keys: 'g then e', label: 'Go to Environments' },
+  { keys: 'g then s', label: 'Go to Source' },
+  { keys: 'g then x', label: 'Go to Cost Explorer' },
+  { keys: 'g then l', label: 'Go to Logs' },
   { keys: 'g then d', label: 'Go to Docs' },
   { keys: 'g then u', label: 'Go to this User Manual' },
 ];
@@ -301,12 +508,17 @@ const FAQ: { id: string; q: string; a: string }[] = [
   {
     id: 'find',
     q: 'How do I find a page quickly?',
-    a: 'Open the command palette with ⌘ / Ctrl + K and type any page, module or document — or use the “g then …” shortcuts listed in the Keyboard tab.',
+    a: 'Open the command palette with ⌘ / Ctrl + K and type any page, module or document — or use the “g then …” shortcuts listed in the Shortcuts tab.',
   },
   {
     id: 'timeout',
     q: 'Why was I signed out automatically?',
     a: 'For safety, the console signs you out after a period of inactivity. You can adjust the idle timeout under Settings → Automatic sign-out.',
+  },
+  {
+    id: 'logs-perm',
+    q: 'Why does the Logs page ask for more permissions?',
+    a: 'Logs is optional: reading CloudWatch Logs needs logs:DescribeLogGroups and logs:FilterLogEvents, which are not in the required set. Add them to your role — the “AWS setup” tab shows the exact steps.',
   },
 ];
 
@@ -369,7 +581,7 @@ export default function UserManualPage({ standalone = false }: { standalone?: bo
     <div className="space-y-6">
       <PageHeader
         title="User Manual"
-        description="Step-by-step instructions for every part of the console — what to do, where to do it, and how."
+        description="Every page of the console, step by step — what to do, where to do it, and how."
         badge={<Badge tone="brand">Interactive</Badge>}
         actions={
           standalone ? undefined : (
@@ -390,10 +602,16 @@ export default function UserManualPage({ standalone = false }: { standalone?: bo
               Getting started
             </TabsTrigger>
             <TabsTrigger value="guides" className="whitespace-nowrap">
-              How-to guides
+              Page-by-page
+            </TabsTrigger>
+            <TabsTrigger value="aws" className="whitespace-nowrap">
+              AWS setup
+            </TabsTrigger>
+            <TabsTrigger value="fix" className="whitespace-nowrap">
+              Troubleshooting
             </TabsTrigger>
             <TabsTrigger value="keys" className="whitespace-nowrap">
-              Keyboard
+              Shortcuts
             </TabsTrigger>
             <TabsTrigger value="faq" className="whitespace-nowrap">
               FAQ
@@ -486,7 +704,9 @@ export default function UserManualPage({ standalone = false }: { standalone?: bo
                 <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden />
                 <div>
                   <p className="text-sm font-medium text-fg">New here? Work through the how-to guides.</p>
-                  <p className="text-xs text-muted">Each guide lists the exact buttons and steps for one part of the console.</p>
+                  <p className="text-xs text-muted">
+                    The Page-by-page tab has a guide for every screen; each lists the exact buttons and steps.
+                  </p>
                 </div>
               </div>
               <Link
@@ -499,7 +719,7 @@ export default function UserManualPage({ standalone = false }: { standalone?: bo
           </Card>
         </TabsContent>
 
-        {/* ── How-to guides ───────────────────────────────────────────── */}
+        {/* ── Page-by-page guides ─────────────────────────────────────── */}
         <TabsContent value="guides" className="space-y-5">
           <div className="relative max-w-md">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
@@ -521,63 +741,262 @@ export default function UserManualPage({ standalone = false }: { standalone?: bo
               action={{ label: 'Clear search', onClick: () => setQuery('') }}
             />
           ) : (
-            <Accordion allowMultiple>
-              {guides.map((guide) => (
-                <AccordionItem
-                  key={guide.id}
-                  id={guide.id}
-                  title={
-                    <span className="flex items-center gap-3">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-brand/10 text-brand" aria-hidden>
-                        <guide.icon className="h-4 w-4" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-sm font-medium text-fg">{guide.title}</span>
-                        <span className="block text-xs font-normal text-muted">{guide.summary}</span>
-                      </span>
-                    </span>
-                  }
-                >
-                  <div className="pt-1">
-                    <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">
-                      Where: <span className="text-muted">{guide.area}</span>
-                    </p>
-                    <ol className="space-y-3">
-                      {guide.steps.map((step, i) => (
-                        <li key={step.text} className="flex gap-3">
-                          <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-surface-2 text-[11px] font-semibold text-fg">
-                            {i + 1}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-sm text-muted">{step.text}</p>
-                            {step.to && (
-                              <Link
-                                to={step.to}
-                                className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-brand transition duration-fast hover:underline focus-ring"
-                              >
-                                {step.toLabel ?? 'Open'} <ArrowRight className="h-3 w-3" aria-hidden />
-                              </Link>
-                            )}
-                          </div>
-                        </li>
-                      ))}
-                    </ol>
-                    <div className="mt-4 border-t border-border/60 pt-3">
-                      <Link
-                        to={guide.to}
-                        className="inline-flex items-center gap-1 text-sm font-medium text-brand transition duration-fast hover:underline focus-ring"
-                      >
-                        Open {guide.area} <ArrowRight className="h-4 w-4" aria-hidden />
-                      </Link>
+            <div className="space-y-6">
+              {GUIDE_GROUPS.map((group) => {
+                const inGroup = guides.filter((guide) => guide.group === group);
+                if (inGroup.length === 0) return null;
+                return (
+                  <section key={group} className="space-y-2">
+                    <div className="flex items-center gap-3">
+                      <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">{group}</h2>
+                      <span className="h-px flex-1 bg-border" aria-hidden />
+                      <Badge tone="neutral">{inGroup.length}</Badge>
                     </div>
-                  </div>
-                </AccordionItem>
-              ))}
-            </Accordion>
+
+                    <Accordion allowMultiple className="rounded-lg border border-border bg-surface px-4">
+                      {inGroup.map((guide) => (
+                        <AccordionItem
+                          key={guide.id}
+                          id={guide.id}
+                          title={
+                            <span className="flex items-center gap-3">
+                              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-brand/10 text-brand" aria-hidden>
+                                <guide.icon className="h-4 w-4" />
+                              </span>
+                              <span className="min-w-0">
+                                <span className="block text-sm font-medium text-fg">{guide.title}</span>
+                                <span className="block text-xs font-normal text-muted">{guide.summary}</span>
+                              </span>
+                            </span>
+                          }
+                        >
+                          <div className="pt-1">
+                            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">
+                              Where: {guide.area}
+                            </p>
+                            <ol className="space-y-3">
+                              {guide.steps.map((step, i) => (
+                                <li key={step.text} className="flex gap-3">
+                                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-surface-2 text-[11px] font-semibold text-fg">
+                                    {i + 1}
+                                  </span>
+                                  <div className="min-w-0">
+                                    <p className="text-sm text-muted">{step.text}</p>
+                                    {step.to && (
+                                      <Link
+                                        to={step.to}
+                                        className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-brand transition duration-fast hover:underline focus-ring"
+                                      >
+                                        {step.toLabel ?? 'Open'} <ArrowRight className="h-3 w-3" aria-hidden />
+                                      </Link>
+                                    )}
+                                  </div>
+                                </li>
+                              ))}
+                            </ol>
+                            <div className="mt-4 border-t border-border/60 pt-3">
+                              <Link
+                                to={guide.to}
+                                className="inline-flex items-center gap-1 text-sm font-medium text-brand transition duration-fast hover:underline focus-ring"
+                              >
+                                Open {guide.area} <ArrowRight className="h-4 w-4" aria-hidden />
+                              </Link>
+                            </div>
+                          </div>
+                        </AccordionItem>
+                      ))}
+                    </Accordion>
+                  </section>
+                );
+              })}
+            </div>
           )}
         </TabsContent>
 
-        {/* ── Keyboard ────────────────────────────────────────────────── */}
+        {/* ── AWS setup ───────────────────────────────────────────────── */}
+        <TabsContent value="aws" className="space-y-5">
+          <Card className="border-brand/30 bg-brand/5">
+            <CardContent className="flex flex-col items-start gap-3 pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <KeyRound className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden />
+                <div>
+                  <p className="text-sm font-medium text-fg">Set the role up once; every page then reads live.</p>
+                  <p className="text-xs text-muted">Follow these steps in the AWS Console, then come back and press Refresh.</p>
+                </div>
+              </div>
+              <Link
+                to="/connect-aws"
+                className="inline-flex h-10 shrink-0 items-center gap-2 rounded-md bg-brand px-4 text-sm font-medium text-brand-fg shadow-card transition duration-fast hover:brightness-110 focus-ring"
+              >
+                Open the wizard <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>1 · Create the read-only role</CardTitle>
+              <CardDescription>Do this once per AWS account. The console never stores keys.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ol className="space-y-3 text-sm text-muted">
+                {[
+                  'In the console, open Connections → Connect AWS; on step 2 click Copy External ID.',
+                  'Choose how to create the role: CloudFormation (click Open AWS quick-create), the Terraform snippet, or build the role by hand from the Trust policy tab.',
+                  'In AWS, the CloudFormation/Terraform option creates an IAM role named ThreeTierConsoleReadOnly with a read-only policy and your External ID.',
+                  'Copy the resulting Role ARN (it looks like arn:aws:iam::<your-account-id>:role/ThreeTierConsoleReadOnly).',
+                  'Back in the console step 4, paste the Role ARN, pick your Region, click Test connection until it reads green, then Save connection.',
+                ].map((text, i) => (
+                  <li key={i} className="flex gap-3">
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand text-xs font-semibold text-brand-fg">
+                      {i + 1}
+                    </span>
+                    <span className="pt-0.5">{text}</span>
+                  </li>
+                ))}
+              </ol>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>2 · Enable CloudWatch Logs (and the other optional panes)</CardTitle>
+              <CardDescription>
+                The Logs page needs two extra actions. Add them once and the “Could not load logs” error goes away.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-5 text-sm text-muted">
+              <div className="space-y-2">
+                <p className="font-medium text-fg">Method A — easiest (attach an AWS-managed policy)</p>
+                <ol className="space-y-3">
+                  {[
+                    'Open the AWS Console, search IAM, and open IAM.',
+                    'In the left menu under Access management, open Roles.',
+                    'Search for ThreeTierConsoleReadOnly and open it. (If the name differs, use the role from the ARN shown in the console’s Connections page.)',
+                    'On the role, open the Permissions tab, click Add permissions, then Attach policies.',
+                    'Search CloudWatchLogsReadOnlyAccess, tick its checkbox, then click Add permissions.',
+                    'Return to the app, open Logs, and press Refresh — the log groups and events now load.',
+                  ].map((text, i) => (
+                    <li key={i} className="flex gap-3">
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-surface-2 text-xs font-semibold text-fg">
+                        {i + 1}
+                      </span>
+                      <span className="pt-0.5">{text}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              <div className="space-y-2 border-t border-border/60 pt-5">
+                <p className="font-medium text-fg">Method B — add the two actions to your existing policy</p>
+                <ol className="space-y-3">
+                  {[
+                    'Open the role → Permissions tab → click the ThreeTierConsoleReadOnly policy → Edit.',
+                    'Find the “OptionalReadOnly” statement and add the two logs: actions below (keep any actions already there).',
+                    'Click Next, then Save changes, and press Refresh on the app’s Logs page.',
+                  ].map((text, i) => (
+                    <li key={i} className="flex gap-3">
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-surface-2 text-xs font-semibold text-fg">
+                        {i + 1}
+                      </span>
+                      <span className="pt-0.5">{text}</span>
+                    </li>
+                  ))}
+                </ol>
+                <CodeBlock code={LOGS_POLICY_JSON} lang="json" filename="logs-permissions.json" maxHeight="18rem" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>3 · Permissions the console uses</CardTitle>
+              <CardDescription>Only Get / List / Describe calls — the role can never change anything.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Required (always)</p>
+                <ul className="space-y-1.5 text-sm text-muted">
+                  {REQUIRED_ACTIONS.map((a) => (
+                    <li key={a} className="flex gap-2">
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-hidden />
+                      <span className="font-mono text-xs">{a}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Optional (unlock more panes)</p>
+                <ul className="space-y-1.5 text-sm text-muted">
+                  {OPTIONAL_ACTIONS.map((a) => (
+                    <li key={a} className="flex gap-2">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />
+                      <span className="text-xs">{a}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-brand" aria-hidden /> 4 · Revoke access later
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ol className="space-y-3 text-sm text-muted">
+                {[
+                  'Delete the CloudFormation stack you created (for example ThreeTierConsoleReadOnly) — this removes the IAM role.',
+                  'If you built it with Terraform, run terraform destroy on that module.',
+                  'In the console, open Connections and choose Disconnect to clear the stored role ARN.',
+                  'Verify: authentication for the role now fails and the console returns to the empty “Connect AWS” state.',
+                ].map((text, i) => (
+                  <li key={i} className="flex gap-3">
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-surface-2 text-xs font-semibold text-fg">
+                      {i + 1}
+                    </span>
+                    <span className="pt-0.5">{text}</span>
+                  </li>
+                ))}
+              </ol>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* ── Troubleshooting ─────────────────────────────────────────── */}
+        <TabsContent value="fix">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <LifeBuoy className="h-4 w-4 text-muted" aria-hidden />
+                <CardTitle>Troubleshooting</CardTitle>
+              </div>
+              <CardDescription>Common problems — and the exact fix for each.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Accordion allowMultiple>
+                {PROBLEMS.map((problem) => (
+                  <AccordionItem key={problem.id} id={problem.id} title={problem.title} subtitle={problem.symptom}>
+                    <ol className="space-y-3">
+                      {problem.fixes.map((fix, i) => (
+                        <li key={i} className="flex gap-3">
+                          <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-surface-2 text-[11px] font-semibold text-fg">
+                            {i + 1}
+                          </span>
+                          <span>{fix}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* ── Shortcuts ───────────────────────────────────────────────── */}
         <TabsContent value="keys">
           <Card>
             <CardHeader>
