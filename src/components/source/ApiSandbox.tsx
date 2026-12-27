@@ -9,9 +9,39 @@ import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
 import { CodeBlock } from '@/components/common/CodeBlock';
 import { CopyButton } from '@/components/common/CopyButton';
+import { env } from '@/lib/env';
 
 const METHODS = ['GET', 'POST', 'PUT', 'DELETE'] as const;
 type Method = (typeof METHODS)[number];
+
+/**
+ * The sandbox may only call the app's OWN API surface — never an arbitrary
+ * host. This blocks the sandbox from being repurposed as a generic open proxy
+ * (SSRF-style abuse) while still exercising every real backend endpoint.
+ */
+const APPROVED_PREFIXES = ['/api/', '/health', '/ready'];
+
+function resolveTarget(raw: string): { ok: true; url: string } | { ok: false; reason: string } {
+  const trimmed = raw.trim();
+  if (!trimmed) return { ok: false, reason: 'Enter a URL or path, e.g. /api/info.' };
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost';
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed, env.apiBaseUrl || origin);
+  } catch {
+    return { ok: false, reason: 'That is not a valid URL.' };
+  }
+  const apiOrigin = env.apiBaseUrl ? new URL(env.apiBaseUrl, origin).origin : origin;
+  const appOrigin = typeof window !== 'undefined' ? window.location.origin : origin;
+  if (parsed.origin !== appOrigin && parsed.origin !== apiOrigin) {
+    return { ok: false, reason: `Blocked: only this app's own API origin is allowed (got ${parsed.origin}).` };
+  }
+  if (!APPROVED_PREFIXES.some((p) => parsed.pathname === p.replace(/\/$/, '') || parsed.pathname.startsWith(p))) {
+    return { ok: false, reason: 'Blocked: only approved endpoints (/api/*, /health, /ready) may be called.' };
+  }
+  return { ok: true, url: parsed.toString() };
+}
+
 
 interface HeaderRow {
   id: string;
@@ -77,14 +107,20 @@ export default function ApiSandbox() {
   }, [headers]);
 
   const curl = useMemo(() => buildCurl(method, url, headers, body), [method, url, headers, body]);
+  const target = useMemo(() => (url.trim() ? resolveTarget(url) : null), [url]);
 
   async function send() {
-    if (loading || !url.trim()) return;
+    if (loading) return;
+    const resolved = resolveTarget(url);
+    if (!resolved.ok) {
+      toast.error('Request blocked', { description: resolved.reason });
+      return;
+    }
     setLoading(true);
     setResponse(null);
     const started = performance.now();
     try {
-      const res = await fetch(url, {
+      const res = await fetch(resolved.url, {
         method,
         headers: headersObject,
         body: method === 'GET' || !body.trim() ? undefined : body,
@@ -144,7 +180,9 @@ export default function ApiSandbox() {
       <CardHeader>
         <CardTitle>API sandbox</CardTitle>
         <CardDescription>
-          Build a request against the local Node/Express API. Relative URLs resolve to this app&rsquo;s own origin.
+          Call an approved endpoint on this app&rsquo;s own API (<code className="font-mono">/api/*</code>,{' '}
+          <code className="font-mono">/health</code>, <code className="font-mono">/ready</code>). Arbitrary hosts are
+          blocked, so the sandbox can never be used as an open proxy.
         </CardDescription>
       </CardHeader>
 
@@ -169,7 +207,7 @@ export default function ApiSandbox() {
             onKeyDown={(event) => {
               if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) void send();
             }}
-            placeholder="https://example.com/api/health"
+            placeholder="/api/info"
             aria-label="Request URL"
             inputMode="url"
             autoCapitalize="none"
@@ -177,12 +215,22 @@ export default function ApiSandbox() {
             className={cn(INPUT_CLASS, 'flex-1 font-mono')}
           />
           <Tooltip content="Send the request now (Ctrl/⌘ + Enter)">
-            <Button onClick={() => void send()} disabled={loading} aria-busy={loading}>
+            <Button
+              onClick={() => void send()}
+              disabled={loading || (target !== null && !target.ok)}
+              aria-busy={loading}
+            >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               Send
             </Button>
           </Tooltip>
         </div>
+
+        {target && !target.ok && (
+          <p className="text-xs text-danger" role="alert">
+            {target.reason}
+          </p>
+        )}
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
@@ -260,8 +308,8 @@ export default function ApiSandbox() {
         <p className="text-xs text-muted">
           Press <kbd className="rounded border border-border px-1 font-mono">Ctrl</kbd>/
           <kbd className="rounded border border-border px-1 font-mono">⌘</kbd> +{' '}
-          <kbd className="rounded border border-border px-1 font-mono">Enter</kbd> to send. Relative URLs resolve to this
-          app&rsquo;s own origin; absolute URLs are subject to the browser&rsquo;s CORS policy.
+          <kbd className="rounded border border-border px-1 font-mono">Enter</kbd> to send. Relative paths resolve to
+          this app&rsquo;s own API; requests to any other host are blocked.
         </p>
 
         {response && (

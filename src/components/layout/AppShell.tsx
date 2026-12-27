@@ -12,6 +12,29 @@ import { ACCOUNT_ITEMS, ALL_NAV_ITEMS, OPS_ITEMS } from '@/lib/nav';
 
 const GOTO: Record<string, string> = { c: '/', t: '/topology', m: '/modules', e: '/environments', s: '/source', d: '/docs', l: '/logs', x: '/costs' };
 
+/**
+ * Accurate browser-tab titles per console route. Centralised here so every
+ * page inside the shell sets the tab title — this is what stops the tab from
+ * being left on "Sign in" after authentication. Exact paths win; otherwise the
+ * matching nav item's label is used.
+ */
+const TITLE_BY_PATH: Record<string, string> = {
+  '/': 'Console',
+  '/topology': 'Topology',
+  '/modules': 'Modules',
+  '/environments': 'Environments',
+  '/source': 'Source & API sandbox',
+  '/costs': 'Cost Explorer',
+  '/security': 'Security',
+  '/logs': 'Logs',
+  '/deployments': 'Deployments',
+  '/docs': 'Docs',
+  '/docs/aws': 'Connecting AWS',
+  '/dashboard': 'Dashboard',
+  '/connect-aws': 'Connections',
+  '/settings': 'Settings',
+};
+
 function isTyping(el: EventTarget | null) {
   const node = el as HTMLElement | null;
   return !!node && (node.tagName === 'INPUT' || node.tagName === 'TEXTAREA' || node.isContentEditable);
@@ -28,6 +51,15 @@ export function AppShell() {
   // Scroll to top on route change (no layout shift).
   useEffect(() => {
     window.scrollTo({ top: 0 });
+  }, [location.pathname]);
+
+  // Keep the browser-tab title in sync with the active console route.
+  useEffect(() => {
+    const label =
+      TITLE_BY_PATH[location.pathname] ??
+      ALL_NAV_ITEMS.find((n) => n.path === location.pathname)?.label ??
+      'Console';
+    document.title = `${label} · Three-Tier Console`;
   }, [location.pathname]);
 
   useEffect(() => {

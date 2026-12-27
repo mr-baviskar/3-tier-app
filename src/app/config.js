@@ -52,6 +52,14 @@ const schema = z.object({
   // Secret used to derive a stable, unique External ID per user (HMAC). A
   // default is provided for local use only; set a real secret in prod.
   RATE_LIMIT_SECRET: z.string().default('dev-only-insecure-secret'),
+
+  // GitHub Actions (read-only). The repository whose workflow runs power the
+  // Deployments page. Public repositories need no token; a token raises the
+  // rate limit and unlocks runs for private repos. Nothing is fabricated when
+  // this is unreachable — the page reports the real error.
+  GITHUB_REPO: z.string().default('mr-baviskar/3-tier-app'),
+  GITHUB_TOKEN: z.string().default(''),
+  GITHUB_WORKFLOW_REF: z.string().default(''),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -96,6 +104,11 @@ export const config = Object.freeze({
     url: env.SUPABASE_URL,
     anonKey: env.SUPABASE_ANON_KEY,
     serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+  },
+  github: {
+    repo: env.GITHUB_REPO,
+    token: env.GITHUB_TOKEN,
+    ref: env.GITHUB_WORKFLOW_REF,
   },
   rateLimitSecret: env.RATE_LIMIT_SECRET,
 });

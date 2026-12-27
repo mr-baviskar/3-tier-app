@@ -120,7 +120,7 @@ export default function CostExplorerPage() {
   const chartData = services.slice(0, CHART_LIMIT);
   const restCount = services.length - chartData.length;
   const top = services[0];
-  const averagePerService = total / services.length;
+  const averagePerService = total != null ? total / services.length : null;
 
   function exportCsv() {
     downloadFile(
@@ -175,11 +175,11 @@ export default function CostExplorerPage() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label="Spend (period)"
-          value={formatCurrency(total)}
-          unit={currency}
+          value={total != null ? formatCurrency(total) : '—'}
+          unit={currency ?? undefined}
           icon={<Coins className="h-4 w-4" />}
           tone="brand"
-          hint={`${periodStart} → ${periodEnd}`}
+          hint={total != null ? `${periodStart} → ${periodEnd}` : 'No cost data returned for this period'}
         />
         <StatCard
           label="Top service"
@@ -197,10 +197,10 @@ export default function CostExplorerPage() {
         />
         <StatCard
           label="Average per service"
-          value={formatCurrency(averagePerService)}
+          value={averagePerService != null ? formatCurrency(averagePerService) : '—'}
           icon={<BadgeDollarSign className="h-4 w-4" />}
           tone="neutral"
-          hint="total ÷ services"
+          hint={averagePerService != null ? 'total ÷ services' : 'No cost data'}
         />
       </div>
 

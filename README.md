@@ -70,11 +70,11 @@ shared Suspense skeleton.
 | `/` | protected | **Console** — live CloudWatch EC2 CPU + network metrics for the selected window, an architecture-health accordion derived from the resources the role can read, a KPI grid, and a table of the real EC2 / Auto Scaling / ELB / RDS resources. Empty "Connect AWS" state until a role is linked |
 | `/modules` | protected | Terraform module explorer: search, category filter, and a detail pane with inputs, outputs, dependencies and syntax-highlighted HCL (catalogue served by `/api/modules`) |
 | `/environments` | protected | Compare the dev / staging / prod stacks side by side plus a live cost calculator (served by `/api/environments`) |
-| `/source` | protected | Repository source viewer (serverless entry point, Dockerfile, EC2 bootstrap script) and an **API sandbox** with method/URL/headers/body, response viewer, history and "copy as curl" |
-| `/costs` | protected | Cost Explorer — actual spend by service for the period, read live from `ce:GetCostAndUsage` when connected, with CSV/JSON export; honest empty state otherwise |
-| `/security` | protected | EC2 / ELB / RDS resource counts read from the connected account; states plainly which checks this build does **not** compute. Honest empty state when unconnected |
-| `/logs` | protected | Honest empty state: CloudWatch Logs is not wired up in this build |
-| `/deployments` | protected | Honest empty state: CI/CD runs appear only when a real pipeline is connected |
+| `/source` | protected | Repository source viewer (serverless entry point, Dockerfile, EC2 bootstrap script) and an **API sandbox** (method/path/headers/body, response viewer, history, "copy as curl"). The sandbox only calls this app's own approved endpoints (`/api/*`, `/health`, `/ready`) — arbitrary hosts are blocked (no open proxy / SSRF) |
+| `/costs` | protected | Cost Explorer — **Actual AWS Billing** by service for the period, read live from `ce:GetCostAndUsage` when connected, with CSV/JSON export; honest empty state otherwise. Never conflated with the Estimated Cost Calculator |
+| `/security` | protected | Live security posture from authorized AWS APIs: Security Hub & GuardDuty status, security-group ingress/egress with public rules flagged, RDS public/encrypted/Multi-AZ, S3 public-access-block, Secrets Manager **metadata only** (never values). Each service reports its own read status, so one missing permission does not mark the account disconnected |
+| `/logs` | protected | CloudWatch Logs: log groups and recent events (`logs:DescribeLogGroups`, `logs:FilterLogEvents`) with group picker, filter pattern, time-range chips (15m–7d) and refresh. Honest "logging not configured" / permission states |
+| `/deployments` | protected | GitHub Actions: real workflow **definitions** (labeled *GitHub Configuration*) and real **runs** (labeled *GitHub Run*) with branch, commit, actor, timings, conclusions and per-run jobs/steps. Nothing is simulated; an honest error/empty state is shown when GitHub is unreachable or unconfigured |
 | `/docs` · `/docs/aws` | protected | Guides, playbooks and onboarding, plus the full AWS setup guide (permissions, trust policy, revocation) |
 | `/dashboard` | protected | Account-scoped overview: connection card, health island, KPI cards, CPU/network chart, a resources table and a cost-by-service list — all from the connected role, or a connect CTA when unconnected |
 | `/connect-aws` | protected | 4-step wizard to connect an AWS account via cross-account role + External ID (no access keys) |
@@ -302,19 +302,36 @@ your External ID:
 
 ### Read-only permissions
 
-The role grants **only** the read actions below (from the app's setup guide in
-[`src/pages/DocsAwsPage.tsx`](src/pages/DocsAwsPage.tsx)); there are no write,
-create or delete permissions:
+The role grants **only** read actions, split into **required** (Dashboard,
+Resources, CloudWatch, Topology, Cost) and **optional** (Security Hub / GuardDuty
+panes, S3 posture, Secrets Manager metadata, CloudWatch Logs) so you can start
+with the smallest set and add the rest later. There are no write, create or
+delete permissions. The live source of truth is
+[`src/app/aws-setup.js`](src/app/aws-setup.js) (also served by
+`GET /api/aws/permissions`).
 
-| Service | Actions |
-|---------|---------|
-| STS | `sts:GetCallerIdentity` |
-| CloudWatch | `cloudwatch:GetMetricData`, `GetMetricStatistics`, `DescribeAlarms`, `ListMetrics` |
-| EC2 | `ec2:DescribeInstances`, `DescribeInstanceStatus`, `DescribeTags`, `DescribeRegions` |
-| Auto Scaling | `autoscaling:DescribeAutoScalingGroups`, `DescribeAutoScalingInstances` |
-| Elastic Load Balancing | `elasticloadbalancing:DescribeLoadBalancers`, `DescribeTargetGroups`, `DescribeTargetHealth` |
-| RDS | `rds:DescribeDBInstances`, `DescribeDBClusters` |
-| Cost Explorer | `ce:GetCostAndUsage`, `GetDimensionValues` |
+| Group | Actions |
+|-------|---------|
+| STS (required) | `sts:GetCallerIdentity` |
+| CloudWatch (required) | `cloudwatch:GetMetricData`, `ListMetrics` |
+| EC2 (required) | `ec2:DescribeInstances`, `DescribeInstanceStatus`, `DescribeTags`, `DescribeRegions`, `DescribeAvailabilityZones`, `DescribeVpcs`, `DescribeSubnets`, `DescribeSecurityGroups`, `DescribeNetworkAcls`, `DescribeInternetGateways`, `DescribeNatGateways` |
+| Auto Scaling (required) | `autoscaling:DescribeAutoScalingGroups`, `DescribeAutoScalingInstances` |
+| Elastic Load Balancing (required) | `elasticloadbalancing:DescribeLoadBalancers`, `DescribeListeners`, `DescribeTargetGroups`, `DescribeTargetHealth` |
+| RDS (required) | `rds:DescribeDBInstances`, `DescribeDBClusters` |
+| Cost Explorer (required) | `ce:GetCostAndUsage` |
+| CloudWatch (optional) | `cloudwatch:GetMetricStatistics`, `DescribeAlarms` |
+| Cost Explorer (optional) | `ce:GetCostForecast`, `GetDimensionValues` |
+| S3 (optional) | `s3:ListAllMyBuckets`, `GetBucketLocation`, `GetBucketVersioning`, `GetBucketPublicAccessBlock` |
+| CloudWatch Logs (optional) | `logs:DescribeLogGroups`, `logs:FilterLogEvents` |
+| Secrets Manager (optional) | `secretsmanager:ListSecrets` (metadata only — values are never read) |
+| Security Hub (optional) | `securityhub:DescribeHub`, `GetFindings` |
+| GuardDuty (optional) | `guardduty:ListDetectors`, `GetDetector` |
+
+> **No `AdministratorAccess` and no wildcards except `Resource: "*"`.** Every
+> action is an inventory Describe/List/Get call that AWS does not allow scoping
+> to a specific ARN, so `Resource: "*"` is unavoidable and read-only. The
+> generated trust policy uses `sts:AssumeRole` with an `sts:ExternalId`
+> condition and the console account as the principals.
 
 ### Server environment variables
 
@@ -331,6 +348,9 @@ aborts startup):
 | `RATE_LIMIT_SECRET` | Secret used to derive the per-user External ID (HMAC) |
 | `AUTH_RATE_LIMIT_WINDOW_MS` / `AUTH_RATE_LIMIT_MAX` | Failed auth attempts allowed per IP within the window |
 | `AUTH_LOCKOUT_THRESHOLD` / `AUTH_LOCKOUT_MS` | Failures before a per-account pause, and how long it lasts |
+| `GITHUB_REPO` | `owner/name` whose GitHub Actions runs power `/deployments` (default `mr-baviskar/3-tier-app`) |
+| `GITHUB_TOKEN` | *Server-only* read token for private repos / higher rate limits. Never exposed to the browser |
+| `GITHUB_WORKFLOW_REF` | Optional single workflow ref for `/deployments` |
 
 The actual signing credentials come from the **standard AWS provider chain**
 (server-side env/instance role) — never from a request. Supabase and database

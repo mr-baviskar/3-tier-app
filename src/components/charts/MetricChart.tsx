@@ -18,7 +18,7 @@ import { cn, formatNumber, formatTime } from '@/lib/utils';
 import { AXIS_TICK, GRID_STROKE, TOOLTIP_LABEL_STYLE, TOOLTIP_STYLE } from './palette';
 
 /** A single point: a timestamp plus numeric/string fields read by `series`. */
-export type MetricPoint = { t: string } & Record<string, string | number>;
+export type MetricPoint = { t: string } & Record<string, string | number | null>;
 
 export interface MetricSeriesDef {
   key: string;
@@ -74,7 +74,10 @@ export function MetricChart({
     });
 
   const primary = visible[0];
-  const values = primary ? data.map((d) => Number(d[primary.key])).filter((n) => Number.isFinite(n)) : [];
+  // Ignore null gaps so min/max/current reflect real samples only.
+  const values = primary
+    ? data.map((d) => d[primary.key]).filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
+    : [];
   const summary =
     primary && values.length
       ? {

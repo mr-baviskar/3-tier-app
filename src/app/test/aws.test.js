@@ -104,7 +104,10 @@ describe('data endpoints return an honest empty payload when not connected', () 
     expect(res.body.source).toBe('unconnected');
     expect(res.body.label).toBe('Not connected');
     expect(res.body.points).toEqual([]);
-    expect(res.body.snapshot.instanceCount).toBe(0);
+    // A missing count is null (Unknown), never a fabricated zero.
+    expect(res.body.snapshot.instanceCount).toBeNull();
+    expect(res.body.snapshot.healthyTargets).toBeNull();
+    expect(res.body.snapshot.instanceCount).not.toBe('0');
   });
 
   it('metrics accepts a valid window and rejects an unknown one', async () => {
@@ -116,7 +119,7 @@ describe('data endpoints return an honest empty payload when not connected', () 
     const res = await request(app).get('/api/aws/resources').set(auth()).expect(200);
     expect(res.body.source).toBe('unconnected');
     expect(res.body.label).toBe('Not connected');
-    expect(res.body.counts.ec2).toBe(0);
+    expect(res.body.counts.ec2).toBeNull();
     expect(res.body.resources).toEqual([]);
   });
 
@@ -124,8 +127,45 @@ describe('data endpoints return an honest empty payload when not connected', () 
     const res = await request(app).get('/api/aws/cost').set(auth()).expect(200);
     expect(res.body.source).toBe('unconnected');
     expect(res.body.label).toBe('Not connected');
-    expect(res.body.total).toBe(0);
+    expect(res.body.total).toBeNull();
     expect(res.body.byService).toEqual([]);
+  });
+
+  it('security reports unconnected, not "secure"', async () => {
+    const res = await request(app).get('/api/aws/security').set(auth()).expect(200);
+    expect(res.body.source).toBe('unconnected');
+    expect(res.body.identity).toBeNull();
+    expect(res.body.findings).toEqual([]);
+  });
+
+  it('topology is empty and flagged', async () => {
+    const res = await request(app).get('/api/aws/topology').set(auth()).expect(200);
+    expect(res.body.source).toBe('unconnected');
+    expect(res.body.nodes).toEqual([]);
+    expect(res.body.empty).toBe(true);
+  });
+
+  it('logs reports no groups', async () => {
+    const res = await request(app).get('/api/aws/logs').set(auth()).expect(200);
+    expect(res.body.source).toBe('unconnected');
+    expect(res.body.groups).toEqual([]);
+    expect(res.body.events).toBeNull();
+  });
+
+  it('logs rejects an out-of-range minutes value', async () => {
+    await request(app).get('/api/aws/logs?minutes=99999').set(auth()).expect(400);
+  });
+});
+
+describe('connection refresh / reconnect', () => {
+  it('refresh clears cached reads', async () => {
+    const res = await request(app).get('/api/aws/refresh').set(auth()).expect(200);
+    expect(res.body.ok).toBe(true);
+  });
+
+  it('reconnect reports NOT_CONNECTED when no role is stored', async () => {
+    const res = await request(app).post('/api/aws/reconnect').set(auth()).set(CSRF).expect(404);
+    expect(res.body.error.code).toBe('NOT_CONNECTED');
   });
 });
 

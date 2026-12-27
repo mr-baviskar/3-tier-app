@@ -4,32 +4,68 @@
  * CloudFormation template and a Terraform snippet.
  *
  * Everything is derived from the app's account id + the per-user External ID.
- * The permission set is deliberately read-only and narrow.
+ * The permission set is deliberately read-only and narrow, and is split into
+ * the actions the console needs for every page (required) and the actions that
+ * unlock optional panes such as Security Hub / GuardDuty (optional).
  */
 import { config } from './config.js';
 
-export const READ_ONLY_ACTIONS = [
+/** Needed for Dashboard, Resources, CloudWatch, Topology and Cost. */
+export const REQUIRED_ACTIONS = [
   'sts:GetCallerIdentity',
   'cloudwatch:GetMetricData',
-  'cloudwatch:GetMetricStatistics',
   'cloudwatch:ListMetrics',
-  'cloudwatch:DescribeAlarms',
   'ec2:DescribeInstances',
   'ec2:DescribeInstanceStatus',
   'ec2:DescribeTags',
   'ec2:DescribeRegions',
   'ec2:DescribeAvailabilityZones',
+  'ec2:DescribeVpcs',
+  'ec2:DescribeSubnets',
+  'ec2:DescribeSecurityGroups',
+  'ec2:DescribeNetworkAcls',
+  'ec2:DescribeInternetGateways',
+  'ec2:DescribeNatGateways',
   'autoscaling:DescribeAutoScalingGroups',
   'autoscaling:DescribeAutoScalingInstances',
   'elasticloadbalancing:DescribeLoadBalancers',
+  'elasticloadbalancing:DescribeListeners',
   'elasticloadbalancing:DescribeTargetGroups',
   'elasticloadbalancing:DescribeTargetHealth',
   'rds:DescribeDBInstances',
   'rds:DescribeDBClusters',
   'ce:GetCostAndUsage',
+];
+
+/** Unlock Security (S3 / Secrets Manager / Security Hub / GuardDuty) and Logs. */
+export const OPTIONAL_ACTIONS = [
+  'cloudwatch:GetMetricStatistics',
+  'cloudwatch:DescribeAlarms',
   'ce:GetCostForecast',
   'ce:GetDimensionValues',
+  's3:ListAllMyBuckets',
+  's3:GetBucketLocation',
+  's3:GetBucketVersioning',
+  's3:GetBucketPublicAccessBlock',
+  'logs:DescribeLogGroups',
+  'logs:FilterLogEvents',
+  'secretsmanager:ListSecrets',
+  'securityhub:DescribeHub',
+  'securityhub:GetFindings',
+  'guardduty:ListDetectors',
+  'guardduty:GetDetector',
 ];
+
+/** The full union — kept for the `/api/aws/permissions` endpoint + tests. */
+export const READ_ONLY_ACTIONS = [...REQUIRED_ACTIONS, ...OPTIONAL_ACTIONS];
+
+/**
+ * Every one of these actions operates on account-wide inventory, so IAM cannot
+ * express a tighter resource scope than `*` — AWS only supports `*` for these
+ * Describe/List/Get calls. This wildcard is unavoidable and read-only.
+ */
+export const WILDCARD_NOTE =
+  'Resource is "*" for all actions because AWS does not support scoping Describe/List/Get inventory calls to specific ARNs. The grant is read-only (no Create/Delete/Put/Modify action is included).';
 
 function trustPolicy(appAccountId, externalId) {
   return {
@@ -48,13 +84,17 @@ function trustPolicy(appAccountId, externalId) {
 function permissionPolicy() {
   return {
     Version: '2012-10-17',
-    Statement: [{ Effect: 'Allow', Action: READ_ONLY_ACTIONS, Resource: '*' }],
+    Statement: [
+      { Sid: 'RequiredReadOnly', Effect: 'Allow', Action: REQUIRED_ACTIONS, Resource: '*' },
+      { Sid: 'OptionalReadOnly', Effect: 'Allow', Action: OPTIONAL_ACTIONS, Resource: '*' },
+    ],
   };
 }
 
 function cfnTemplate({ appAccountId, externalId }) {
   const principal = appAccountId || 'APP_ACCOUNT_ID';
-  const actions = READ_ONLY_ACTIONS.map((a) => `                    - ${a}`).join('\n');
+  const required = REQUIRED_ACTIONS.map((a) => `                    - ${a}`).join('\n');
+  const optional = OPTIONAL_ACTIONS.map((a) => `                    - ${a}`).join('\n');
   return `AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
   Read-only, cross-account access for the AWS Three-Tier Console. Creates an IAM
@@ -90,10 +130,16 @@ Resources:
           PolicyDocument:
             Version: '2012-10-17'
             Statement:
-              - Effect: Allow
+              - Sid: RequiredReadOnly
+                Effect: Allow
                 Resource: '*'
                 Action:
-${actions}
+${required}
+              - Sid: OptionalReadOnly
+                Effect: Allow
+                Resource: '*'
+                Action:
+${optional}
 Outputs:
   RoleArn:
     Description: Paste this into the console.
@@ -103,6 +149,8 @@ Outputs:
 
 function terraformSnippet({ appAccountId, externalId }) {
   const principal = appAccountId || 'APP_ACCOUNT_ID';
+  const requiredJson = JSON.stringify(REQUIRED_ACTIONS, null, 4).replace(/\n/g, '\n      ');
+  const optionalJson = JSON.stringify(OPTIONAL_ACTIONS, null, 4).replace(/\n/g, '\n      ');
   return `# Read-only cross-account role for the AWS Three-Tier Console.
 # Creates an IAM role with a unique External ID — no access keys.
 
@@ -133,11 +181,20 @@ resource "aws_iam_role_policy" "readonly" {
 
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [{
-      Effect   = "Allow"
-      Resource = "*"
-      Action   = ${JSON.stringify(READ_ONLY_ACTIONS, null, 4).replace(/\n/g, '\n      ')}
-    }]
+    Statement = [
+      {
+        Sid      = "RequiredReadOnly"
+        Effect   = "Allow"
+        Resource = "*"
+        Action   = ${requiredJson}
+      },
+      {
+        Sid      = "OptionalReadOnly"
+        Effect   = "Allow"
+        Resource = "*"
+        Action   = ${optionalJson}
+      }
+    ]
   })
 }
 
@@ -168,6 +225,9 @@ export function buildSetup({ externalId }) {
     trustPolicy: trustPolicy(appAccountId, externalId),
     permissionPolicy: permissionPolicy(),
     permissions: READ_ONLY_ACTIONS,
+    requiredActions: REQUIRED_ACTIONS,
+    optionalActions: OPTIONAL_ACTIONS,
+    wildcardNote: WILDCARD_NOTE,
     cfnTemplate: template,
     cfnQuickCreateUrl: quickCreateUrl,
     terraformSnippet: terraformSnippet({ appAccountId, externalId }),

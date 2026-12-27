@@ -38,7 +38,7 @@ import { StatusIsland } from '@/components/smoothui/status-island';
 import { AXIS_TICK, CHART_COLORS, GRID_STROKE, TOOLTIP_LABEL_STYLE, TOOLTIP_STYLE } from '@/components/charts/palette';
 import { useAwsConnection, useAwsCost, useAwsMetrics, useAwsResources } from '@/hooks/useAws';
 import { useAuth } from '@/lib/auth';
-import { awsApi, type AwsResourcesResponse } from '@/lib/aws';
+import { awsApi, type AwsMetricsSnapshot, type AwsResourcesResponse } from '@/lib/aws';
 import { formatCurrency, formatNumber, formatTime, relativeTime } from '@/lib/utils';
 
 type Resource = AwsResourcesResponse['resources'][number];
@@ -52,6 +52,75 @@ function pctChange(series: number[]): number | undefined {
   const first = clean[0];
   if (!first) return undefined;
   return ((clean[clean.length - 1] - first) / first) * 100;
+}
+
+/**
+ * Derive an honest health summary. A missing measurement is never treated as
+ * "healthy": 0/0 targets renders as "No resources", and a null average CPU is
+ * omitted rather than shown as 0%. Only a fully-read, non-empty snapshot can
+ * report the green "all healthy" state.
+ */
+function describeHealth(snapshot: AwsMetricsSnapshot | undefined, connected: boolean) {
+  if (!connected) {
+    return {
+      tone: 'info' as const,
+      title: 'AWS account not connected',
+      summary: 'Connect a read-only role to measure architecture health.',
+    };
+  }
+  if (!snapshot) {
+    return { tone: 'busy' as const, title: 'Loading account health', summary: 'Waiting for the metrics API…' };
+  }
+  const { instanceCount, cpuAverage, healthyTargets, unhealthyTargets, totalTargets } = snapshot;
+
+  // Nothing readable at all — say so instead of inventing a state.
+  if (instanceCount === null && totalTargets === null && cpuAverage === null) {
+    return {
+      tone: 'info' as const,
+      title: 'No measurable data',
+      summary: snapshot.metricsError
+        ? `CloudWatch could not be read: ${snapshot.metricsError.message}`
+        : 'No EC2 instances or load-balancer targets were found in the selected region.',
+    };
+  }
+  // Measured, but the account genuinely hosts nothing to watch.
+  if (totalTargets === 0 && (instanceCount === 0 || instanceCount === null)) {
+    return {
+      tone: 'info' as const,
+      title: 'No resources to measure',
+      summary: 'No EC2 instances or registered load-balancer targets exist in this region.',
+    };
+  }
+  if (unhealthyTargets !== null && unhealthyTargets > 0) {
+    return {
+      tone: 'warning' as const,
+      title: 'Application tier degraded',
+      summary: `${unhealthyTargets} unhealthy of ${totalTargets ?? '—'} target(s)${
+        cpuAverage !== null ? ` · CPU ${cpuAverage.toFixed(1)}%` : ''
+      }.`,
+    };
+  }
+  if (cpuAverage !== null && cpuAverage > 85) {
+    return {
+      tone: 'warning' as const,
+      title: 'Capacity pressure',
+      summary: `Average CPU ${cpuAverage.toFixed(1)}% across the window.`,
+    };
+  }
+  if (healthyTargets !== null && totalTargets !== null && totalTargets > 0 && healthyTargets === totalTargets) {
+    return {
+      tone: 'healthy' as const,
+      title: 'All measured tiers healthy',
+      summary: `${healthyTargets}/${totalTargets} targets healthy${
+        cpuAverage !== null ? ` · CPU ${cpuAverage.toFixed(1)}%` : ''
+      }.`,
+    };
+  }
+  return {
+    tone: 'info' as const,
+    title: 'Health unknown',
+    summary: 'Health could not be determined from the available measurements.',
+  };
 }
 
 function ConnectCallout() {
@@ -88,7 +157,7 @@ function MetricsChart({
   loading,
 }: {
   title: string;
-  points: { t: string; cpu: number; networkIn: number; networkOut: number }[];
+  points: { t: string; cpu: number | null; networkIn: number | null; networkOut: number | null }[];
   loading: boolean;
 }) {
   const [tab, setTab] = useState('cpu');
@@ -128,7 +197,10 @@ function MetricsChart({
         labelStyle={TOOLTIP_LABEL_STYLE}
         labelFormatter={(l) => formatTime(String(l))}
         cursor={{ stroke: GRID_STROKE }}
-        formatter={(value, name) => [formatNumber(Number(value), { maximumFractionDigits: 1 }), String(name)]}
+        formatter={(value, name) => [
+          value == null ? 'No data' : formatNumber(Number(value), { maximumFractionDigits: 1 }),
+          String(name),
+        ]}
       />
     </>
   );
@@ -213,39 +285,26 @@ export default function DashboardPage() {
   // Do not render zeroed numbers as if they were measurements.
   const snapshot = unconnectedNote ? undefined : metrics.data?.snapshot;
 
-  // Sparkline feeds derived from the same points the chart renders.
-  const spark = useMemo(
-    () => ({
-      cpu: metrics.data?.points.map((p) => p.cpu) ?? [],
-      networkIn: metrics.data?.points.map((p) => p.networkIn) ?? [],
-      networkOut: metrics.data?.points.map((p) => p.networkOut) ?? [],
-    }),
-    [metrics.data],
-  );
+  // Sparkline feeds derived from the same points the chart renders. Nulls are
+  // dropped: a sparkline of real samples only, never a zero filler.
+  const spark = useMemo(() => {
+    const pts = metrics.data?.points ?? [];
+    const pick = (key: 'cpu' | 'networkIn' | 'networkOut') =>
+      pts.map((p) => p[key]).filter((n): n is number => typeof n === 'number' && Number.isFinite(n));
+    return { cpu: pick('cpu'), networkIn: pick('networkIn'), networkOut: pick('networkOut') };
+  }, [metrics.data]);
 
-  const health = useMemo(() => {
-    if (!connected) {
-      return {
-        tone: 'info' as const,
-        title: 'AWS account not connected',
-        summary: 'Connect a read-only role to measure architecture health.',
-      };
-    }
-    if (!snapshot) return { tone: 'busy' as const, title: 'Loading account health', summary: 'Waiting for the metrics API…' };
-    const under = snapshot.healthyTargets < snapshot.instanceCount;
-    if (under || snapshot.cpuAverage > 85) {
-      return {
-        tone: 'warning' as const,
-        title: under ? 'Application tier degraded' : 'Capacity pressure',
-        summary: `${snapshot.healthyTargets}/${snapshot.instanceCount} healthy targets · CPU ${snapshot.cpuAverage.toFixed(1)}%`,
-      };
-    }
-    return {
-      tone: 'healthy' as const,
-      title: 'All measured tiers healthy',
-      summary: `${snapshot.healthyTargets}/${snapshot.instanceCount} healthy targets · CPU ${snapshot.cpuAverage.toFixed(1)}%`,
-    };
-  }, [snapshot, connected]);
+  const health = useMemo(() => describeHealth(snapshot, connected), [snapshot, connected]);
+
+  // ALB target-health summary that never implies health when it was unreadable.
+  const targets = useMemo(() => {
+    if (!snapshot) return { tone: 'neutral' as const, label: 'no data' };
+    const { healthyTargets, totalTargets, unhealthyTargets } = snapshot;
+    if (totalTargets === null || healthyTargets === null) return { tone: 'neutral' as const, label: 'health unknown' };
+    if (totalTargets === 0) return { tone: 'neutral' as const, label: 'no targets' };
+    const tone = unhealthyTargets && unhealthyTargets > 0 ? ('warning' as const) : ('success' as const);
+    return { tone, label: `${healthyTargets}/${totalTargets} targets healthy` };
+  }, [snapshot]);
 
   return (
     <div className="space-y-6">
@@ -303,13 +362,13 @@ export default function DashboardPage() {
           <ul className="grid gap-1.5">
             <li className="flex items-center justify-between gap-4">
               <span>Application tier · ALB + Auto Scaling</span>
-              <Badge tone={!snapshot ? 'neutral' : snapshot.healthyTargets < snapshot.instanceCount ? 'warning' : 'success'}>
-                {snapshot ? `${snapshot.healthyTargets}/${snapshot.instanceCount} targets healthy` : 'no data'}
-              </Badge>
+              <Badge tone={targets.tone}>{targets.label}</Badge>
             </li>
             <li className="flex items-center justify-between gap-4">
               <span>Average CPU utilisation</span>
-              <span className="tabular-nums text-fg">{snapshot ? `${snapshot.cpuAverage.toFixed(1)} %` : '—'}</span>
+              <span className="tabular-nums text-fg">
+                {snapshot?.cpuAverage != null ? `${snapshot.cpuAverage.toFixed(1)} %` : '—'}
+              </span>
             </li>
             <li className="flex items-center justify-between gap-4">
               <span>AWS account</span>
@@ -322,10 +381,10 @@ export default function DashboardPage() {
       <section aria-label="Key metrics" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
           label="Avg CPU"
-          value={snapshot ? <AnimatedNumber value={snapshot.cpuAverage} decimals={1} /> : '—'}
-          unit="%"
+          value={snapshot?.cpuAverage != null ? <AnimatedNumber value={snapshot.cpuAverage} decimals={1} /> : '—'}
+          unit={snapshot?.cpuAverage != null ? '%' : undefined}
           icon={<Cpu className="h-4 w-4" />}
-          tone={snapshot && snapshot.cpuAverage > 80 ? 'warning' : 'brand'}
+          tone={snapshot?.cpuAverage != null && snapshot.cpuAverage > 80 ? 'warning' : 'brand'}
           loading={metrics.isLoading}
           delta={pctChange(spark.cpu)}
           invertDelta
@@ -333,11 +392,11 @@ export default function DashboardPage() {
         />
         <StatCard
           label="Instances"
-          value={snapshot ? <AnimatedNumber value={snapshot.instanceCount} decimals={0} /> : '—'}
+          value={snapshot?.instanceCount != null ? <AnimatedNumber value={snapshot.instanceCount} decimals={0} /> : '—'}
           icon={<Server className="h-4 w-4" />}
           loading={metrics.isLoading}
-          hint={snapshot ? `${snapshot.healthyTargets} healthy targets` : undefined}
-          tone={snapshot && snapshot.healthyTargets < snapshot.instanceCount ? 'warning' : 'neutral'}
+          hint={targets.label}
+          tone={targets.tone === 'warning' ? 'warning' : 'neutral'}
         />
         <StatCard
           label="Resources"
@@ -346,8 +405,8 @@ export default function DashboardPage() {
           loading={resources.isLoading}
         />
         <StatCard
-          label="30-day cost"
-          value={cost.data ? <AnimatedNumber value={cost.data.total} format={formatCurrency} /> : '—'}
+          label="Cost (month to date)"
+          value={cost.data && cost.data.total != null ? <AnimatedNumber value={cost.data.total} format={formatCurrency} /> : '—'}
           icon={<DollarSign className="h-4 w-4" />}
           loading={cost.isLoading}
         />
@@ -416,9 +475,9 @@ export default function DashboardPage() {
                   <span className="shrink-0 font-medium tabular-nums text-fg">{formatCurrency(row.amount)}</span>
                 </li>
               ))}
-              {cost.data && (
+              {cost.data && cost.data.total != null && (
                 <li className="flex items-center justify-between gap-4 pt-3 text-sm font-semibold">
-                  <span>Total</span>
+                  <span>Total{cost.data.currency ? ` (${cost.data.currency})` : ''}</span>
                   <span className="tabular-nums">{formatCurrency(cost.data.total)}</span>
                 </li>
               )}

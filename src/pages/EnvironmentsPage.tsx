@@ -2,12 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Layers } from 'lucide-react';
 import { api } from '@/lib/api';
+import { useAwsConnection } from '@/hooks/useAws';
 import { useAppStore } from '@/store/useAppStore';
 import { cn, formatCurrency } from '@/lib/utils';
 import { PageHeader } from '@/components/common/PageHeader';
 import { EmptyState, ErrorState } from '@/components/common/EmptyState';
 import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip } from '@/components/ui/tooltip';
 import { EnvCompare } from '@/components/environments/EnvCompare';
@@ -16,6 +17,8 @@ import { CostCalculator } from '@/components/environments/CostCalculator';
 export default function EnvironmentsPage() {
   const pushRecent = useAppStore((s) => s.pushRecent);
   const [selectedIds, setSelectedIds] = useState<string[]>(['dev', 'prod']);
+  const connection = useAwsConnection();
+  const connected = connection.data?.status === 'connected';
 
   useEffect(() => {
     pushRecent({ path: '/environments', label: 'Environments' });
@@ -32,8 +35,15 @@ export default function EnvironmentsPage() {
     <div className="space-y-5">
       <PageHeader
         title="Multi-Environment Dashboard"
-        description="Compare the dev, staging and production stacks side by side and estimate the monthly cost of any configuration change."
-        badge={<Badge tone="brand">dev • staging • prod</Badge>}
+        description="Compare the committed Terraform configuration for dev, staging and production, and estimate the monthly cost of any change. Values reflect the repository's Terraform variables, not live deployments."
+        badge={
+          <span className="flex flex-wrap items-center gap-2">
+            <Badge tone="brand">dev • staging • prod</Badge>
+            <Badge tone="neutral" dot>
+              Terraform Configuration
+            </Badge>
+          </span>
+        }
       />
 
       {query.isError ? (
@@ -75,7 +85,7 @@ export default function EnvironmentsPage() {
                       </span>
                       <div>
                         <p className="text-sm font-semibold text-fg">{env.label}</p>
-                        <Tooltip content="AWS region where this environment runs">
+                        <Tooltip content="AWS region configured for this environment">
                           <p className="font-mono text-xs text-muted">{env.region}</p>
                         </Tooltip>
                       </div>
@@ -89,7 +99,7 @@ export default function EnvironmentsPage() {
                     )}
                   </div>
 
-                  <Tooltip content="Estimated monthly list-price cost for this environment">
+                  <Tooltip content="Estimated monthly list-price cost for this environment — not an actual AWS bill">
                     <p className="mt-3 text-2xl font-semibold tabular-nums text-fg">
                       {formatCurrency(env.params.monthlyCost)}
                       <span className="text-xs font-normal text-muted"> /mo</span>
@@ -105,11 +115,39 @@ export default function EnvironmentsPage() {
                     <dd className="text-right font-mono text-fg">{env.params.rdsClass}</dd>
                     <dt className="text-muted">Multi-AZ</dt>
                     <dd className="text-right font-mono text-fg">{env.params.rdsMultiAz ? 'yes' : 'no'}</dd>
+                    <dt className="text-muted">Source</dt>
+                    <dd className="text-right font-mono text-fg">Terraform</dd>
+                    <dt className="text-muted">Deployment</dt>
+                    <dd className="text-right">
+                      <Tooltip
+                        content={
+                          connected
+                            ? 'Deployment cannot be proven: this console reads committed Terraform configuration, not Terraform state, and cannot map live resources to this environment with confidence.'
+                            : 'Connect a read-only AWS role to attempt deployment verification.'
+                        }
+                      >
+                        <span>
+                          <Badge tone={connected ? 'neutral' : 'warning'}>
+                            {connected ? 'Status unavailable' : 'Unverified'}
+                          </Badge>
+                        </span>
+                      </Tooltip>
+                    </dd>
                   </dl>
                 </Card>
               );
             })}
           </div>
+
+          <Card>
+            <CardContent className="text-xs text-muted">
+              <span className="font-medium text-fg">Configured vs. deployed:</span> the cards above describe the{' '}
+              <span className="font-medium text-fg">committed Terraform configuration</span> for each environment. No
+              environment is shown as deployed unless that can be independently proven — this console does not read
+              Terraform state (which can contain secrets), so deployment status is reported honestly as unverified or
+              unavailable.
+            </CardContent>
+          </Card>
 
           <EnvCompare environments={environments} selectedIds={selectedIds} onToggle={toggle} />
 

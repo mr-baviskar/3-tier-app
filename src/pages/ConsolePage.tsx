@@ -19,7 +19,7 @@ import { cn, relativeTime } from '@/lib/utils';
 import { PageHeader } from '@/components/common/PageHeader';
 import { StatCard } from '@/components/common/StatCard';
 import { ErrorState } from '@/components/common/EmptyState';
-import { MetricChart, type MetricSeriesDef } from '@/components/charts/MetricChart';
+import { MetricChart, type MetricPoint, type MetricSeriesDef } from '@/components/charts/MetricChart';
 import { CHART_COLORS } from '@/components/charts/palette';
 import { AnimatedNumber } from '@/components/smoothui/animated-number';
 import { Badge } from '@/components/ui/badge';
@@ -132,12 +132,40 @@ export default function ConsolePage() {
     return () => window.clearInterval(id);
   }, [hasData, paused, metrics, resources]);
 
-  const points = metrics.data?.points ?? [];
-  const snapshot = metrics.data?.snapshot ?? { cpuAverage: 0, instanceCount: 0, healthyTargets: 0 };
-  const counts = resources.data?.counts ?? { ec2: 0, asg: 0, elb: 0, rds: 0 };
+  const points = useMemo(() => metrics.data?.points ?? [], [metrics.data]);
+  // Never coerce missing measurements to zero: `null` renders as "—"/"No data".
+  const snapshot = metrics.data?.snapshot ?? null;
+  const counts = resources.data?.counts ?? null;
+  const cpuAvg = snapshot?.cpuAverage ?? null;
+  const instanceCount = snapshot?.instanceCount ?? null;
+  const healthyTargets = snapshot?.healthyTargets ?? null;
+  const unhealthyTargets = snapshot?.unhealthyTargets ?? null;
+  const totalTargets = snapshot?.totalTargets ?? null;
 
-  const cpuSpark = useMemo(() => points.map((p) => p.cpu), [points]);
+  const targetTone: 'neutral' | 'success' | 'warning' =
+    totalTargets === null || totalTargets === 0 || healthyTargets === null
+      ? 'neutral'
+      : unhealthyTargets && unhealthyTargets > 0
+        ? 'warning'
+        : 'success';
+
+  const cpuSpark = useMemo(
+    () => points.map((p) => p.cpu).filter((n): n is number => typeof n === 'number' && Number.isFinite(n)),
+    [points],
+  );
   const cpuDelta = useMemo(() => windowDelta(cpuSpark), [cpuSpark]);
+
+  // Chart-safe points: nulls are preserved as gaps (a missing sample is not 0).
+  const chartPoints = useMemo<MetricPoint[]>(
+    () =>
+      points.map((p) => ({
+        t: p.t,
+        cpu: p.cpu ?? null,
+        networkIn: p.networkIn ?? null,
+        networkOut: p.networkOut ?? null,
+      })),
+    [points],
+  );
 
   const updatedLabel = useMemo(
     () => (metrics.dataUpdatedAt ? relativeTime(new Date(metrics.dataUpdatedAt).toISOString()) : 'never'),
@@ -169,7 +197,7 @@ export default function ConsolePage() {
         note:
           elb.length === 0
             ? 'No load balancers found in this region.'
-            : `${elbActive}/${elb.length} load balancer(s) active · ${snapshot.instanceCount} instance(s) running.`,
+            : `${elbActive}/${elb.length} load balancer(s) active · ${instanceCount ?? '—'} instance(s) running.`,
       },
       {
         id: 'data',
@@ -183,7 +211,7 @@ export default function ConsolePage() {
             : `${rdsAvailable}/${rds.length} database(s) available.`,
       },
     ];
-  }, [resources.data, snapshot.instanceCount]);
+  }, [resources.data, instanceCount]);
 
   const overall = useMemo(() => {
     if (tiers.some((t) => t.tone === 'degraded')) return { tone: 'warning' as const, label: 'Degradation detected' };
@@ -353,10 +381,10 @@ export default function ConsolePage() {
           <div className="grid grid-cols-1 gap-3 min-[340px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
             <StatCard
               label="CPU average"
-              value={<AnimatedNumber value={snapshot.cpuAverage} decimals={1} />}
-              unit="%"
+              value={cpuAvg != null ? <AnimatedNumber value={cpuAvg} decimals={1} /> : '—'}
+              unit={cpuAvg != null ? '%' : undefined}
               icon={<Cpu className="h-4 w-4" />}
-              tone={snapshot.cpuAverage > 80 ? 'warning' : 'brand'}
+              tone={cpuAvg != null && cpuAvg > 80 ? 'warning' : 'brand'}
               loading={metrics.isLoading}
               delta={cpuDelta}
               invertDelta
@@ -365,36 +393,36 @@ export default function ConsolePage() {
             />
             <StatCard
               label="Running instances"
-              value={<AnimatedNumber value={snapshot.instanceCount} />}
+              value={instanceCount != null ? <AnimatedNumber value={instanceCount} /> : '—'}
               icon={<Server className="h-4 w-4" />}
               tone="neutral"
               loading={metrics.isLoading}
             />
             <StatCard
               label="Healthy targets"
-              value={<AnimatedNumber value={snapshot.healthyTargets} />}
+              value={healthyTargets != null ? <AnimatedNumber value={healthyTargets} /> : '—'}
               icon={<ShieldCheck className="h-4 w-4" />}
-              tone={snapshot.healthyTargets < snapshot.instanceCount ? 'warning' : 'success'}
+              tone={targetTone}
               loading={metrics.isLoading}
-              hint={snapshot.instanceCount ? `of ${snapshot.instanceCount}` : undefined}
+              hint={totalTargets != null ? `of ${totalTargets}` : 'target health unknown'}
             />
             <StatCard
               label="EC2 instances"
-              value={<AnimatedNumber value={counts.ec2} />}
+              value={counts?.ec2 != null ? <AnimatedNumber value={counts.ec2} /> : '—'}
               icon={<Server className="h-4 w-4" />}
               tone="neutral"
               loading={resources.isLoading}
             />
             <StatCard
               label="Load balancers"
-              value={<AnimatedNumber value={counts.elb} />}
+              value={counts?.elb != null ? <AnimatedNumber value={counts.elb} /> : '—'}
               icon={<Activity className="h-4 w-4" />}
               tone="neutral"
               loading={resources.isLoading}
             />
             <StatCard
               label="RDS databases"
-              value={<AnimatedNumber value={counts.rds} />}
+              value={counts?.rds != null ? <AnimatedNumber value={counts.rds} /> : '—'}
               icon={<Database className="h-4 w-4" />}
               tone="neutral"
               loading={resources.isLoading}
@@ -406,7 +434,7 @@ export default function ConsolePage() {
             <MetricChart
               title="CPU utilisation"
               unit="%"
-              data={points}
+              data={chartPoints}
               series={CPU_SERIES}
               type="area"
               height={180}
@@ -416,7 +444,7 @@ export default function ConsolePage() {
             <MetricChart
               title="Network throughput"
               unit="bytes"
-              data={points}
+              data={chartPoints}
               series={NETWORK_SERIES}
               type="line"
               height={180}
@@ -430,8 +458,8 @@ export default function ConsolePage() {
             <CardHeader>
               <CardTitle>Resources in {metrics.data?.region ?? 'this region'}</CardTitle>
               <CardDescription>
-                Read live from EC2, Auto Scaling, Elastic Load Balancing and RDS. Counts: {counts.ec2} EC2 ·{' '}
-                {counts.asg} ASG · {counts.elb} ELB · {counts.rds} RDS.
+                Read live from EC2, Auto Scaling, Elastic Load Balancing and RDS. Counts: {counts?.ec2 ?? '—'} EC2 ·{' '}
+                {counts?.asg ?? '—'} ASG · {counts?.elb ?? '—'} ELB · {counts?.rds ?? '—'} RDS.
               </CardDescription>
             </CardHeader>
             <CardContent>

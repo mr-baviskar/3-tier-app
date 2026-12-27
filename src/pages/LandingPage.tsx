@@ -229,6 +229,11 @@ export default function LandingPage() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menuPanelRef = useRef<HTMLDivElement>(null);
 
+  // Accurate browser-tab title for the public landing page.
+  useEffect(() => {
+    document.title = 'AWS Three-Tier Console — understand and operate your architecture';
+  }, []);
+
   // Tuck a soft shadow under the header once the page has been scrolled, so the
   // bar separates from the content without a heavy always-on border.
   useEffect(() => {
