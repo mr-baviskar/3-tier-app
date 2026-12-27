@@ -265,7 +265,7 @@ const GUIDES: Guide[] = [
       { text: 'Update Full name and click Save changes — email is read-only and shows its verification status.' },
       { text: 'Pick a theme under “Appearance”: Light, Dark or System.' },
       { text: 'Set “Automatic sign-out” to Never, After 15 minutes, After 30 minutes, After 1 hour or After 2 hours.' },
-      { text: 'Use Send password reset, Sign out, or Sign out of all devices.' },
+      { text: 'Use Send password reset, Sign out, or Sign out of all devices — signing out asks you to confirm first.' },
       { text: '“Delete account” (Danger zone) asks for confirmation before removing the account.' },
     ],
   },

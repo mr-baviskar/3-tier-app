@@ -57,6 +57,8 @@ export default function SettingsPage() {
   const [signingOutAll, setSigningOutAll] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  /** Which sign-out action the user is confirming, if any. */
+  const [signOutConfirm, setSignOutConfirm] = useState<null | 'one' | 'all'>(null);
 
   useEffect(() => {
     document.title = 'Settings · Three-Tier Console';
@@ -269,11 +271,11 @@ export default function SettingsPage() {
                 Send password reset
               </Button>
             </Tooltip>
-            <Button variant="outline" onClick={onSignOut}>
+            <Button variant="outline" onClick={() => setSignOutConfirm('one')}>
               <LogOut className="h-4 w-4" /> Sign out
             </Button>
             <Tooltip content="End your session on every device, not just this one">
-              <Button variant="outline" onClick={onSignOutEverywhere} disabled={signingOutAll}>
+              <Button variant="outline" onClick={() => setSignOutConfirm('all')} disabled={signingOutAll}>
                 {signingOutAll ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
@@ -315,6 +317,40 @@ export default function SettingsPage() {
             <Button variant="danger" onClick={onDelete} disabled={deleting}>
               {deleting && <Loader2 className="h-4 w-4 animate-spin" />}
               Delete account
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={signOutConfirm !== null}
+        onOpenChange={(next) => {
+          if (!next) setSignOutConfirm(null);
+        }}
+      >
+        <DialogContent>
+          <DialogTitle className="text-base font-semibold">
+            {signOutConfirm === 'all' ? 'Sign out of all devices?' : 'Sign out?'}
+          </DialogTitle>
+          <DialogDescription className="mt-1 text-sm text-muted">
+            {signOutConfirm === 'all'
+              ? 'This ends your session on every device, not just this one. You’ll need to sign in again.'
+              : 'You’ll need to sign in again to reach the console.'}
+          </DialogDescription>
+          <div className="mt-5 flex justify-end gap-2">
+            <DialogClose asChild>
+              <Button variant="outline">Cancel</Button>
+            </DialogClose>
+            <Button
+              variant="danger"
+              onClick={() => {
+                const which = signOutConfirm;
+                setSignOutConfirm(null);
+                if (which === 'all') void onSignOutEverywhere();
+                else if (which === 'one') void onSignOut();
+              }}
+            >
+              {signOutConfirm === 'all' ? 'Sign out of all devices' : 'Sign out'}
             </Button>
           </div>
         </DialogContent>

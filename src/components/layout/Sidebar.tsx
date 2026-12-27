@@ -2,7 +2,9 @@ import { NavLink } from 'react-router-dom';
 import { Github, PanelLeftClose, PanelLeft, Boxes } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tooltip } from '@/components/ui/tooltip';
+import { Avatar } from '@/components/common/Avatar';
 import { ACCOUNT_ITEMS, NAV_ITEMS, OPS_ITEMS, type NavItem } from '@/lib/nav';
+import { useAuth } from '@/lib/auth';
 import { useAppStore } from '@/store/useAppStore';
 
 export const REPO_URL = 'https://github.com/mr-baviskar/3-tier-app';
@@ -44,6 +46,37 @@ function NavSection({
   );
 }
 
+/**
+ * The signed-in operator's identity, pinned to the bottom of the sidebar so it
+ * is visible on every console page (not hidden behind a menu). Collapses to the
+ * avatar alone, and links through to Settings.
+ */
+function SidebarUser({ collapsed }: { collapsed: boolean }) {
+  const { user } = useAuth();
+  if (!user) return null;
+  const label = user.fullName ?? user.email;
+  return (
+    <Tooltip content={`${label} — open account settings`} side={collapsed ? 'right' : 'top'}>
+      <NavLink
+        to="/settings"
+        aria-label={`Signed in as ${label} — open account settings`}
+        className={cn(
+          'flex items-center gap-3 rounded-md p-2 transition duration-fast hover:bg-surface-2 focus-ring',
+          collapsed && 'justify-center',
+        )}
+      >
+        <Avatar name={user.fullName} email={user.email} src={user.avatarUrl} size={collapsed ? 30 : 34} />
+        {!collapsed && (
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-medium text-fg">{user.fullName ?? 'Signed in'}</span>
+            <span className="block truncate text-xs text-muted">{user.email}</span>
+          </span>
+        )}
+      </NavLink>
+    </Tooltip>
+  );
+}
+
 export function Sidebar() {
   const collapsed = useAppStore((s) => s.sidebarCollapsed);
   const toggle = useAppStore((s) => s.toggleSidebar);
@@ -76,6 +109,8 @@ export function Sidebar() {
       </nav>
 
       <div className="space-y-1 border-t border-border p-3">
+        <SidebarUser collapsed={collapsed} />
+        <div className="my-1 border-t border-border/60" aria-hidden />
         {!collapsed && (
           <a
             href={REPO_URL}
