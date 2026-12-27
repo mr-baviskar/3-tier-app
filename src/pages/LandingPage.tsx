@@ -4,6 +4,7 @@ import {
   Activity,
   ArrowRight,
   BarChart3,
+  BookMarked,
   Boxes,
   Check,
   Cpu,
@@ -332,6 +333,12 @@ export default function LandingPage() {
                 />
               </a>
             ))}
+            <Link
+              to="/manual"
+              className="whitespace-nowrap py-1 text-muted transition-colors duration-base hover:text-fg focus-ring"
+            >
+              User Manual
+            </Link>
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
@@ -404,6 +411,22 @@ export default function LandingPage() {
                       </span>
                     </a>
                   ))}
+                  <Link
+                    to="/manual"
+                    onClick={() => setMenuOpen(false)}
+                    className="tap-target flex items-start gap-3 rounded-md px-3 py-2.5 transition hover:bg-surface-2 focus-ring"
+                  >
+                    <span
+                      aria-hidden
+                      className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-md bg-surface-2 text-brand"
+                    >
+                      <BookMarked className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium text-fg">User Manual</span>
+                      <span className="block text-xs text-muted">Step-by-step guide to every part of the console</span>
+                    </span>
+                  </Link>
                 </nav>
                 <div className="mt-3 grid grid-cols-2 gap-2 border-t border-border pt-3">
                   <Link
@@ -454,6 +477,13 @@ export default function LandingPage() {
                   Sign in to the console
                 </Link>
               </div>
+              <Link
+                to="/manual"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-brand transition duration-base hover:underline focus-ring"
+              >
+                <BookMarked className="h-4 w-4" aria-hidden /> Read the user manual
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+              </Link>
               <ul className="space-y-2 pt-1 text-sm text-muted">
                 {['No credit card', 'Read-only AWS role (External ID)', 'Revoke access any time'].map((item) => (
                   <li key={item} className="flex items-center gap-2">
@@ -758,6 +788,11 @@ export default function LandingPage() {
                   <a href="#how" className="text-muted transition hover:text-fg focus-ring">
                     AWS setup guide
                   </a>
+                </li>
+                <li>
+                  <Link to="/manual" className="text-muted transition hover:text-fg focus-ring">
+                    User Manual
+                  </Link>
                 </li>
               </ul>
             </div>

@@ -66,6 +66,22 @@ function NotFoundRoute() {
   );
 }
 
+/**
+ * The User Manual is linked from the public welcome page as well as the console
+ * sidebar — so it is never dashboard-only. Signed-out visitors read it
+ * chrome-less; signed-in operators read it inside the console shell.
+ */
+function ManualRoute() {
+  const { status } = useAuth();
+  if (status === 'loading') return <FullPageLoader />;
+  if (status === 'unauthenticated') return page(<UserManualPage standalone />);
+  return (
+    <ProtectedRoute>
+      <AppShell>{page(<UserManualPage />)}</AppShell>
+    </ProtectedRoute>
+  );
+}
+
 export default function App() {
   useTheme();
   useIdleTimeout();
@@ -80,6 +96,8 @@ export default function App() {
       <Route path="/forgot-password" element={page(<ForgotPasswordPage />)} />
       <Route path="/reset-password" element={page(<ResetPasswordPage />)} />
       <Route path="/verify-email" element={page(<VerifyEmailPage />)} />
+      {/* Public, chrome-less manual so visitors can read it before signing up. */}
+      <Route path="/manual" element={<ManualRoute />} />
 
       {/* Everything inside the console shell requires a signed-in session: the
           gate wraps the whole layout so no console chrome (sidebar, topbar) can
@@ -102,7 +120,6 @@ export default function App() {
         <Route path="deployments" element={page(<DeploymentsPage />)} />
         <Route path="docs" element={page(<DocsPage />)} />
         <Route path="docs/aws" element={page(<DocsAwsPage />)} />
-        <Route path="manual" element={page(<UserManualPage />)} />
         <Route path="dashboard" element={page(<DashboardPage />)} />
         <Route path="connect-aws" element={page(<ConnectAwsPage />)} />
         <Route path="settings" element={page(<SettingsPage />)} />
