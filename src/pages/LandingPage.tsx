@@ -158,12 +158,55 @@ const FAQ = [
 /* Pieces                                                                      */
 /* -------------------------------------------------------------------------- */
 
-const FLOW_NODES: { icon: LucideIcon; label: string; sub: string }[] = [
-  { icon: Globe, label: 'Route 53', sub: 'DNS' },
-  { icon: Waypoints, label: 'CloudFront', sub: 'CDN' },
-  { icon: Network, label: 'ALB', sub: 'L7' },
-  { icon: Cpu, label: 'ASG', sub: 'EC2' },
-  { icon: Database, label: 'RDS', sub: 'SQL' },
+/** The request path, each stage carrying the detail revealed when it is picked. */
+const PIPELINE: {
+  icon: LucideIcon;
+  label: string;
+  sub: string;
+  tier: string;
+  service: string;
+  blurb: string;
+}[] = [
+  {
+    icon: Globe,
+    label: 'Route 53',
+    sub: 'DNS',
+    tier: 'Presentation tier',
+    service: 'Amazon Route 53',
+    blurb: 'Latency-based routing and health checks resolve the hostname before a request ever reaches an instance.',
+  },
+  {
+    icon: Waypoints,
+    label: 'CloudFront',
+    sub: 'CDN',
+    tier: 'Presentation tier',
+    service: 'Amazon CloudFront',
+    blurb: 'The CDN terminates TLS at the edge and keeps static assets cached close to the visitor.',
+  },
+  {
+    icon: Network,
+    label: 'ALB',
+    sub: 'L7',
+    tier: 'Presentation tier',
+    service: 'Application Load Balancer',
+    blurb: 'Layer-7 routing spreads traffic across healthy targets and owns the inbound security group.',
+  },
+  {
+    icon: Cpu,
+    label: 'ASG',
+    sub: 'EC2',
+    tier: 'Application tier',
+    service: 'EC2 Auto Scaling',
+    blurb: 'The Auto Scaling group adds or removes instances from CloudWatch metrics and target health.',
+  },
+  {
+    icon: Database,
+    label: 'RDS',
+    sub: 'SQL',
+    tier: 'Data tier',
+    service: 'Amazon RDS (Multi-AZ)',
+    blurb: 'A Multi-AZ database holds the state, with connection pressure surfaced next to CPU and latency.',
+  },
 ];
 
 const AWS_SERVICES: { icon: LucideIcon; label: string }[] = [
@@ -191,30 +234,69 @@ function Connector() {
   );
 }
 
-function ArchitectureFlow({ className, dense = false }: { className?: string; dense?: boolean }) {
+/**
+ * Interactive request path. The old hero parked this in a static side card;
+ * here it spans the full width and reacts to the visitor — pick any stage to
+ * read what it does, with a keyboard-reachable, mobile-first layout.
+ */
+function ArchitectureExplorer() {
+  const [active, setActive] = useState(0);
+  const node = PIPELINE[active];
+
   return (
-    <div
-      className={cn('flex flex-col gap-1 sm:flex-row sm:items-stretch sm:gap-0', className)}
-      role="img"
-      aria-label="Request path: Route 53, CloudFront, Application Load Balancer, Auto Scaling group and RDS."
-    >
-      {FLOW_NODES.map((node, i) => (
-        <Fragment key={node.label}>
-          <div
-            className={cn(
-              'flex items-center gap-2 rounded-md border border-border bg-surface px-2.5 py-2 text-left sm:flex-1 sm:flex-col sm:gap-1 sm:text-center',
-              dense && 'sm:px-1.5',
-            )}
-          >
-            <node.icon className="h-4 w-4 shrink-0 text-brand" aria-hidden />
-            <span className="min-w-0">
-              <span className="block truncate text-[11px] font-semibold leading-tight text-fg">{node.label}</span>
-              <span className="block text-[10px] leading-tight text-muted">{node.sub}</span>
-            </span>
-          </div>
-          {i < FLOW_NODES.length - 1 && <Connector />}
-        </Fragment>
-      ))}
+    <div className="rounded-lg border border-border bg-surface p-4 shadow-card sm:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted">The stack this console runs</p>
+        <span className="text-[11px] text-muted">Select a stage to inspect it</span>
+      </div>
+
+      <div
+        role="group"
+        aria-label="Architecture stages"
+        className="flex flex-col gap-2 sm:flex-row sm:items-stretch sm:gap-0"
+      >
+        {PIPELINE.map((stage, i) => {
+          const isActive = active === i;
+          return (
+            <Fragment key={stage.label}>
+              <button
+                type="button"
+                onClick={() => setActive(i)}
+                aria-pressed={isActive}
+                className={cn(
+                  'flex items-center gap-2.5 rounded-md border px-3 py-2.5 text-left transition duration-fast focus-ring sm:flex-1 sm:flex-col sm:gap-1 sm:text-center',
+                  isActive
+                    ? 'border-brand bg-brand/10'
+                    : 'border-border bg-surface hover:border-brand/40 hover:bg-surface-2',
+                )}
+              >
+                <stage.icon
+                  className={cn('h-4 w-4 shrink-0', isActive ? 'text-brand' : 'text-muted')}
+                  aria-hidden
+                />
+                <span className="min-w-0">
+                  <span className="block truncate text-xs font-semibold leading-tight text-fg">{stage.label}</span>
+                  <span className="block text-[10px] leading-tight text-muted">{stage.sub}</span>
+                </span>
+              </button>
+              {i < PIPELINE.length - 1 && <Connector />}
+            </Fragment>
+          );
+        })}
+      </div>
+
+      <div className="mt-4 rounded-md border border-border bg-surface-2 p-4" aria-live="polite">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone="brand">{node.tier}</Badge>
+          <span className="text-sm font-medium text-fg">{node.service}</span>
+        </div>
+        <p className="mt-2 text-sm text-muted">{node.blurb}</p>
+      </div>
+
+      <p className="mt-3 text-xs text-muted">
+        Every stage is drawn from your own AWS resources once connected. Until then the console shows an honest empty
+        state — never made-up numbers.
+      </p>
     </div>
   );
 }
@@ -453,17 +535,17 @@ export default function LandingPage() {
       <main id="content" tabIndex={-1}>
         {/* ------------------------------------------------------------- Hero */}
         <section className="border-b border-border">
-          <Container width="landing" className="grid items-center gap-10 py-14 lg:grid-cols-[1.05fr_1fr] lg:py-20">
-            <Reveal className="space-y-6">
+          <Container width="landing" className="py-16 lg:py-24">
+            <Reveal className="mx-auto flex max-w-3xl flex-col items-center text-center">
               <Badge tone="neutral">AWS three-tier observability</Badge>
-              <h1 className="text-fluid-display font-semibold text-fg">
+              <h1 className="mt-6 text-fluid-display font-semibold text-fg">
                 A clearer way to run your three-tier AWS stack.
               </h1>
-              <p className="max-w-xl text-fluid-body text-muted">
+              <p className="mt-5 max-w-2xl text-fluid-body text-muted">
                 Metrics, topology, Terraform modules, environment diffs and cost in one read-only console. Connect your
                 own account with an External ID — no access keys, no write access, revoke any time.
               </p>
-              <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
                 <Link
                   to="/signup"
                   className="inline-flex h-[52px] items-center justify-center gap-2 rounded-md bg-brand px-6 text-base font-medium text-brand-fg transition duration-base hover:brightness-110 focus-ring"
@@ -477,33 +559,26 @@ export default function LandingPage() {
                   Sign in to the console
                 </Link>
               </div>
-              <Link
-                to="/manual"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-brand transition duration-base hover:underline focus-ring"
-              >
-                <BookMarked className="h-4 w-4" aria-hidden /> Read the user manual
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-              </Link>
-              <ul className="space-y-2 pt-1 text-sm text-muted">
+              <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted">
                 {['No credit card', 'Read-only AWS role (External ID)', 'Revoke access any time'].map((item) => (
                   <li key={item} className="flex items-center gap-2">
                     <Check className="h-4 w-4 shrink-0 text-success" aria-hidden /> {item}
                   </li>
                 ))}
               </ul>
+              <Link
+                to="/manual"
+                className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-brand transition duration-base hover:underline focus-ring"
+              >
+                <BookMarked className="h-4 w-4" aria-hidden /> Read the user manual
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+              </Link>
             </Reveal>
 
-            <Reveal delay={0.12}>
-              <Card className="p-5">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted">The stack this console runs</p>
-                <div className="mt-4">
-                  <ArchitectureFlow dense />
-                </div>
-                <p className="mt-4 text-sm text-muted">
-                  Every node is drawn from your own Terraform state or AWS resources once connected. Until then the
-                  console shows an empty state, never made-up numbers.
-                </p>
-              </Card>
+            {/* The side card is gone — the stack now reads as a full-width,
+                interactive stage explorer that belongs to the page, not a panel. */}
+            <Reveal delay={0.12} className="mt-12">
+              <ArchitectureExplorer />
             </Reveal>
           </Container>
         </section>
