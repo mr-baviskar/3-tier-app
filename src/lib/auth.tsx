@@ -30,17 +30,12 @@ export interface SignUpResult {
   needsEmailVerification: boolean;
 }
 
-/** Social providers we expose. Each must also be enabled in the Supabase project. */
-export type OAuthProvider = 'google' | 'github';
-
 interface AuthContextValue {
   mode: AuthMode;
   status: AuthStatus;
   user: AuthUser | null;
   signUp: (email: string, password: string, fullName: string) => Promise<SignUpResult>;
   signIn: (email: string, password: string, remember?: boolean) => Promise<void>;
-  signInWithGoogle: () => Promise<void>;
-  signInWithGitHub: () => Promise<void>;
   /** Passwordless: email the user a one-time sign-in link. */
   sendMagicLink: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -143,28 +138,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return supabase;
   }, []);
 
-  /**
-   * Shared OAuth entry point. Google and GitHub are redirect-based, so they stay
-   * client-side (Supabase enforces its own limits); only the password flows are
-   * proxied through our rate-limited API.
-   */
-  const signInWithOAuth = useCallback(
-    async (provider: OAuthProvider) => {
-      if (mode === 'demo') {
-        // No Supabase project is configured, so a real OAuth round-trip is
-        // impossible. Refuse honestly instead of fabricating a fake account.
-        const name = provider === 'github' ? 'GitHub' : 'Google';
-        throw new Error(`${name} sign-in requires Supabase to be configured. Use email and password instead.`);
-      }
-      const { error } = await requireSupabase().auth.signInWithOAuth({
-        provider,
-        options: { redirectTo: `${env.appUrl}/dashboard` },
-      });
-      if (error) throw error;
-    },
-    [mode, requireSupabase],
-  );
-
   const value = useMemo<AuthContextValue>(() => {
     const ctx: AuthContextValue = {
       mode,
@@ -226,12 +199,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const { error } = await supabase.auth.signInWithPassword({ email, password });
           if (error) throw error;
         }
-      },
-      async signInWithGoogle() {
-        return signInWithOAuth('google');
-      },
-      async signInWithGitHub() {
-        return signInWithOAuth('github');
       },
       async sendMagicLink(email) {
         if (mode === 'demo') {
@@ -344,7 +311,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
     };
     return ctx;
-  }, [mode, status, user, persistKey, requireSupabase, signInWithOAuth]);
+  }, [mode, status, user, persistKey, requireSupabase]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

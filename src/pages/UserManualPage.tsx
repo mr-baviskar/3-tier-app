@@ -47,7 +47,7 @@ interface ChecklistStep {
 
 /** First-run path through the product. Each step links to the real surface. */
 const CHECKLIST: ChecklistStep[] = [
-  { id: 'account', label: 'Create your account', description: 'Sign up with email or a social provider.', to: '/signup' },
+  { id: 'account', label: 'Create your account', description: 'Create an account with your email address.', to: '/signup' },
   { id: 'signin', label: 'Sign in to the console', description: 'Authenticate to reach the operations surface.', to: '/login' },
   { id: 'connect', label: 'Connect a read-only AWS account', description: 'Link an account using a cross-account IAM role.', to: '/connect-aws' },
   { id: 'console', label: 'Open the Console overview', description: 'Read live metrics, health and real resources.', to: '/' },

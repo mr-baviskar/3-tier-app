@@ -104,7 +104,7 @@ const CAPABILITIES: { icon: LucideIcon; title: string; body: string }[] = [
 ];
 
 const STEPS = [
-  { n: '01', title: 'Create your account', body: 'Sign up with email or Google. No AWS details are needed yet.' },
+  { n: '01', title: 'Create your account', body: 'Create an account with your email. No AWS details are needed yet.' },
   { n: '02', title: 'Copy your External ID', body: 'The console generates a unique ID to paste into the role trust policy.' },
   { n: '03', title: 'Create the read-only role', body: 'Use the CloudFormation quick-create link or the Terraform snippet — read access only.' },
   { n: '04', title: 'Verify and go live', body: 'Paste the Role ARN; the console runs a live sts:AssumeRole before any data is shown.' },

@@ -18,7 +18,7 @@ export function DemoModeBanner() {
       <p>
         <span className="font-semibold">Local accounts only.</span> Supabase is not configured, so accounts are stored
         in this browser only. Set <code>NEXT_PUBLIC_SUPABASE_URL</code> and{' '}
-        <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to enable real email, Google and password-reset flows.
+        <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to enable real email and password-reset flows.
       </p>
     </div>
   );

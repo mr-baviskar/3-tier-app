@@ -4,7 +4,6 @@ import { Check, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import { DemoModeBanner } from '@/components/auth/DemoModeBanner';
-import { SocialButtons } from '@/components/auth/SocialButtons';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { PasswordInput, StrengthMeter } from '@/components/ui/password-input';
@@ -251,13 +250,6 @@ export default function SignupPage() {
           </Button>
         </div>
       </form>
-
-      <div className="my-5 flex items-center gap-3 text-xs text-muted">
-        <span className="h-px flex-1 bg-border" />
-        or
-        <span className="h-px flex-1 bg-border" />
-      </div>
-      <SocialButtons verb="Sign up" />
     </AuthLayout>
   );
 }

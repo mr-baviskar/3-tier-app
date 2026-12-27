@@ -39,10 +39,10 @@ export function AuthLayout({
         </Container>
       </header>
 
-      <main className="flex flex-1 flex-col justify-start pb-10 pt-2 sm:justify-center sm:py-10">
+      <main className="flex flex-1 flex-col justify-start pb-10 pt-2 sm:justify-center sm:py-8">
         <Container width="auth">
-          <div className="w-full rounded-lg border border-border bg-surface p-5 shadow-card sm:p-7">
-            <div className="mb-6 space-y-1.5">
+          <div className="w-full rounded-lg border border-border bg-surface p-5 shadow-card sm:p-6">
+            <div className="mb-5 space-y-1.5">
               <h1 className="text-fluid-h2 font-semibold text-fg">{title}</h1>
               {subtitle && <p className="text-sm text-muted">{subtitle}</p>}
             </div>

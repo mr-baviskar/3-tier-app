@@ -4,7 +4,6 @@ import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import { DemoModeBanner } from '@/components/auth/DemoModeBanner';
-import { SocialButtons } from '@/components/auth/SocialButtons';
 import { MagicLinkForm } from '@/components/auth/MagicLinkForm';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -185,24 +184,22 @@ export default function LoginPage() {
           </label>
         </Tooltip>
 
-        <Button
-          type="submit"
-          className="w-full"
-          disabled={submitting || retryAfter > 0}
-          aria-busy={submitting}
-        >
-          {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-          {submitting ? 'Signing in…' : retryAfter > 0 ? `Try again in ${retryAfter}s` : 'Sign in'}
-        </Button>
+        {/* Sticky on phones so the browser bar / keyboard never hides it;
+            inline in the flow from small-tablet width up. */}
+        <div className="sticky bottom-0 z-10 -mx-5 mt-1 border-t border-border bg-surface px-5 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={submitting || retryAfter > 0}
+            aria-busy={submitting}
+          >
+            {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+            {submitting ? 'Signing in…' : retryAfter > 0 ? `Try again in ${retryAfter}s` : 'Sign in'}
+          </Button>
+        </div>
       </form>
 
-      <div className="my-5 flex items-center gap-3 text-xs text-muted">
-        <span className="h-px flex-1 bg-border" />
-        or
-        <span className="h-px flex-1 bg-border" />
-      </div>
-      <div className="space-y-3">
-        <SocialButtons verb="Continue" />
+      <div className="mt-5 border-t border-border pt-4">
         <MagicLinkForm />
       </div>
     </AuthLayout>
