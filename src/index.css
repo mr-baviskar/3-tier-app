@@ -20,13 +20,13 @@
   --c-border: 222 219 210; /* #DEDBD2 */
   --c-fg: 29 33 31; /* #1D211F */
   --c-muted: 102 108 102; /* #666C66 */
-  --c-brand: 184 101 10; /* #B8650A accent */
+  --c-brand: 168 90 8; /* #A85A08 accent (WCAG AA on light surfaces) */
   --c-brand-fg: 255 255 255;
   --c-success: 47 122 75; /* #2F7A4B */
-  --c-warning: 168 115 21; /* #A87315 */
+  --c-warning: 138 90 14; /* #8A5A0E (WCAG AA on light surfaces) */
   --c-danger: 176 63 42; /* #B03F2A */
   --c-info: 63 111 154; /* #3F6F9A */
-  --ring: 184 101 10;
+  --ring: 168 90 8;
 }
 
 [data-theme='dark'] {

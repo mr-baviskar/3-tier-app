@@ -574,13 +574,13 @@ export default function LandingPage() {
 
             <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {STEPS.map((s, i) => (
-                <Reveal key={s.n} delay={i * 0.07}>
-                  <li className="h-full rounded-lg border border-border bg-surface p-5">
+                <li key={s.n} className="h-full">
+                  <Reveal delay={i * 0.07} className="h-full rounded-lg border border-border bg-surface p-5">
                     <span className="font-mono text-sm font-semibold text-brand">{s.n}</span>
                     <h3 className="mt-3 text-sm font-semibold text-fg">{s.title}</h3>
                     <p className="mt-1 text-sm text-muted">{s.body}</p>
-                  </li>
-                </Reveal>
+                  </Reveal>
+                </li>
               ))}
             </ol>
 
