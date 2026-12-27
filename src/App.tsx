@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { ProtectedRoute, FullPageLoader } from '@/components/auth/ProtectedRoute';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
+import { CookieConsent } from '@/components/common/CookieConsent';
 import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/hooks/useTheme';
 import { useIdleTimeout } from '@/hooks/useIdleTimeout';
@@ -93,7 +94,8 @@ export default function App() {
   useIdleTimeout();
 
   return (
-    <Routes>
+    <>
+      <Routes>
       {/* Public marketing + auth surfaces (no app shell chrome). These are the
           only routes reachable without a session. */}
       <Route path="/welcome" element={page(<LandingPage />)} />
@@ -134,6 +136,8 @@ export default function App() {
       {/* Catch-all is public: an unknown URL always resolves to a real 404
           (chrome-less when signed out, inside the console when signed in). */}
       <Route path="*" element={<NotFoundRoute />} />
-    </Routes>
+      </Routes>
+      <CookieConsent />
+    </>
   );
 }
