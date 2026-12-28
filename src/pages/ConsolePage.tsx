@@ -167,11 +167,13 @@ export default function ConsolePage() {
     [points],
   );
 
-  const updatedLabel = useMemo(
-    () => (metrics.dataUpdatedAt ? relativeTime(new Date(metrics.dataUpdatedAt).toISOString()) : 'never'),
-    // `nowTick` advances the clock so the label stays fresh.
-    [metrics.dataUpdatedAt, nowTick],
-  );
+  const updatedLabel = useMemo(() => {
+    // `nowTick` advances every 10s (see the interval above). Reading it here
+    // forces the label to recompute so "Updated 12s ago" stays truthful even
+    // when the underlying data has not changed.
+    void nowTick;
+    return metrics.dataUpdatedAt ? relativeTime(new Date(metrics.dataUpdatedAt).toISOString()) : 'never';
+  }, [metrics.dataUpdatedAt, nowTick]);
 
   const tiers = useMemo(() => {
     const list = resources.data?.resources ?? [];

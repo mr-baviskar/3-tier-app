@@ -71,7 +71,6 @@ export function auditOverflow(options?: { ignore?: string[] }): OverflowReport {
 
   const report: OverflowReport = { viewportWidth, overflowing, edgeTouching };
 
-  // eslint-disable-next-line no-console
   console.groupCollapsed(
     `[overflow-audit] viewport ${viewportWidth}px — ${overflowing.length} overflowing, ${edgeTouching.length} edge-touching`,
   );

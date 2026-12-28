@@ -31,14 +31,14 @@ export function PasswordInput({
   );
 }
 
-export interface PasswordStrength {
+interface PasswordStrength {
   score: 0 | 1 | 2 | 3 | 4;
   label: string;
   checks: { label: string; met: boolean }[];
 }
 
 /** Cheap, client-side-only strength signal. Never a substitute for server rules. */
-export function evaluatePassword(pw: string): PasswordStrength {
+function evaluatePassword(pw: string): PasswordStrength {
   const checks = [
     { label: 'At least 8 characters', met: pw.length >= 8 },
     { label: 'A lowercase letter', met: /[a-z]/.test(pw) },

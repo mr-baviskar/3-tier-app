@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 
 /** Derive two-letter initials from a display name, falling back to the email. */
-export function initialsFrom(name: string | null | undefined, email: string | null | undefined) {
+function initialsFrom(name: string | null | undefined, email: string | null | undefined) {
   const source = name?.trim() || email?.split('@')[0] || '';
   const parts = source.split(/[\s._-]+/).filter(Boolean);
   const letters = (parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '');

@@ -8,6 +8,8 @@ import { config } from './config.js';
 import { logger } from './logger.js';
 import { apiRouter } from './routes/index.js';
 import { healthRouter } from './routes/health.js';
+import { metricsRouter } from './routes/metrics.js';
+import { incInFlight, decInFlight, recordRequest } from './metrics.js';
 import { errorHandler, notFoundHandler } from './errors.js';
 import { corsMiddleware, globalRateLimit, securityHeaders } from './middleware/security.js';
 
@@ -37,12 +39,27 @@ export function createApp({ serveStatic = true } = {}) {
     }),
   );
 
+  // Prometheus request instrumentation. `/metrics` itself is excluded so a
+  // scrape never inflates the very counters it reports.
+  app.use((req, res, next) => {
+    if (req.path === '/metrics') return next();
+    const startedAt = process.hrtime.bigint();
+    incInFlight();
+    res.on('finish', () => {
+      decInFlight();
+      recordRequest(req.method, res.statusCode, Number(process.hrtime.bigint() - startedAt) / 1e9);
+    });
+    next();
+  });
+
   app.use(securityHeaders());
   app.use(corsMiddleware());
   app.use(express.json({ limit: '32kb' }));
 
-  // Health at the root for load balancers, and under /api for the console.
+  // Health + metrics at the root for load balancers and scrapers, and under
+  // /api for the console.
   app.use(healthRouter);
+  app.use(metricsRouter);
   app.use('/api', globalRateLimit(), apiRouter);
 
   if (serveStatic && fs.existsSync(DIST_DIR)) {

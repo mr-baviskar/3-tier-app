@@ -466,6 +466,19 @@ Or run the API + MySQL together:
 docker compose up --build
 ```
 
+The most common tasks are wrapped in a `Makefile` — run `make` with no arguments
+to list them all:
+
+```bash
+make install          # npm ci
+make dev              # Vite dev server (frontend HMR)
+make verify           # full gate: lint + typecheck + tests + build + terraform validate
+make test-e2e         # Playwright end-to-end suite
+make docker-up        # API + MySQL via docker compose
+make tf-validate ENV=prod   # terraform fmt-check + init(no backend) + validate
+make tf-plan ENV=staging    # terraform plan for an environment
+```
+
 ---
 
 ## API endpoints
@@ -480,6 +493,7 @@ mutations) the anti-CSRF header, and AWS credentials never reach the browser.
 | GET | `/api/health` · `/health` | Liveness probe |
 | GET | `/api/ready` | Readiness probe |
 | GET | `/api/info` | Build/runtime info and the endpoint list |
+| GET | `/metrics` | Prometheus scrape endpoint: HTTP request counters/latency + process gauges (no auth) |
 | GET | `/api/modules` · `/api/modules/:name` | Terraform module catalogue (used by `/modules`) |
 | GET | `/api/topology` | Reference three-tier architecture graph (used by `/topology`) |
 | GET | `/api/environments` | Environment parameter matrix (used by `/environments`) |
@@ -501,6 +515,10 @@ the repository's real Terraform module and environment data, and all live
 account figures come exclusively from `/api/aws/*` for a connected read-only
 role; with no role connected they return `source: "unconnected"` and the UI
 shows an honest empty state instead of sample numbers.
+
+The root **`/metrics`** path is a standard Prometheus scrape endpoint backed by
+real, dependency-free instrumentation (request counts/latency and process
+gauges) — it is unrelated to the removed `/api/metrics` demo simulator.
 
 ---
 
