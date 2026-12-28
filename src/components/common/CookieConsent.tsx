@@ -21,6 +21,7 @@ const CONSOLE_PATHS = new Set([
   '/deployments',
   '/docs',
   '/docs/aws',
+  '/permissions',
   '/dashboard',
   '/connect-aws',
   '/settings',

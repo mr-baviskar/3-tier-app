@@ -16,6 +16,7 @@ const EnvironmentsPage = lazy(() => import('@/pages/EnvironmentsPage'));
 const SourcePage = lazy(() => import('@/pages/SourcePage'));
 const DocsPage = lazy(() => import('@/pages/DocsPage'));
 const DocsAwsPage = lazy(() => import('@/pages/DocsAwsPage'));
+const PermissionsPage = lazy(() => import('@/pages/PermissionsPage'));
 const DashboardPage = lazy(() => import('@/pages/DashboardPage'));
 const ConnectAwsPage = lazy(() => import('@/pages/ConnectAwsPage'));
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'));
@@ -128,6 +129,7 @@ export default function App() {
         <Route path="deployments" element={page(<DeploymentsPage />)} />
         <Route path="docs" element={page(<DocsPage />)} />
         <Route path="docs/aws" element={page(<DocsAwsPage />)} />
+        <Route path="permissions" element={page(<PermissionsPage />)} />
         <Route path="dashboard" element={page(<DashboardPage />)} />
         <Route path="connect-aws" element={page(<ConnectAwsPage />)} />
         <Route path="settings" element={page(<SettingsPage />)} />

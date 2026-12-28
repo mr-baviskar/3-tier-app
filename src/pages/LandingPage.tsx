@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity,
@@ -32,9 +32,18 @@ import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
 import { InfiniteSlider } from '@/components/smoothui/infinite-slider';
 import { Reveal, ScrollProgress } from '@/components/common/Reveal';
-import { ThreeScene } from '@/components/landing/ThreeScene';
 import { REPO_URL } from '@/components/layout/Sidebar';
 import { cn } from '@/lib/utils';
+
+/**
+ * The scroll-driven 3-D walk is below the fold and only ever needed after the
+ * first paint, so its code is loaded lazily — the hero renders without waiting
+ * for it. The fallback reserves roughly the same vertical space so the page
+ * never jumps when the scene arrives.
+ */
+const ThreeScene = lazy(() =>
+  import('@/components/landing/ThreeScene').then((m) => ({ default: m.ThreeScene })),
+);
 
 /* -------------------------------------------------------------------------- */
 /* Copy                                                                        */
@@ -584,7 +593,9 @@ export default function LandingPage() {
         </section>
 
         {/* ---------------------------------------------- Scroll-driven 3D walk */}
-        <ThreeScene />
+        <Suspense fallback={<div className="min-h-[60vh] border-b border-border bg-bg" aria-hidden />}>
+          <ThreeScene />
+        </Suspense>
 
         {/* ------------------------------------------------- AWS services band */}
         <section className="border-b border-border bg-surface-2 py-8" aria-label="AWS services used by the stack">

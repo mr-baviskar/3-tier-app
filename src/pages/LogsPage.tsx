@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { RefreshCw, ScrollText, Search } from 'lucide-react';
 import { PageHeader } from '@/components/common/PageHeader';
 import { EmptyState, ErrorState } from '@/components/common/EmptyState';
@@ -171,7 +171,23 @@ export default function LogsPage() {
             </CardHeader>
             <CardContent>
               {eventError ? (
-                <ErrorState title="Could not read events" description={`${eventError.message} (${eventError.code})`} />
+                <div className="space-y-3">
+                  <ErrorState
+                    title="Could not read events"
+                    description={`${eventError.message} (${eventError.code})`}
+                    onRetry={() => logs.refetch()}
+                  />
+                  {eventError.code === 'MISSING_PERMISSION' && (
+                    <p className="text-center text-sm text-muted">
+                      The CloudWatch Logs actions this needs (logs:DescribeLogGroups, logs:FilterLogEvents) can be added
+                      from{' '}
+                      <Link to="/permissions" className="font-medium text-brand hover:underline focus-ring">
+                        Permissions
+                      </Link>
+                      .
+                    </p>
+                  )}
+                </div>
               ) : !events ? (
                 <p className="py-6 text-center text-sm text-muted">Select a log group to load events.</p>
               ) : events.length === 0 ? (

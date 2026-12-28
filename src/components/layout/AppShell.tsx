@@ -10,7 +10,7 @@ import { KeyboardShortcuts } from './KeyboardShortcuts';
 import { OnboardingTour } from './OnboardingTour';
 import { ACCOUNT_ITEMS, ALL_NAV_ITEMS, OPS_ITEMS } from '@/lib/nav';
 
-const GOTO: Record<string, string> = { c: '/', t: '/topology', m: '/modules', e: '/environments', s: '/source', d: '/docs', l: '/logs', x: '/costs', u: '/manual' };
+const GOTO: Record<string, string> = { c: '/', t: '/topology', m: '/modules', e: '/environments', s: '/source', d: '/docs', l: '/logs', x: '/costs', u: '/manual', p: '/permissions' };
 
 /**
  * Accurate browser-tab titles per console route. Centralised here so every
@@ -30,6 +30,7 @@ const TITLE_BY_PATH: Record<string, string> = {
   '/deployments': 'Deployments',
   '/docs': 'Docs',
   '/docs/aws': 'Connecting AWS',
+  '/permissions': 'Permissions',
   '/manual': 'User Manual',
   '/dashboard': 'Dashboard',
   '/connect-aws': 'Connections',

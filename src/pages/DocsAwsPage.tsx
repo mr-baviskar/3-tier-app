@@ -170,6 +170,13 @@ export default function DocsAwsPage() {
               </tbody>
             </table>
           </div>
+          <Link
+            to="/permissions"
+            className="inline-flex items-center gap-1 text-sm font-medium text-brand transition duration-fast hover:underline focus-ring"
+          >
+            See every action by feature in the permissions helper
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Link>
         </CardContent>
       </Card>
 

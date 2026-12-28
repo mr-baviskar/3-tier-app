@@ -13,6 +13,7 @@ import {
   ScrollText,
   Rocket,
   Network,
+  KeyRound,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -54,6 +55,7 @@ export const OPS_ITEMS: NavItem[] = [
 export const ACCOUNT_ITEMS: NavItem[] = [
   { path: '/dashboard', label: 'Dashboard', shortLabel: 'Account', icon: Gauge, description: 'Connected account overview' },
   { path: '/connect-aws', label: 'Connections', shortLabel: 'Connect', icon: PlugZap, description: 'Link a read-only AWS account' },
+  { path: '/permissions', label: 'Permissions', shortLabel: 'Perms', icon: KeyRound, description: 'Required read-only IAM actions' },
   { path: '/settings', label: 'Settings', shortLabel: 'Settings', icon: Settings, description: 'Profile, appearance & security' },
 ];
 

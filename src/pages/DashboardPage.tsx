@@ -17,10 +17,13 @@ import {
   Cloud,
   Cpu,
   DollarSign,
+  Network,
   PlugZap,
   RefreshCw,
   Server,
+  TrendingUp,
   Unplug,
+  type LucideIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -39,7 +42,7 @@ import { AXIS_TICK, CHART_COLORS, GRID_STROKE, TOOLTIP_LABEL_STYLE, TOOLTIP_STYL
 import { useAwsConnection, useAwsCost, useAwsMetrics, useAwsResources } from '@/hooks/useAws';
 import { useAuth } from '@/lib/auth';
 import { awsApi, type AwsMetricsSnapshot, type AwsResourcesResponse } from '@/lib/aws';
-import { formatCurrency, formatNumber, formatTime, relativeTime } from '@/lib/utils';
+import { cn, formatCurrency, formatNumber, formatTime, relativeTime } from '@/lib/utils';
 
 type Resource = AwsResourcesResponse['resources'][number];
 
@@ -253,6 +256,71 @@ function MetricsChart({
   );
 }
 
+type InsightTone = 'neutral' | 'success' | 'warning' | 'brand';
+
+interface Insight {
+  key: string;
+  tone: InsightTone;
+  icon: LucideIcon;
+  title: string;
+  detail: string;
+}
+
+const INSIGHT_TONE: Record<InsightTone, string> = {
+  neutral: 'bg-surface-2 text-muted',
+  success: 'bg-success/15 text-success',
+  warning: 'bg-warning/15 text-warning',
+  brand: 'bg-brand/10 text-brand',
+};
+
+/**
+ * A short list of facts derived from the values already on the page — a change
+ * is never shown unless both ends of the comparison are real samples. When
+ * nothing can be measured honestly the panel renders nothing at all.
+ */
+function InsightsPanel({ insights, loading }: { insights: Insight[]; loading: boolean }) {
+  if (loading) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Operational insights</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
+            {Array.from({ length: 4 }, (_, i) => (
+              <Skeleton key={i} className="h-12 w-full" />
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+  if (!insights.length) return null;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Operational insights</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {insights.map((i) => (
+            <li key={i.key} className="flex gap-3">
+              <span className={cn('mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-md', INSIGHT_TONE[i.tone])} aria-hidden>
+                <i.icon className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-fg">{i.title}</p>
+                <p className="mt-0.5 text-xs text-muted">{i.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function DashboardPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -305,6 +373,68 @@ export default function DashboardPage() {
     const tone = unhealthyTargets && unhealthyTargets > 0 ? ('warning' as const) : ('success' as const);
     return { tone, label: `${healthyTargets}/${totalTargets} targets healthy` };
   }, [snapshot]);
+
+  // Facts derived only from the values already on the page. Every comparison
+  // requires both ends to be real samples, so nothing is inferred from a gap.
+  const insights = useMemo<Insight[]>(() => {
+    const items: Insight[] = [];
+    const pts = metrics.data?.points ?? [];
+
+    const cpuTrend = pctChange(spark.cpu);
+    if (cpuTrend !== undefined) {
+      const abs = Math.abs(cpuTrend);
+      items.push({
+        key: 'cpu-trend',
+        tone: abs < 3 ? 'neutral' : cpuTrend > 0 ? 'warning' : 'success',
+        icon: TrendingUp,
+        title: `CPU ${cpuTrend >= 0 ? 'up' : 'down'} ${abs.toFixed(1)}%`,
+        detail: 'Average across this window, first to last sample.',
+      });
+    }
+
+    const cpuPoints = pts.filter((p) => typeof p.cpu === 'number');
+    if (cpuPoints.length >= 2) {
+      const peak = cpuPoints.reduce((a, b) => ((b.cpu as number) > (a.cpu as number) ? b : a));
+      const value = peak.cpu as number;
+      items.push({
+        key: 'cpu-peak',
+        tone: value > 85 ? 'warning' : 'neutral',
+        icon: Cpu,
+        title: `Peak CPU ${value.toFixed(1)}%`,
+        detail: `Reached at ${formatTime(peak.t)}.`,
+      });
+    }
+
+    const networkTotals = pts
+      .map((p) => [p.networkIn, p.networkOut].filter((n): n is number => typeof n === 'number'))
+      .map((vals) => (vals.length ? vals.reduce((s, n) => s + n, 0) : null))
+      .filter((n): n is number => n !== null);
+    const netTrend = pctChange(networkTotals);
+    if (netTrend !== undefined) {
+      items.push({
+        key: 'network-trend',
+        tone: 'neutral',
+        icon: Network,
+        title: `Network ${netTrend >= 0 ? 'up' : 'down'} ${Math.abs(netTrend).toFixed(1)}%`,
+        detail: 'Combined in + out bytes across the window.',
+      });
+    }
+
+    const monthToDate = cost.data?.monthToDate?.total;
+    const prevMonth = cost.data?.previousMonth?.total;
+    if (typeof monthToDate === 'number' && typeof prevMonth === 'number' && prevMonth > 0) {
+      const chg = ((monthToDate - prevMonth) / prevMonth) * 100;
+      items.push({
+        key: 'cost',
+        tone: chg > 10 ? 'warning' : 'brand',
+        icon: DollarSign,
+        title: `Spend ${chg >= 0 ? 'up' : 'down'} ${Math.abs(chg).toFixed(1)}%`,
+        detail: `${formatCurrency(monthToDate)} so far this month, vs last month.`,
+      });
+    }
+
+    return items;
+  }, [metrics.data, spark.cpu, cost.data]);
 
   return (
     <div className="space-y-6">
@@ -411,6 +541,8 @@ export default function DashboardPage() {
           loading={cost.isLoading}
         />
       </section>
+
+      <InsightsPanel insights={insights} loading={metrics.isLoading} />
 
       {metricsError && connected ? (
         <ErrorState

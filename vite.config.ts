@@ -23,6 +23,8 @@ export default defineConfig({
           react: ['react', 'react-dom', 'react-router-dom'],
           charts: ['recharts'],
           flow: ['@xyflow/react'],
+          motion: ['framer-motion', 'motion'],
+          icons: ['lucide-react'],
           query: ['@tanstack/react-query'],
         },
       },
