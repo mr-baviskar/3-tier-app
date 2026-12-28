@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2, MailCheck } from 'lucide-react';
 import { toast } from 'sonner';
@@ -8,18 +8,20 @@ import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth';
+import { useI18n } from '@/lib/i18n';
 import { fieldErrors, forgotSchema } from '@/lib/validation';
 
 export default function ForgotPasswordPage() {
   const { sendPasswordReset, mode } = useAuth();
+  const { t, tParts } = useI18n();
   const [email, setEmail] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
 
   useEffect(() => {
-    document.title = 'Reset password · Three-Tier Console';
-  }, []);
+    document.title = t('doc.forgot');
+  }, [t]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -34,7 +36,7 @@ export default function ForgotPasswordPage() {
       await sendPasswordReset(parsed.data.email);
       setSent(true);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Could not send the reset email';
+      const message = err instanceof Error ? err.message : t('forgot.errorGeneric');
       setErrors({ form: message });
       toast.error(message);
     } finally {
@@ -44,14 +46,22 @@ export default function ForgotPasswordPage() {
 
   if (sent) {
     return (
-      <AuthLayout title="Check your inbox" subtitle="If that address has an account, a reset link is on its way.">
+      <AuthLayout title={t('forgot.sentTitle')} subtitle={t('forgot.sentSubtitle')}>
         <div className="rounded-lg border border-success/30 bg-success/10 p-4 text-sm text-success">
           <MailCheck className="mb-2 h-5 w-5" />
-          We sent a password-reset link to <span className="font-medium">{email}</span>.
-          {mode === 'demo' && ' (Demo mode: no email is actually sent.)'}
+          {tParts('forgot.sentBody').map((part, i) =>
+            part.type === 'var' ? (
+              <span key={i} className="font-medium">
+                {email}
+              </span>
+            ) : (
+              <Fragment key={i}>{part.value}</Fragment>
+            ),
+          )}
+          {mode === 'demo' && t('forgot.demoNote')}
         </div>
         <Link to="/login" className="mt-6 inline-block text-sm font-medium text-brand hover:underline focus-ring">
-          Back to sign in
+          {t('forgot.backToSignIn')}
         </Link>
       </AuthLayout>
     );
@@ -59,11 +69,11 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthLayout
-      title="Forgot your password?"
-      subtitle="Enter your email and we will send you a secure reset link."
+      title={t('forgot.title')}
+      subtitle={t('forgot.subtitle')}
       footer={
         <Link to="/login" className="font-medium text-brand hover:underline focus-ring">
-          Back to sign in
+          {t('forgot.backToSignIn')}
         </Link>
       }
     >
@@ -74,14 +84,14 @@ export default function ForgotPasswordPage() {
             {errors.form}
           </p>
         )}
-        <Field name="email" label="Email" required error={errors.email}>
+        <Field name="email" label={t('auth.email')} required error={errors.email}>
           <Input
             id="email"
             name="email"
             type="email"
             inputMode="email"
             autoComplete="email"
-            placeholder="you@company.com"
+            placeholder={t('auth.emailPlaceholder')}
             value={email}
             aria-invalid={Boolean(errors.email)}
             onChange={(e) => setEmail(e.target.value)}
@@ -89,7 +99,7 @@ export default function ForgotPasswordPage() {
         </Field>
         <Button type="submit" className="w-full" disabled={submitting}>
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-          Send reset link
+          {t('forgot.send')}
         </Button>
       </form>
     </AuthLayout>

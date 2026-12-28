@@ -1,5 +1,13 @@
+import { Fragment } from 'react';
 import { FlaskConical } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
+import { useI18n } from '@/lib/i18n';
+
+/** The env var names substituted into the translated `{url}` / `{key}` tokens. */
+const ENV_VARS: Record<string, string> = {
+  url: 'NEXT_PUBLIC_SUPABASE_URL',
+  key: 'NEXT_PUBLIC_SUPABASE_ANON_KEY',
+};
 
 /**
  * Shown whenever Supabase env vars are missing. The auth forms still work, but
@@ -8,6 +16,7 @@ import { useAuth } from '@/lib/auth';
  */
 export function DemoModeBanner() {
   const { mode } = useAuth();
+  const { t, tParts } = useI18n();
   if (mode !== 'demo') return null;
   return (
     <div
@@ -16,9 +25,14 @@ export function DemoModeBanner() {
     >
       <FlaskConical className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <p>
-        <span className="font-semibold">Local accounts only.</span> Supabase is not configured, so accounts are stored
-        in this browser only. Set <code>NEXT_PUBLIC_SUPABASE_URL</code> and{' '}
-        <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to enable real email and password-reset flows.
+        <span className="font-semibold">{t('demo.title')}</span>{' '}
+        {tParts('demo.body').map((part, i) =>
+          part.type === 'var' ? (
+            <code key={i}>{ENV_VARS[part.value] ?? part.value}</code>
+          ) : (
+            <Fragment key={i}>{part.value}</Fragment>
+          ),
+        )}
       </p>
     </div>
   );

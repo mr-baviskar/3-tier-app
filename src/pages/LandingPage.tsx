@@ -30,6 +30,7 @@ import {
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { AccountMenu } from '@/components/layout/AccountMenu';
 import { Avatar } from '@/components/common/Avatar';
+import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
 import { useAuth } from '@/lib/auth';
 import { Container } from '@/components/common/Container';
 import { Card } from '@/components/ui/card';
@@ -38,6 +39,7 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { InfiniteSlider } from '@/components/smoothui/infinite-slider';
 import { Reveal, ScrollProgress } from '@/components/common/Reveal';
 import { REPO_URL } from '@/components/layout/Sidebar';
+import { useI18n, type TranslationKey } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 /**
@@ -54,118 +56,79 @@ const ThreeScene = lazy(() =>
 /* Copy                                                                        */
 /* -------------------------------------------------------------------------- */
 
-const NAV: { href: string; label: string; description: string; icon: LucideIcon }[] = [
-  { href: '#architecture', label: 'Architecture', description: 'The three tiers and the AWS services', icon: Network },
-  { href: '#features', label: 'Features', description: 'Metrics, topology, modules and cost', icon: Boxes },
-  { href: '#how', label: 'How it works', description: 'Connect a read-only AWS role in four steps', icon: Terminal },
-  { href: '#security', label: 'Security', description: 'External ID, least privilege, no stored keys', icon: ShieldCheck },
-  { href: '#faq', label: 'FAQ', description: 'Answers to the questions people ask', icon: HelpCircle },
+const NAV: { href: string; labelKey: TranslationKey; descKey: TranslationKey; icon: LucideIcon }[] = [
+  { href: '#architecture', labelKey: 'nav.architecture', descKey: 'nav.architectureDesc', icon: Network },
+  { href: '#features', labelKey: 'nav.features', descKey: 'nav.featuresDesc', icon: Boxes },
+  { href: '#how', labelKey: 'nav.how', descKey: 'nav.howDesc', icon: Terminal },
+  { href: '#security', labelKey: 'nav.security', descKey: 'nav.securityDesc', icon: ShieldCheck },
+  { href: '#faq', labelKey: 'nav.faq', descKey: 'nav.faqDesc', icon: HelpCircle },
 ];
 
 /** One card per tier of the architecture this console is built for. */
-const TIERS: { icon: LucideIcon; tier: string; title: string; body: string }[] = [
+const TIERS: { icon: LucideIcon; tierKey: TranslationKey; titleKey: TranslationKey; bodyKey: TranslationKey }[] = [
   {
     icon: Globe,
-    tier: 'Presentation tier',
-    title: 'Edge & web layer',
-    body: 'Route 53, CloudFront and the Application Load Balancer, shown as a pannable topology you can cross-reference against the Terraform that builds it.',
+    tierKey: 'explorer.tier.presentation',
+    titleKey: 'tiers.presentation.title',
+    bodyKey: 'tiers.presentation.body',
   },
   {
     icon: Cpu,
-    tier: 'Application tier',
-    title: 'Compute layer',
-    body: 'Auto Scaling groups and their instances, with CloudWatch CPU, request and error metrics for the time window you pick.',
+    tierKey: 'explorer.tier.application',
+    titleKey: 'tiers.application.title',
+    bodyKey: 'tiers.application.body',
   },
   {
     icon: Database,
-    tier: 'Data tier',
-    title: 'Database layer',
-    body: 'RDS / Aurora instances and connection pressure, with describe data straight from your account - never a stand-in.',
+    tierKey: 'explorer.tier.data',
+    titleKey: 'tiers.data.title',
+    bodyKey: 'tiers.data.body',
   },
 ];
 
-const CAPABILITIES: { icon: LucideIcon; title: string; body: string }[] = [
-  {
-    icon: Activity,
-    title: 'Live metrics dashboard',
-    body: 'CPU, requests, latency, error rate and RDS connections, read from CloudWatch for the range you choose.',
-  },
-  {
-    icon: Network,
-    title: 'Topology from your resources',
-    body: 'A diagram built from real Terraform state or AWS describe calls: Route 53 → CloudFront → ALB → ASG → RDS.',
-  },
-  {
-    icon: Boxes,
-    title: 'Terraform module explorer',
-    body: 'Upload your .tf module and browse inputs, outputs and dependencies with syntax-highlighted HCL.',
-  },
-  {
-    icon: GitCompareArrows,
-    title: 'Environment diffing',
-    body: 'Compare two uploaded or connected environments side by side and see only the differences that matter.',
-  },
-  {
-    icon: Terminal,
-    title: 'API sandbox',
-    body: 'Send real requests through a server-side proxy and keep a history of exactly what you called.',
-  },
-  {
-    icon: BarChart3,
-    title: 'Cost from Cost Explorer',
-    body: 'Spend and forecast read from the AWS Cost Explorer API when the read-only role includes it.',
-  },
+const CAPABILITIES: { icon: LucideIcon; titleKey: TranslationKey; bodyKey: TranslationKey }[] = [
+  { icon: Activity, titleKey: 'cap.metrics.title', bodyKey: 'cap.metrics.body' },
+  { icon: Network, titleKey: 'cap.topology.title', bodyKey: 'cap.topology.body' },
+  { icon: Boxes, titleKey: 'cap.modules.title', bodyKey: 'cap.modules.body' },
+  { icon: GitCompareArrows, titleKey: 'cap.diff.title', bodyKey: 'cap.diff.body' },
+  { icon: Terminal, titleKey: 'cap.sandbox.title', bodyKey: 'cap.sandbox.body' },
+  { icon: BarChart3, titleKey: 'cap.cost.title', bodyKey: 'cap.cost.body' },
 ];
 
-const STEPS = [
-  { n: '01', title: 'Create your account', body: 'Create an account with your email. No AWS details are needed yet.' },
-  { n: '02', title: 'Copy your External ID', body: 'The console generates a unique ID to paste into the role trust policy.' },
-  { n: '03', title: 'Create the read-only role', body: 'Use the CloudFormation quick-create link or the Terraform snippet - read access only.' },
-  { n: '04', title: 'Verify and go live', body: 'Paste the Role ARN; the console runs a live sts:AssumeRole before any data is shown.' },
+const STEPS: { n: string; titleKey: TranslationKey; bodyKey: TranslationKey }[] = [
+  { n: '01', titleKey: 'step.1.title', bodyKey: 'step.1.body' },
+  { n: '02', titleKey: 'step.2.title', bodyKey: 'step.2.body' },
+  { n: '03', titleKey: 'step.3.title', bodyKey: 'step.3.body' },
+  { n: '04', titleKey: 'step.4.title', bodyKey: 'step.4.body' },
 ];
 
-const TRUST = [
-  { icon: LockKeyhole, label: 'sts:AssumeRole with an ExternalId condition' },
-  { icon: Database, label: 'CloudWatch, EC2/ASG/ELB/RDS describe and Cost Explorer read' },
-  { icon: Layers, label: 'Short-lived credentials held server-side only' },
+const TRUST: { icon: LucideIcon; labelKey: TranslationKey }[] = [
+  { icon: LockKeyhole, labelKey: 'how.trust1' },
+  { icon: Database, labelKey: 'how.trust2' },
+  { icon: Layers, labelKey: 'how.trust3' },
 ];
 
 /** Honest facts about how the console is built - not sampled metrics. */
-const FACTS = [
-  { value: '0', label: 'Long-lived AWS keys stored' },
-  { value: 'Read-only', label: 'IAM policy by construction' },
-  { value: '3 tiers', label: 'Presentation, application, data' },
-  { value: '30–60s', label: 'Refresh while the tab is visible' },
+const FACTS: { valueKey?: TranslationKey; valueText?: string; labelKey: TranslationKey }[] = [
+  { valueText: '0', labelKey: 'facts.keysLabel' },
+  { valueKey: 'facts.readOnly', labelKey: 'facts.iamLabel' },
+  { valueKey: 'facts.tiersValue', labelKey: 'facts.tiersLabel' },
+  { valueText: '30–60s', labelKey: 'facts.refreshLabel' },
 ];
 
-const SECURITY = [
-  { icon: KeyRound, title: 'No access keys, ever', body: 'You create a role that trusts the app account. Your long-lived keys are never asked for or stored.' },
-  { icon: Fingerprint, title: 'External ID binding', body: 'A per-user External ID is enforced in the trust policy, closing the confused-deputy gap.' },
-  { icon: ShieldCheck, title: 'Read-only by construction', body: 'The policy grants describe and read actions only - no create, update or delete is possible.' },
-  { icon: LockKeyhole, title: 'Short-lived credentials', body: 'AssumeRole sessions are held server-side, scoped to your account, and dropped when they expire.' },
+const SECURITY: { icon: LucideIcon; titleKey: TranslationKey; bodyKey: TranslationKey }[] = [
+  { icon: KeyRound, titleKey: 'security.keys.title', bodyKey: 'security.keys.body' },
+  { icon: Fingerprint, titleKey: 'security.externalId.title', bodyKey: 'security.externalId.body' },
+  { icon: ShieldCheck, titleKey: 'security.readonly.title', bodyKey: 'security.readonly.body' },
+  { icon: LockKeyhole, titleKey: 'security.shortLived.title', bodyKey: 'security.shortLived.body' },
 ];
 
-const FAQ = [
-  {
-    q: 'Do you ask for my AWS access keys?',
-    a: 'Never. You create a read-only IAM role that trusts the app account with a unique External ID. The console only ever receives short-lived, assumed credentials and they stay server-side.',
-  },
-  {
-    q: 'What can the console read?',
-    a: 'CloudWatch metrics, describe calls for EC2, Auto Scaling, Elastic Load Balancing and RDS, and Cost Explorer. There are no write actions in the policy at all.',
-  },
-  {
-    q: 'What do I see before I connect an account?',
-    a: 'An honest empty state on every screen with a clear action to connect AWS or upload Terraform files. No invented metrics, logs or costs are ever shown.',
-  },
-  {
-    q: 'How do I revoke access?',
-    a: 'Delete the role or remove the trust relationship. There is nothing to uninstall and no agent runs inside your account.',
-  },
-  {
-    q: 'Does it work on a phone?',
-    a: 'Yes. Every page is built to work from a 320px foldable through to a 4K display, with no horizontal scrolling.',
-  },
+const FAQ: { qKey: TranslationKey; aKey: TranslationKey }[] = [
+  { qKey: 'faq.q1', aKey: 'faq.a1' },
+  { qKey: 'faq.q2', aKey: 'faq.a2' },
+  { qKey: 'faq.q3', aKey: 'faq.a3' },
+  { qKey: 'faq.q4', aKey: 'faq.a4' },
+  { qKey: 'faq.q5', aKey: 'faq.a5' },
 ];
 
 /* -------------------------------------------------------------------------- */
@@ -177,49 +140,49 @@ const PIPELINE: {
   icon: LucideIcon;
   label: string;
   sub: string;
-  tier: string;
+  tierKey: TranslationKey;
   service: string;
-  blurb: string;
+  blurbKey: TranslationKey;
 }[] = [
   {
     icon: Globe,
     label: 'Route 53',
     sub: 'DNS',
-    tier: 'Presentation tier',
+    tierKey: 'explorer.tier.presentation',
     service: 'Amazon Route 53',
-    blurb: 'Latency-based routing and health checks resolve the hostname before a request ever reaches an instance.',
+    blurbKey: 'explorer.route53.blurb',
   },
   {
     icon: Waypoints,
     label: 'CloudFront',
     sub: 'CDN',
-    tier: 'Presentation tier',
+    tierKey: 'explorer.tier.presentation',
     service: 'Amazon CloudFront',
-    blurb: 'The CDN terminates TLS at the edge and keeps static assets cached close to the visitor.',
+    blurbKey: 'explorer.cloudfront.blurb',
   },
   {
     icon: Network,
     label: 'ALB',
     sub: 'L7',
-    tier: 'Presentation tier',
+    tierKey: 'explorer.tier.presentation',
     service: 'Application Load Balancer',
-    blurb: 'Layer-7 routing spreads traffic across healthy targets and owns the inbound security group.',
+    blurbKey: 'explorer.alb.blurb',
   },
   {
     icon: Cpu,
     label: 'ASG',
     sub: 'EC2',
-    tier: 'Application tier',
+    tierKey: 'explorer.tier.application',
     service: 'EC2 Auto Scaling',
-    blurb: 'The Auto Scaling group adds or removes instances from CloudWatch metrics and target health.',
+    blurbKey: 'explorer.asg.blurb',
   },
   {
     icon: Database,
     label: 'RDS',
     sub: 'SQL',
-    tier: 'Data tier',
+    tierKey: 'explorer.tier.data',
     service: 'Amazon RDS (Multi-AZ)',
-    blurb: 'A Multi-AZ database holds the state, with connection pressure surfaced next to CPU and latency.',
+    blurbKey: 'explorer.rds.blurb',
   },
 ];
 
@@ -254,19 +217,20 @@ function Connector() {
  * read what it does, with a keyboard-reachable, mobile-first layout.
  */
 function ArchitectureExplorer() {
+  const { t } = useI18n();
   const [active, setActive] = useState(0);
   const node = PIPELINE[active];
 
   return (
     <div className="rounded-lg border border-border bg-surface p-4 shadow-card sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">The stack this console runs</p>
-        <span className="text-[11px] text-muted">Select a stage to inspect it</span>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t('explorer.kicker')}</p>
+        <span className="text-[11px] text-muted">{t('explorer.hint')}</span>
       </div>
 
       <div
         role="group"
-        aria-label="Architecture stages"
+        aria-label={t('explorer.groupLabel')}
         className="flex flex-col gap-2 sm:flex-row sm:items-stretch sm:gap-0"
       >
         {PIPELINE.map((stage, i) => {
@@ -301,16 +265,13 @@ function ArchitectureExplorer() {
 
       <div className="mt-4 rounded-md border border-border bg-surface-2 p-4" aria-live="polite">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="brand">{node.tier}</Badge>
+          <Badge tone="brand">{t(node.tierKey)}</Badge>
           <span className="text-sm font-medium text-fg">{node.service}</span>
         </div>
-        <p className="mt-2 text-sm text-muted">{node.blurb}</p>
+        <p className="mt-2 text-sm text-muted">{t(node.blurbKey)}</p>
       </div>
 
-      <p className="mt-3 text-xs text-muted">
-        Every stage is drawn from your own AWS resources once connected. Until then the console shows an honest empty
-        state - never made-up numbers.
-      </p>
+      <p className="mt-3 text-xs text-muted">{t('explorer.footnote')}</p>
     </div>
   );
 }
@@ -321,6 +282,7 @@ function ArchitectureExplorer() {
 
 export default function LandingPage() {
   const { status, user } = useAuth();
+  const { t } = useI18n();
   const signedIn = status === 'authenticated' && Boolean(user);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -330,8 +292,8 @@ export default function LandingPage() {
 
   // Accurate browser-tab title for the public landing page.
   useEffect(() => {
-    document.title = 'AWS Three-Tier Console - understand and operate your architecture';
-  }, []);
+    document.title = t('doc.landing');
+  }, [t]);
 
   // Tuck a soft shadow under the header once the page has been scrolled, so the
   // bar separates from the content without a heavy always-on border.
@@ -392,7 +354,7 @@ export default function LandingPage() {
         href="#content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:border focus:border-border focus:bg-surface focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-fg focus:shadow-pop"
       >
-        Skip to content
+        {t('common.skipToContent')}
       </a>
       <ScrollProgress />
       {/* ------------------------------------------------------------- Header */}
@@ -410,7 +372,7 @@ export default function LandingPage() {
             <span className="truncate whitespace-nowrap text-sm font-semibold">Three-Tier</span>
           </Link>
 
-          <nav className="ml-8 hidden items-center gap-6 text-sm text-muted lg:flex" aria-label="Landing">
+          <nav className="ml-8 hidden items-center gap-6 text-sm text-muted lg:flex" aria-label={t('nav.landingLabel')}>
             {NAV.map((item) => (
               <a
                 key={item.href}
@@ -421,7 +383,7 @@ export default function LandingPage() {
                   active === item.href ? 'text-fg' : 'text-muted hover:text-fg',
                 )}
               >
-                {item.label}
+                {t(item.labelKey)}
                 <span
                   aria-hidden
                   className={cn(
@@ -435,12 +397,13 @@ export default function LandingPage() {
               to="/manual"
               className="whitespace-nowrap py-1 text-muted transition-colors duration-base hover:text-fg focus-ring"
             >
-              User Manual
+              {t('nav.manual')}
             </Link>
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
             <ThemeToggle />
+            <LanguageSwitcher />
             {signedIn ? (
               <>
                 <Link
@@ -448,7 +411,7 @@ export default function LandingPage() {
                   className="hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-md bg-brand px-3.5 text-sm font-medium text-brand-fg transition duration-base hover:brightness-110 focus-ring sm:inline-flex"
                 >
                   <LayoutDashboard className="h-4 w-4" aria-hidden />
-                  Open console
+                  {t('header.openConsole')}
                 </Link>
                 <AccountMenu />
               </>
@@ -460,24 +423,24 @@ export default function LandingPage() {
                   to="/login"
                   className="hidden h-9 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium text-muted transition duration-base hover:bg-surface-2 hover:text-fg focus-ring sm:inline-flex"
                 >
-                  Sign in
+                  {t('header.signIn')}
                 </Link>
                 <Link
                   to="/signup"
                   className="hidden h-9 items-center whitespace-nowrap rounded-md bg-brand px-3.5 text-sm font-medium text-brand-fg transition duration-base hover:brightness-110 focus-ring sm:inline-flex"
                 >
-                  Get started
+                  {t('header.getStarted')}
                 </Link>
               </>
             )}
-            <Tooltip content={menuOpen ? 'Close the navigation menu' : 'Open the navigation menu'}>
+            <Tooltip content={menuOpen ? t('header.closeMenuTooltip') : t('header.openMenuTooltip')}>
               <button
                 ref={menuButtonRef}
                 type="button"
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-expanded={menuOpen}
                 aria-controls="landing-menu"
-                aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                aria-label={menuOpen ? t('header.closeMenu') : t('header.openMenu')}
                 className="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted transition duration-base hover:bg-surface-2 hover:text-fg focus-ring lg:hidden"
               >
                 {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -492,7 +455,7 @@ export default function LandingPage() {
                 the menu. Absolutely positioned so the header keeps its height. */}
             <button
               type="button"
-              aria-label="Close menu"
+              aria-label={t('header.closeMenu')}
               tabIndex={-1}
               onClick={() => setMenuOpen(false)}
               className="absolute inset-x-0 top-full z-30 h-dvh cursor-default bg-black/40 animate-fade focus:outline-none"
@@ -506,7 +469,7 @@ export default function LandingPage() {
               className="absolute inset-x-0 top-full z-40 border-b border-border bg-surface shadow-pop animate-fade focus:outline-none"
             >
               <Container width="landing" className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto py-3">
-                <nav className="grid gap-1" aria-label="Landing, mobile">
+                <nav className="grid gap-1" aria-label={t('nav.mobileLabel')}>
                   {NAV.map((item) => (
                     <a
                       key={item.href}
@@ -521,8 +484,8 @@ export default function LandingPage() {
                         <item.icon className="h-4 w-4" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-sm font-medium text-fg">{item.label}</span>
-                        <span className="block text-xs text-muted">{item.description}</span>
+                        <span className="block text-sm font-medium text-fg">{t(item.labelKey)}</span>
+                        <span className="block text-xs text-muted">{t(item.descKey)}</span>
                       </span>
                     </a>
                   ))}
@@ -538,8 +501,8 @@ export default function LandingPage() {
                       <BookMarked className="h-4 w-4" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-sm font-medium text-fg">User Manual</span>
-                      <span className="block text-xs text-muted">Step-by-step guide to every part of the console</span>
+                      <span className="block text-sm font-medium text-fg">{t('nav.manual')}</span>
+                      <span className="block text-xs text-muted">{t('nav.manualDesc')}</span>
                     </span>
                   </Link>
                 </nav>
@@ -551,7 +514,7 @@ export default function LandingPage() {
                         onClick={() => setMenuOpen(false)}
                         className="tap-target flex items-center justify-center rounded-md border border-border px-3 py-2.5 text-sm font-medium text-fg transition hover:bg-surface-2 focus-ring"
                       >
-                        Account
+                        {t('header.account')}
                       </Link>
                       <Link
                         to="/"
@@ -559,7 +522,7 @@ export default function LandingPage() {
                         className="tap-target flex items-center justify-center gap-1.5 rounded-md bg-brand px-3 py-2.5 text-sm font-medium text-brand-fg transition hover:brightness-110 focus-ring"
                       >
                         <LayoutDashboard className="h-4 w-4" aria-hidden />
-                        Open console
+                        {t('header.openConsole')}
                       </Link>
                     </>
                   ) : (
@@ -569,14 +532,14 @@ export default function LandingPage() {
                         onClick={() => setMenuOpen(false)}
                         className="tap-target flex items-center justify-center rounded-md border border-border px-3 py-2.5 text-sm font-medium text-fg transition hover:bg-surface-2 focus-ring"
                       >
-                        Sign in
+                        {t('header.signIn')}
                       </Link>
                       <Link
                         to="/signup"
                         onClick={() => setMenuOpen(false)}
                         className="tap-target flex items-center justify-center rounded-md bg-brand px-3 py-2.5 text-sm font-medium text-brand-fg transition hover:brightness-110 focus-ring"
                       >
-                        Get started
+                        {t('header.getStarted')}
                       </Link>
                     </>
                   )}
@@ -595,20 +558,16 @@ export default function LandingPage() {
             className="flex min-h-[calc(100dvh-3.5rem)] flex-col justify-center py-16"
           >
             <Reveal className="mx-auto flex w-full max-w-3xl flex-col items-center text-center">
-              <Badge tone="neutral">AWS three-tier observability</Badge>
-              <h1 className="mt-6 text-fluid-display font-semibold text-fg">
-                A clearer way to run your three-tier AWS stack.
-              </h1>
-              <p className="mt-5 max-w-2xl text-fluid-body text-muted">
-                Metrics, topology, Terraform modules, environment diffs and cost in one read-only console. Connect your
-                own account with an External ID - no access keys, no write access, revoke any time.
-              </p>
+              <Badge tone="neutral">{t('hero.badge')}</Badge>
+              <h1 className="mt-6 text-fluid-display font-semibold text-fg">{t('hero.title')}</h1>
+              <p className="mt-5 max-w-2xl text-fluid-body text-muted">{t('hero.subtitle')}</p>
               {signedIn && user ? (
                 <>
                   <div className="mt-6 inline-flex items-center gap-2.5 rounded-full border border-border bg-surface py-1.5 pl-1.5 pr-3.5 text-sm shadow-card">
                     <Avatar name={user.fullName} email={user.email} src={user.avatarUrl} size={26} />
                     <span className="text-muted">
-                      Signed in as <span className="font-medium text-fg">{user.fullName ?? user.email}</span>
+                      {t('hero.signedInAs')}{' '}
+                      <span className="font-medium text-fg">{user.fullName ?? user.email}</span>
                     </span>
                   </div>
                   <div className="mt-6 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
@@ -616,13 +575,13 @@ export default function LandingPage() {
                       to="/"
                       className="inline-flex h-[52px] items-center justify-center gap-2 rounded-md bg-brand px-6 text-base font-medium text-brand-fg transition duration-base hover:brightness-110 focus-ring"
                     >
-                      Open the console <ArrowRight className="h-4 w-4" aria-hidden />
+                      {t('hero.openConsole')} <ArrowRight className="h-4 w-4" aria-hidden />
                     </Link>
                     <Link
                       to="/connect-aws"
                       className="inline-flex h-[52px] items-center justify-center gap-2 rounded-md border border-border px-6 text-base font-medium text-fg transition duration-base hover:bg-surface-2 focus-ring"
                     >
-                      <PlugZap className="h-4 w-4" aria-hidden /> Connect your AWS account
+                      <PlugZap className="h-4 w-4" aria-hidden /> {t('hero.connectAws')}
                     </Link>
                   </div>
                 </>
@@ -632,18 +591,18 @@ export default function LandingPage() {
                     to="/signup"
                     className="inline-flex h-[52px] items-center justify-center gap-2 rounded-md bg-brand px-6 text-base font-medium text-brand-fg transition duration-base hover:brightness-110 focus-ring"
                   >
-                    Create your account <ArrowRight className="h-4 w-4" aria-hidden />
+                    {t('hero.createAccount')} <ArrowRight className="h-4 w-4" aria-hidden />
                   </Link>
                   <Link
                     to="/login"
                     className="inline-flex h-[52px] items-center justify-center gap-2 rounded-md border border-border px-6 text-base font-medium text-fg transition duration-base hover:bg-surface-2 focus-ring"
                   >
-                    Sign in to the console
+                    {t('hero.signInConsole')}
                   </Link>
                 </div>
               )}
               <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted">
-                {['No credit card', 'Read-only AWS role (External ID)', 'Revoke access any time'].map((item) => (
+                {[t('hero.trustNoCard'), t('hero.trustReadOnly'), t('hero.trustRevoke')].map((item) => (
                   <li key={item} className="flex items-center gap-2">
                     <Check className="h-4 w-4 shrink-0 text-success" aria-hidden /> {item}
                   </li>
@@ -653,7 +612,7 @@ export default function LandingPage() {
                 to="/manual"
                 className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-brand transition duration-base hover:underline focus-ring"
               >
-                <BookMarked className="h-4 w-4" aria-hidden /> Read the user manual
+                <BookMarked className="h-4 w-4" aria-hidden /> {t('hero.readManual')}
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden />
               </Link>
             </Reveal>
@@ -662,7 +621,7 @@ export default function LandingPage() {
 
         {/* The interactive stack sits in its own full-width section below the
             hero, so the hero above always renders in full and nothing is cut. */}
-        <section className="border-b border-border" aria-label="The stack this console runs">
+        <section className="border-b border-border" aria-label={t('explorer.kicker')}>
           <Container width="landing" className="py-12 lg:py-16">
             <Reveal>
               <ArchitectureExplorer />
@@ -676,9 +635,9 @@ export default function LandingPage() {
         </Suspense>
 
         {/* ------------------------------------------------- AWS services band */}
-        <section className="border-b border-border bg-surface-2 py-8" aria-label="AWS services used by the stack">
+        <section className="border-b border-border bg-surface-2 py-8" aria-label={t('services.kicker')}>
           <Container width="landing" className="mb-6 text-center text-xs font-semibold uppercase tracking-[0.18em] text-muted">
-            The AWS services, explained in one place
+            {t('services.kicker')}
           </Container>
           <InfiniteSlider
             gap={48}
@@ -702,9 +661,9 @@ export default function LandingPage() {
         <section className="border-b border-border">
           <Container width="landing" className="grid grid-cols-2 gap-6 py-10 lg:grid-cols-4">
             {FACTS.map((m, i) => (
-              <Reveal key={m.label} delay={i * 0.08}>
-                <p className="text-2xl font-semibold text-fg sm:text-3xl">{m.value}</p>
-                <p className="mt-1 text-sm text-muted">{m.label}</p>
+              <Reveal key={m.labelKey} delay={i * 0.08}>
+                <p className="text-2xl font-semibold text-fg sm:text-3xl">{m.valueKey ? t(m.valueKey) : m.valueText}</p>
+                <p className="mt-1 text-sm text-muted">{t(m.labelKey)}</p>
               </Reveal>
             ))}
           </Container>
@@ -714,21 +673,19 @@ export default function LandingPage() {
         <section id="features" className="scroll-mt-20 border-b border-border">
           <Container width="landing" className="py-16">
             <Reveal>
-              <h2 className="text-fluid-h2 font-semibold text-fg">The three tiers, one console</h2>
-              <p className="mt-2 max-w-2xl text-muted">
-                Presentation, application and data - each with the metrics and Terraform that describe it.
-              </p>
+              <h2 className="text-fluid-h2 font-semibold text-fg">{t('tiers.heading')}</h2>
+              <p className="mt-2 max-w-2xl text-muted">{t('tiers.subtitle')}</p>
             </Reveal>
             <div className="mt-8 grid gap-4 md:grid-cols-3">
-              {TIERS.map((t, i) => (
-                <Reveal key={t.title} delay={i * 0.08}>
+              {TIERS.map((tier, i) => (
+                <Reveal key={tier.titleKey} delay={i * 0.08}>
                   <Card className="h-full p-5">
                     <span className="grid h-10 w-10 place-items-center rounded-md bg-brand/10 text-brand">
-                      <t.icon className="h-5 w-5" aria-hidden />
+                      <tier.icon className="h-5 w-5" aria-hidden />
                     </span>
-                    <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted">{t.tier}</p>
-                    <h3 className="mt-1 text-base font-semibold text-fg">{t.title}</h3>
-                    <p className="mt-1.5 text-sm text-muted">{t.body}</p>
+                    <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted">{t(tier.tierKey)}</p>
+                    <h3 className="mt-1 text-base font-semibold text-fg">{t(tier.titleKey)}</h3>
+                    <p className="mt-1.5 text-sm text-muted">{t(tier.bodyKey)}</p>
                   </Card>
                 </Reveal>
               ))}
@@ -736,14 +693,14 @@ export default function LandingPage() {
 
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {CAPABILITIES.map((f, i) => (
-                <Reveal key={f.title} delay={(i % 3) * 0.08}>
+                <Reveal key={f.titleKey} delay={(i % 3) * 0.08}>
                   <div className="flex h-full gap-3 rounded-lg border border-border bg-surface p-4">
                     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-surface-2 text-brand">
                       <f.icon className="h-4.5 w-4.5" aria-hidden />
                     </span>
                     <div className="min-w-0">
-                      <h3 className="text-sm font-semibold text-fg">{f.title}</h3>
-                      <p className="mt-1 text-sm text-muted">{f.body}</p>
+                      <h3 className="text-sm font-semibold text-fg">{t(f.titleKey)}</h3>
+                      <p className="mt-1 text-sm text-muted">{t(f.bodyKey)}</p>
                     </div>
                   </div>
                 </Reveal>
@@ -758,12 +715,9 @@ export default function LandingPage() {
             <Reveal>
               <div className="flex flex-wrap items-center gap-3">
                 <ShieldCheck className="h-6 w-6 text-brand" aria-hidden />
-                <h2 className="text-fluid-h2 font-semibold text-fg">Connect your AWS account in four steps</h2>
+                <h2 className="text-fluid-h2 font-semibold text-fg">{t('how.heading')}</h2>
               </div>
-              <p className="mt-2 max-w-2xl text-muted">
-                You keep the keys; the console gets a revocable, read-only view. The whole handshake is deliberately
-                boring and inspectable.
-              </p>
+              <p className="mt-2 max-w-2xl text-muted">{t('how.subtitle')}</p>
             </Reveal>
 
             <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -771,8 +725,8 @@ export default function LandingPage() {
                 <li key={s.n} className="h-full">
                   <Reveal delay={i * 0.07} className="h-full rounded-lg border border-border bg-surface p-5">
                     <span className="font-mono text-sm font-semibold text-brand">{s.n}</span>
-                    <h3 className="mt-3 text-sm font-semibold text-fg">{s.title}</h3>
-                    <p className="mt-1 text-sm text-muted">{s.body}</p>
+                    <h3 className="mt-3 text-sm font-semibold text-fg">{t(s.titleKey)}</h3>
+                    <p className="mt-1 text-sm text-muted">{t(s.bodyKey)}</p>
                   </Reveal>
                 </li>
               ))}
@@ -780,9 +734,9 @@ export default function LandingPage() {
 
             <div className="mt-8 grid gap-3 sm:grid-cols-3">
               {TRUST.map((r) => (
-                <div key={r.label} className="flex items-center gap-3 text-sm text-muted">
+                <div key={r.labelKey} className="flex items-center gap-3 text-sm text-muted">
                   <r.icon className="h-4 w-4 shrink-0 text-brand" aria-hidden />
-                  {r.label}
+                  {t(r.labelKey)}
                 </div>
               ))}
             </div>
@@ -793,21 +747,18 @@ export default function LandingPage() {
         <section id="security" className="scroll-mt-20 border-b border-border">
           <Container width="landing" className="grid gap-10 py-16 lg:grid-cols-2 lg:items-center">
             <Reveal className="min-w-0">
-              <Badge tone="neutral">Security model</Badge>
-              <h2 className="mt-4 text-fluid-h2 font-semibold text-fg">Built to be handed a read-only key</h2>
-              <p className="mt-2 text-muted">
-                The console is designed so the worst case is still harmless. Least privilege is not a slogan here - it
-                is the trust policy.
-              </p>
+              <Badge tone="neutral">{t('security.badge')}</Badge>
+              <h2 className="mt-4 text-fluid-h2 font-semibold text-fg">{t('security.heading')}</h2>
+              <p className="mt-2 text-muted">{t('security.subtitle')}</p>
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 {SECURITY.map((s) => (
-                  <div key={s.title} className="flex gap-3">
+                  <div key={s.titleKey} className="flex gap-3">
                     <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-md bg-brand/10 text-brand">
                       <s.icon className="h-4 w-4" aria-hidden />
                     </span>
                     <div>
-                      <h3 className="text-sm font-semibold text-fg">{s.title}</h3>
-                      <p className="mt-0.5 text-sm text-muted">{s.body}</p>
+                      <h3 className="text-sm font-semibold text-fg">{t(s.titleKey)}</h3>
+                      <p className="mt-0.5 text-sm text-muted">{t(s.bodyKey)}</p>
                     </div>
                   </div>
                 ))}
@@ -832,9 +783,7 @@ export default function LandingPage() {
   }
 }`}</code>
                 </pre>
-                <p className="border-t border-border px-4 py-2 text-[11px] text-muted">
-                  Plus a read-only policy: CloudWatch, EC2/ASG/ELB/RDS describe and Cost Explorer read.
-                </p>
+                <p className="border-t border-border px-4 py-2 text-[11px] text-muted">{t('security.policyNote')}</p>
               </Card>
             </Reveal>
           </Container>
@@ -844,19 +793,19 @@ export default function LandingPage() {
         <section id="faq" className="scroll-mt-20 border-b border-border bg-surface-2">
           <Container width="prose" className="py-16">
             <Reveal>
-              <h2 className="text-fluid-h2 font-semibold text-fg">Questions people actually ask</h2>
+              <h2 className="text-fluid-h2 font-semibold text-fg">{t('faq.heading')}</h2>
             </Reveal>
             <div className="mt-8 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
               {FAQ.map((item, i) => (
-                <Reveal key={item.q} delay={i * 0.05}>
+                <Reveal key={item.qKey} delay={i * 0.05}>
                   <details className="group">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 text-sm font-medium text-fg transition duration-base hover:bg-surface-2 focus-ring [&::-webkit-details-marker]:hidden">
-                      {item.q}
+                      {t(item.qKey)}
                       <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-border text-muted transition duration-base group-open:rotate-45">
                         <span className="text-base leading-none">+</span>
                       </span>
                     </summary>
-                    <p className="px-4 pb-4 text-sm text-muted">{item.a}</p>
+                    <p className="px-4 pb-4 text-sm text-muted">{t(item.aKey)}</p>
                   </details>
                 </Reveal>
               ))}
@@ -868,16 +817,14 @@ export default function LandingPage() {
         <section className="border-b border-border">
           <Container width="landing" className="py-20 text-center">
             <Reveal>
-              <h2 className="text-fluid-h2 font-semibold text-fg">Ready to see it with your own data?</h2>
-              <p className="mx-auto mt-2 max-w-xl text-muted">
-                Create an account, connect a read-only role, and the console fills in from your real AWS account.
-              </p>
+              <h2 className="text-fluid-h2 font-semibold text-fg">{t('cta.heading')}</h2>
+              <p className="mx-auto mt-2 max-w-xl text-muted">{t('cta.subtitle')}</p>
               <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link
                   to="/signup"
                   className="inline-flex h-[52px] items-center justify-center gap-2 rounded-md bg-brand px-6 text-base font-medium text-brand-fg transition duration-base hover:brightness-110 focus-ring"
                 >
-                  Create your account <ArrowRight className="h-4 w-4" aria-hidden />
+                  {t('cta.createAccount')} <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
                 <a
                   href={REPO_URL}
@@ -885,7 +832,7 @@ export default function LandingPage() {
                   rel="noreferrer"
                   className="inline-flex h-[52px] items-center justify-center gap-2 rounded-md border border-border px-6 text-base font-medium text-fg transition duration-base hover:bg-surface-2 focus-ring"
                 >
-                  View the source on GitHub
+                  {t('cta.github')}
                 </a>
               </div>
             </Reveal>
@@ -902,37 +849,35 @@ export default function LandingPage() {
                 <span className="grid h-8 w-8 place-items-center rounded-md bg-brand text-xs font-semibold text-brand-fg">
                   3T
                 </span>
-                <span className="text-sm font-semibold">Three-Tier Console</span>
+                <span className="text-sm font-semibold">{t('footer.brand')}</span>
               </div>
-              <p className="max-w-xs text-xs text-muted">
-                An open, read-only console for AWS three-tier architectures. MIT licensed.
-              </p>
+              <p className="max-w-xs text-xs text-muted">{t('footer.tagline')}</p>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">Product</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t('footer.product')}</p>
               <ul className="mt-3 space-y-2 text-sm">
                 {NAV.map((item) => (
                   <li key={item.href}>
                     <a href={item.href} className="text-muted transition hover:text-fg focus-ring">
-                      {item.label}
+                      {t(item.labelKey)}
                     </a>
                   </li>
                 ))}
               </ul>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">Account</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t('footer.account')}</p>
               <ul className="mt-3 space-y-2 text-sm">
                 {signedIn ? (
                   <>
                     <li>
                       <Link to="/" className="text-muted transition hover:text-fg focus-ring">
-                        Open console
+                        {t('footer.openConsole')}
                       </Link>
                     </li>
                     <li>
                       <Link to="/settings" className="text-muted transition hover:text-fg focus-ring">
-                        Account settings
+                        {t('footer.accountSettings')}
                       </Link>
                     </li>
                   </>
@@ -940,47 +885,45 @@ export default function LandingPage() {
                   <>
                     <li>
                       <Link to="/login" className="text-muted transition hover:text-fg focus-ring">
-                        Sign in
+                        {t('footer.signIn')}
                       </Link>
                     </li>
                     <li>
                       <Link to="/signup" className="text-muted transition hover:text-fg focus-ring">
-                        Create account
+                        {t('footer.createAccount')}
                       </Link>
                     </li>
                   </>
                 )}
                 <li>
                   <Link to="/forgot-password" className="text-muted transition hover:text-fg focus-ring">
-                    Reset password
+                    {t('footer.resetPassword')}
                   </Link>
                 </li>
               </ul>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">Resources</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t('footer.resources')}</p>
               <ul className="mt-3 space-y-2 text-sm">
                 <li>
                   <a href={REPO_URL} target="_blank" rel="noreferrer" className="text-muted transition hover:text-fg focus-ring">
-                    GitHub repository
+                    {t('footer.github')}
                   </a>
                 </li>
                 <li>
                   <a href="#how" className="text-muted transition hover:text-fg focus-ring">
-                    AWS setup guide
+                    {t('footer.awsSetup')}
                   </a>
                 </li>
                 <li>
                   <Link to="/manual" className="text-muted transition hover:text-fg focus-ring">
-                    User Manual
+                    {t('footer.manual')}
                   </Link>
                 </li>
               </ul>
             </div>
           </div>
-          <p className="mt-8 border-t border-border pt-6 text-xs text-muted">
-            Not affiliated with Amazon Web Services. AWS and the service names are trademarks of Amazon.com, Inc.
-          </p>
+          <p className="mt-8 border-t border-border pt-6 text-xs text-muted">{t('footer.legal')}</p>
         </Container>
       </footer>
     </div>

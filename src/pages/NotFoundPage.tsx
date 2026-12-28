@@ -4,6 +4,7 @@ import { Compass, Home, LogIn } from 'lucide-react';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Container } from '@/components/common/Container';
+import { useI18n } from '@/lib/i18n';
 import { NAV_ITEMS, OPS_ITEMS } from '@/lib/nav';
 
 /**
@@ -16,9 +17,11 @@ import { NAV_ITEMS, OPS_ITEMS } from '@/lib/nav';
  *   real console destinations to recover to.
  */
 export default function NotFoundPage({ standalone = false }: { standalone?: boolean }) {
+  const { t } = useI18n();
+
   useEffect(() => {
-    document.title = 'Page not found · Three-Tier Console';
-  }, []);
+    document.title = t('doc.notFound');
+  }, [t]);
 
   if (standalone) return <PublicNotFound />;
   return <InShellNotFound />;
@@ -71,6 +74,8 @@ function InShellNotFound() {
 }
 
 function PublicNotFound() {
+  const { t } = useI18n();
+
   return (
     <div className="flex min-h-dvh flex-col bg-bg">
       <main className="flex flex-1 items-center py-10">
@@ -80,23 +85,20 @@ function PublicNotFound() {
               3T
             </div>
             <p className="mt-5 text-fluid-h1 font-semibold tracking-tight text-fg">404</p>
-            <h1 className="mt-1 text-base font-semibold text-fg">Page not found</h1>
-            <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
-              The page you’re looking for doesn’t exist or may have moved. Head back to the welcome page, or sign in to
-              reach the console.
-            </p>
+            <h1 className="mt-1 text-base font-semibold text-fg">{t('notFound.title')}</h1>
+            <p className="mx-auto mt-2 max-w-sm text-sm text-muted">{t('notFound.body')}</p>
             <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
               <Link
                 to="/welcome"
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-brand px-5 text-sm font-medium text-brand-fg shadow-card transition duration-fast hover:brightness-110 focus-ring"
               >
-                <Home className="h-4 w-4" aria-hidden /> Back to home
+                <Home className="h-4 w-4" aria-hidden /> {t('notFound.home')}
               </Link>
               <Link
                 to="/login"
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-border bg-transparent px-5 text-sm font-medium text-fg transition duration-fast hover:bg-surface-2 focus-ring"
               >
-                <LogIn className="h-4 w-4" aria-hidden /> Sign in
+                <LogIn className="h-4 w-4" aria-hidden /> {t('notFound.signIn')}
               </Link>
             </div>
           </div>

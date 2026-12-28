@@ -12,12 +12,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { useAuth } from '@/lib/auth';
+import { useI18n } from '@/lib/i18n';
 import { AuthError } from '@/lib/authApi';
 import { useFormGuard } from '@/lib/botGuard';
 import { fieldErrors, loginSchema } from '@/lib/validation';
 
 export default function LoginPage() {
   const { signIn, status } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = params.get('next') || '/dashboard';
@@ -32,8 +34,8 @@ export default function LoginPage() {
   const [retryAfter, setRetryAfter] = useState(0);
 
   useEffect(() => {
-    document.title = 'Sign in · Three-Tier Console';
-  }, []);
+    document.title = t('doc.login');
+  }, [t]);
 
   useEffect(() => {
     if (retryAfter <= 0) return;
@@ -66,16 +68,16 @@ export default function LoginPage() {
     // fast) without touching the auth provider.
     if (guard.looksAutomated()) {
       guard.reset();
-      setErrors({ form: 'We could not verify that submission. Please try again.' });
+      setErrors({ form: t('login.unverified') });
       return;
     }
     setSubmitting(true);
     try {
       await signIn(parsed.data.email, parsed.data.password, remember);
-      toast.success('Welcome back');
+      toast.success(t('login.welcomeBack'));
       navigate(next, { replace: true });
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Sign-in failed';
+      const message = err instanceof Error ? err.message : t('login.errorGeneric');
       // The server throttles per IP and locks out per account; surface the wait.
       if (
         err instanceof AuthError &&
@@ -93,13 +95,13 @@ export default function LoginPage() {
 
   return (
     <AuthLayout
-      title="Sign in"
-      subtitle="Access the console, connect your AWS account and manage settings."
+      title={t('login.title')}
+      subtitle={t('login.subtitle')}
       footer={
         <>
-          New here?{' '}
+          {t('login.newHere')}{' '}
           <Link to="/signup" className="font-medium text-brand hover:underline focus-ring">
-            Create an account
+            {t('login.createAccount')}
           </Link>
         </>
       }
@@ -115,12 +117,8 @@ export default function LoginPage() {
             aria-live="assertive"
             className="rounded-md border border-danger/30 bg-danger/10 p-3 text-sm text-danger"
           >
-            <p className="font-medium">{errors.form ?? 'Please fix the highlighted fields.'}</p>
-            {retryAfter > 0 && (
-              <p className="mt-1 text-xs">
-                You can try again in {retryAfter} second{retryAfter === 1 ? '' : 's'}.
-              </p>
-            )}
+            <p className="font-medium">{errors.form ?? t('login.fixFields')}</p>
+            {retryAfter > 0 && <p className="mt-1 text-xs">{t('login.retryHint', { seconds: retryAfter })}</p>}
             {!errors.form && (
               <ul className="mt-1 list-inside list-disc text-xs">
                 {errors.email && <li>{errors.email}</li>}
@@ -130,7 +128,7 @@ export default function LoginPage() {
           </div>
         )}
 
-        <Field name="email" label="Email" required error={errors.email}>
+        <Field name="email" label={t('auth.email')} required error={errors.email}>
           <Input
             id="email"
             name="email"
@@ -139,7 +137,7 @@ export default function LoginPage() {
             autoComplete="email"
             autoCapitalize="none"
             spellCheck={false}
-            placeholder="you@company.com"
+            placeholder={t('auth.emailPlaceholder')}
             value={values.email}
             aria-invalid={Boolean(errors.email)}
             onChange={(e) => setValues((v) => ({ ...v, email: e.target.value }))}
@@ -149,7 +147,7 @@ export default function LoginPage() {
 
         <Field
           name="password"
-          label="Password"
+          label={t('auth.password')}
           required
           error={errors.password}
           hint={
@@ -157,7 +155,7 @@ export default function LoginPage() {
               to="/forgot-password"
               className="font-medium text-brand hover:underline focus-ring"
             >
-              Forgot password?
+              {t('login.forgot')}
             </Link>
           }
         >
@@ -165,7 +163,7 @@ export default function LoginPage() {
             id="password"
             name="password"
             autoComplete="current-password"
-            placeholder="Your password"
+            placeholder={t('login.passwordPlaceholder')}
             value={values.password}
             aria-invalid={Boolean(errors.password)}
             onChange={(e) => setValues((v) => ({ ...v, password: e.target.value }))}
@@ -173,14 +171,14 @@ export default function LoginPage() {
           />
         </Field>
 
-        <Tooltip content="Keeps you signed in on this device">
+        <Tooltip content={t('login.rememberTooltip')}>
           <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-muted">
             <Checkbox
               checked={remember}
               onCheckedChange={(c) => setRemember(c === true)}
-              aria-label="Remember me on this device"
+              aria-label={t('login.rememberAria')}
             />
-            Remember me
+            {t('login.remember')}
           </label>
         </Tooltip>
 
@@ -194,7 +192,7 @@ export default function LoginPage() {
             aria-busy={submitting}
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-            {submitting ? 'Signing in…' : retryAfter > 0 ? `Try again in ${retryAfter}s` : 'Sign in'}
+            {submitting ? t('login.signingIn') : retryAfter > 0 ? t('login.tryAgainIn', { seconds: retryAfter }) : t('login.submit')}
           </Button>
         </div>
       </form>

@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Cookie } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth';
+import { useI18n } from '@/lib/i18n';
 
 const STORAGE_KEY = 't3.cookie-consent';
 type Choice = 'accepted' | 'declined';
@@ -53,6 +54,7 @@ function readChoice(): Choice | null {
 export function CookieConsent() {
   const { pathname } = useLocation();
   const { status } = useAuth();
+  const { t } = useI18n();
   const [choice, setChoice] = useState<Choice | null>(() => readChoice());
 
   // Another tab may have answered while this one was open - stay in sync.
@@ -102,24 +104,22 @@ export function CookieConsent() {
               <Cookie className="h-4.5 w-4.5" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-fg">Cookies on this site</p>
+              <p className="text-sm font-semibold text-fg">{t('cookie.title')}</p>
               <p className="mt-1 text-sm text-muted">
-                We use essential cookies to keep you signed in and remember your theme. No
-                advertising or third-party tracking. See the{' '}
+                {t('cookie.body')}{' '}
                 <Link
                   to="/manual"
                   className="font-medium text-brand transition hover:underline focus-ring"
                 >
-                  user manual
-                </Link>{' '}
-                for the full detail.
+                  {t('cookie.manualLink')}
+                </Link>
               </p>
             </div>
           </div>
 
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
             <Button size="sm" className="w-full sm:w-auto" onClick={() => decide('accepted')}>
-              Accept all
+              {t('cookie.accept')}
             </Button>
             <Button
               size="sm"
@@ -127,7 +127,7 @@ export function CookieConsent() {
               className="w-full sm:w-auto"
               onClick={() => decide('declined')}
             >
-              Decline
+              {t('cookie.decline')}
             </Button>
           </div>
         </div>

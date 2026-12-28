@@ -2,8 +2,10 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
 import { Container } from '@/components/common/Container';
 import { Tooltip } from '@/components/ui/tooltip';
+import { useI18n } from '@/lib/i18n';
 
 /**
  * Centred auth screen. A single 420px card sits inside the shared <Container>
@@ -22,20 +24,24 @@ export function AuthLayout({
   children: ReactNode;
   footer?: ReactNode;
 }) {
+  const { t } = useI18n();
   return (
     <div className="flex min-h-dvh flex-col bg-bg">
       <header className="pt-[env(safe-area-inset-top)]">
         <Container width="auth" className="flex h-14 items-center justify-between">
-          <Tooltip content="Back to the welcome page">
+          <Tooltip content={t('auth.backTooltip')}>
             <Link
               to="/welcome"
               className="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted transition duration-base hover:bg-surface-2 hover:text-fg focus-ring"
-              aria-label="Back to welcome"
+              aria-label={t('auth.back')}
             >
               <ArrowLeft className="h-5 w-5" />
             </Link>
           </Tooltip>
-          <ThemeToggle />
+          <div className="flex items-center gap-1.5">
+            <LanguageSwitcher />
+            <ThemeToggle />
+          </div>
         </Container>
       </header>
 

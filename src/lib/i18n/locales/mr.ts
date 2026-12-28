@@ -1,0 +1,290 @@
+import type { Dict } from './types';
+
+/** Marathi. Product, service and acronym names stay as-is. */
+export const mr: Dict = {
+  'common.skipToContent': 'मुख्य सामग्रीवर जा',
+  'common.language': 'भाषा',
+  'common.changeLanguage': 'भाषा बदला',
+
+  'nav.architecture': 'आर्किटेक्चर',
+  'nav.architectureDesc': 'तीन टियर आणि AWS सेवा',
+  'nav.features': 'वैशिष्ट्ये',
+  'nav.featuresDesc': 'मेट्रिक्स, टोपोलॉजी, मॉड्यूल आणि खर्च',
+  'nav.how': 'हे कसे चालते',
+  'nav.howDesc': 'चार टप्प्यांत रीड-ओन्ली AWS रोल कनेक्ट करा',
+  'nav.security': 'सुरक्षा',
+  'nav.securityDesc': 'External ID, किमान विशेषाधिकार, की साठवल्या जात नाहीत',
+  'nav.faq': 'नेहमीचे प्रश्न',
+  'nav.faqDesc': 'लोक विचारतात त्या प्रश्नांची उत्तरे',
+  'nav.manual': 'वापरकर्ता पुस्तिका',
+  'nav.manualDesc': 'कन्सोलच्या प्रत्येक भागासाठी टप्प्याटप्प्याने मार्गदर्शक',
+  'nav.landingLabel': 'लँडिंग',
+  'nav.mobileLabel': 'लँडिंग, मोबाइल',
+
+  'header.signIn': 'साइन इन',
+  'header.getStarted': 'सुरुवात करा',
+  'header.openConsole': 'कन्सोल उघडा',
+  'header.account': 'खाते',
+  'header.openMenu': 'मेनू उघडा',
+  'header.closeMenu': 'मेनू बंद करा',
+  'header.openMenuTooltip': 'नेव्हिगेशन मेनू उघडा',
+  'header.closeMenuTooltip': 'नेव्हिगेशन मेनू बंद करा',
+
+  'hero.badge': 'AWS थ्री-टियर निरीक्षणक्षमता',
+  'hero.title': 'तुमचा थ्री-टियर AWS स्टॅक सांभाळण्याचा स्पष्ट मार्ग.',
+  'hero.subtitle':
+    'मेट्रिक्स, टोपोलॉजी, Terraform मॉड्यूल, एन्व्हायर्नमेंट डिफ आणि खर्च एकाच रीड-ओन्ली कन्सोलमध्ये. External ID सह तुमचे स्वतःचे खाते कनेक्ट करा - अॅक्सेस की नाही, राइट अॅक्सेस नाही, कधीही रद्द करा.',
+  'hero.signedInAs': 'याप्रमाणे साइन इन',
+  'hero.openConsole': 'कन्सोल उघडा',
+  'hero.connectAws': 'तुमचे AWS खाते कनेक्ट करा',
+  'hero.createAccount': 'तुमचे खाते तयार करा',
+  'hero.signInConsole': 'कन्सोलमध्ये साइन इन करा',
+  'hero.trustNoCard': 'क्रेडिट कार्ड नाही',
+  'hero.trustReadOnly': 'रीड-ओन्ली AWS रोल (External ID)',
+  'hero.trustRevoke': 'कधीही अॅक्सेस रद्द करा',
+  'hero.readManual': 'वापरकर्ता पुस्तिका वाचा',
+
+  'explorer.kicker': 'हे कन्सोल ज्या स्टॅकवर चालते',
+  'explorer.hint': 'तपासण्यासाठी टप्पा निवडा',
+  'explorer.groupLabel': 'आर्किटेक्चर टप्पे',
+  'explorer.footnote':
+    'कनेक्ट झाल्यावर प्रत्येक टप्पा तुमच्याच AWS रिसोर्सेसमधून काढला जातो. तोपर्यंत कन्सोल प्रामाणिक रिकामी स्थिती दाखवते - कधीही खोटे आकडे नाही.',
+  'explorer.tier.presentation': 'प्रेझेंटेशन टियर',
+  'explorer.tier.application': 'अॅप्लिकेशन टियर',
+  'explorer.tier.data': 'डेटा टियर',
+  'explorer.route53.blurb':
+    'लेटन्सी-आधारित राउटिंग आणि हेल्थ चेक रिक्वेस्ट इन्स्टन्सपर्यंत पोहोचण्यापूर्वी होस्टनेम रिझॉल्व्ह करतात.',
+  'explorer.cloudfront.blurb': 'CDN एजवर TLS संपवते आणि स्टॅटिक अॅसेट्स व्हिजिटरच्या जवळ कॅश ठेवते.',
+  'explorer.alb.blurb':
+    'लेयर-७ राउटिंग ट्राफिक निरोगी टार्गेट्समध्ये वाटते आणि इनबाउंड सिक्युरिटी ग्रुपचे व्यवस्थापन करते.',
+  'explorer.asg.blurb': 'Auto Scaling ग्रुप CloudWatch मेट्रिक्स आणि टार्गेट हेल्थवरून इन्स्टन्स जोडतो किंवा काढतो.',
+  'explorer.rds.blurb':
+    'Multi-AZ डेटाबेस स्थिती ठेवतो, आणि कनेक्शन दबाव CPU व लेटन्सीच्या शेजारी दाखवला जातो.',
+
+  'services.kicker': 'AWS सेवा, एकाच ठिकाणी स्पष्ट केलेल्या',
+
+  'facts.readOnly': 'फक्त-वाचन',
+  'facts.tiersValue': '3 टियर',
+  'facts.keysLabel': 'साठवलेल्या दीर्घकालीन AWS की',
+  'facts.iamLabel': 'रचनेनुसार IAM धोरण',
+  'facts.tiersLabel': 'प्रेझेंटेशन, अॅप्लिकेशन, डेटा',
+  'facts.refreshLabel': 'टॅब दिसत असताना रिफ्रेश',
+
+  'tiers.heading': 'तीन टियर, एक कन्सोल',
+  'tiers.subtitle':
+    'प्रेझेंटेशन, अॅप्लिकेशन आणि डेटा - प्रत्येकासोबत त्याचे वर्णन करणारे मेट्रिक्स आणि Terraform.',
+  'tiers.presentation.title': 'एज आणि वेब लेयर',
+  'tiers.presentation.body':
+    'Route 53, CloudFront आणि Application Load Balancer, पॅन करता येणाऱ्या टोपोलॉजी स्वरूपात, ज्याची तुलना ते तयार करणाऱ्या Terraform शी करता येते.',
+  'tiers.application.title': 'कॉम्प्युट लेयर',
+  'tiers.application.body':
+    'Auto Scaling ग्रुप आणि त्यांचे इन्स्टन्स, तुम्ही निवडलेल्या कालावधीसाठी CloudWatch CPU, रिक्वेस्ट आणि एरर मेट्रिक्ससह.',
+  'tiers.data.title': 'डेटाबेस लेयर',
+  'tiers.data.body':
+    'RDS / Aurora इन्स्टन्स आणि कनेक्शन दबाव, describe डेटा थेट तुमच्या खात्यातून - कधीही पर्यायी नाही.',
+
+  'cap.metrics.title': 'थेट मेट्रिक्स डॅशबोर्ड',
+  'cap.metrics.body':
+    'CPU, रिक्वेस्ट, लेटन्सी, एरर दर आणि RDS कनेक्शन, तुम्ही निवडलेल्या श्रेणीसाठी CloudWatch वरून वाचलेले.',
+  'cap.topology.title': 'तुमच्या रिसोर्सेसमधून टोपोलॉजी',
+  'cap.topology.body':
+    'खऱ्या Terraform स्थितीतून किंवा AWS describe कॉलमधून तयार आकृती: Route 53 → CloudFront → ALB → ASG → RDS.',
+  'cap.modules.title': 'Terraform मॉड्यूल एक्सप्लोरर',
+  'cap.modules.body':
+    'तुमचे .tf मॉड्यूल अपलोड करा आणि सिंटॅक्स-हायलाइटेड HCL सह इनपुट, आउटपुट आणि डिपेंडन्सी पाहा.',
+  'cap.diff.title': 'एन्व्हायर्नमेंट तुलना',
+  'cap.diff.body':
+    'दोन अपलोड केलेली किंवा कनेक्ट केलेली एन्व्हायर्नमेंट शेजारी शेजारी तुलना करा आणि फक्त महत्त्वाचे फरक पाहा.',
+  'cap.sandbox.title': 'API सँडबॉक्स',
+  'cap.sandbox.body':
+    'सर्व्हर-साइड प्रॉक्सीद्वारे खऱ्या रिक्वेस्ट पाठवा आणि तुम्ही नेमके काय कॉल केले याचा इतिहास ठेवा.',
+  'cap.cost.title': 'Cost Explorer वरून खर्च',
+  'cap.cost.body': 'रीड-ओन्ली रोलमध्ये समाविष्ट असल्यास AWS Cost Explorer API वरून खर्च आणि अंदाज वाचला जातो.',
+
+  'how.heading': 'चार टप्प्यांत तुमचे AWS खाते कनेक्ट करा',
+  'how.subtitle':
+    'की तुमच्याकडे राहतात; कन्सोलला रद्द करता येणारे, रीड-ओन्ली दृश्य मिळते. संपूर्ण प्रक्रिया मुद्दाम कंटाळवाणी आणि तपासण्यायोग्य ठेवली आहे.',
+  'step.1.title': 'तुमचे खाते तयार करा',
+  'step.1.body': 'तुमच्या ईमेलने खाते तयार करा. अजून AWS तपशील आवश्यक नाही.',
+  'step.2.title': 'तुमचा External ID कॉपी करा',
+  'step.2.body': 'कन्सोल रोल ट्रस्ट धोरणात पेस्ट करण्यासाठी एक अद्वितीय ID तयार करते.',
+  'step.3.title': 'रीड-ओन्ली रोल तयार करा',
+  'step.3.body': 'CloudFormation क्विक-क्रिएट लिंक किंवा Terraform स्निपेट वापरा - फक्त वाचन प्रवेश.',
+  'step.4.title': 'पडताळा आणि सुरू करा',
+  'step.4.body': 'Role ARN पेस्ट करा; कोणताही डेटा दाखवण्यापूर्वी कन्सोल थेट sts:AssumeRole चालवते.',
+  'how.trust1': 'ExternalId अटीसह sts:AssumeRole',
+  'how.trust2': 'CloudWatch, EC2/ASG/ELB/RDS describe आणि Cost Explorer वाचन',
+  'how.trust3': 'अल्पकालीन क्रेडेन्शियल्स फक्त सर्व्हर-साइड',
+
+  'security.badge': 'सुरक्षा मॉडेल',
+  'security.heading': 'रीड-ओन्ली की देण्यासाठी बनवलेले',
+  'security.subtitle':
+    'सर्वात वाईट परिस्थितीही निरुपद्रवी राहील अशा पद्धतीने कन्सोल बनवले आहे. किमान विशेषाधिकार इथे घोषवाक्य नाही - तेच ट्रस्ट धोरण आहे.',
+  'security.keys.title': 'अॅक्सेस की कधीच नाही',
+  'security.keys.body':
+    'तुम्ही अॅप खात्यावर विश्वास ठेवणारा रोल तयार करता. तुमच्या दीर्घकालीन की कधीच मागितल्या किंवा साठवल्या जात नाहीत.',
+  'security.externalId.title': 'External ID बंधन',
+  'security.externalId.body':
+    'प्रत्येक वापरकर्त्यासाठी External ID ट्रस्ट धोरणात लागू केला जातो, ज्यामुळे confused-deputy त्रुटी बंद होते.',
+  'security.readonly.title': 'रचनेनुसार रीड-ओन्ली',
+  'security.readonly.body': 'धोरण फक्त describe आणि वाचन क्रिया देते - create, update किंवा delete शक्यच नाही.',
+  'security.shortLived.title': 'अल्पकालीन क्रेडेन्शियल्स',
+  'security.shortLived.body':
+    'AssumeRole सत्रे सर्व्हर-साइड ठेवली जातात, तुमच्या खात्यापुरती मर्यादित, आणि कालबाह्य झाल्यावर काढून टाकली जातात.',
+  'security.policyNote': 'शिवाय रीड-ओन्ली धोरण: CloudWatch, EC2/ASG/ELB/RDS describe आणि Cost Explorer वाचन.',
+
+  'faq.heading': 'लोक खरोखर विचारतात ते प्रश्न',
+  'faq.q1': 'तुम्ही माझ्या AWS अॅक्सेस की मागता का?',
+  'faq.a1':
+    'कधीच नाही. तुम्ही अद्वितीय External ID सह अॅप खात्यावर विश्वास ठेवणारा रीड-ओन्ली IAM रोल तयार करता. कन्सोलला फक्त अल्पकालीन, assumed क्रेडेन्शियल्स मिळतात आणि ती सर्व्हर-साइड राहतात.',
+  'faq.q2': 'कन्सोल काय वाचू शकते?',
+  'faq.a2':
+    'CloudWatch मेट्रिक्स, EC2, Auto Scaling, Elastic Load Balancing आणि RDS साठी describe कॉल, आणि Cost Explorer. धोरणात कोणत्याही लेखन क्रिया नाहीत.',
+  'faq.q3': 'खाते कनेक्ट करण्यापूर्वी मला काय दिसते?',
+  'faq.a3':
+    'प्रत्येक स्क्रीनवर प्रामाणिक रिकामी स्थिती, AWS कनेक्ट करण्यासाठी किंवा Terraform फाइल्स अपलोड करण्यासाठी स्पष्ट क्रियेसह. कधीही मनाने बनवलेली मेट्रिक्स, लॉग किंवा खर्च दाखवले जात नाहीत.',
+  'faq.q4': 'मी अॅक्सेस कसा रद्द करू?',
+  'faq.a4':
+    'रोल हटवा किंवा ट्रस्ट संबंध काढा. अनइन्स्टॉल करण्यासारखे काही नाही आणि तुमच्या खात्यात कोणताही एजंट चालत नाही.',
+  'faq.q5': 'हे फोनवर चालते का?',
+  'faq.a5':
+    'हो. प्रत्येक पान 320px फोल्डेबलपासून 4K डिस्प्लेपर्यंत, कोणत्याही आडव्या स्क्रोलिंगशिवाय चालेल असे बनवले आहे.',
+
+  'cta.heading': 'तुमच्या स्वतःच्या डेटासह पाहण्यास तयार आहात?',
+  'cta.subtitle': 'खाते तयार करा, रीड-ओन्ली रोल कनेक्ट करा, आणि कन्सोल तुमच्या खऱ्या AWS खात्यातून भरले जाईल.',
+  'cta.createAccount': 'तुमचे खाते तयार करा',
+  'cta.github': 'GitHub वर स्रोत पाहा',
+
+  'footer.brand': 'Three-Tier Console',
+  'footer.tagline': 'AWS थ्री-टियर आर्किटेक्चरसाठी खुले, रीड-ओन्ली कन्सोल. MIT परवाना.',
+  'footer.product': 'उत्पादन',
+  'footer.account': 'खाते',
+  'footer.resources': 'संसाधने',
+  'footer.openConsole': 'कन्सोल उघडा',
+  'footer.accountSettings': 'खाते सेटिंग्ज',
+  'footer.signIn': 'साइन इन',
+  'footer.createAccount': 'खाते तयार करा',
+  'footer.resetPassword': 'पासवर्ड रीसेट करा',
+  'footer.github': 'GitHub रेपॉझिटरी',
+  'footer.awsSetup': 'AWS सेटअप मार्गदर्शक',
+  'footer.manual': 'वापरकर्ता पुस्तिका',
+  'footer.legal': 'Amazon Web Services शी संलग्न नाही. AWS आणि सेवा नावे Amazon.com, Inc. ची ट्रेडमार्क आहेत.',
+
+  'cookie.title': 'या साइटवरील कुकीज',
+  'cookie.body':
+    'तुम्हाला साइन इन ठेवण्यासाठी आणि तुमची थीम लक्षात ठेवण्यासाठी आम्ही आवश्यक कुकीज वापरतो. जाहिरात किंवा तृतीय-पक्ष ट्रॅकिंग नाही.',
+  'cookie.manualLink': 'वापरकर्ता पुस्तिका वाचा',
+  'cookie.accept': 'सर्व स्वीकारा',
+  'cookie.decline': 'नाकारा',
+
+  'auth.backTooltip': 'स्वागत पानावर परत जा',
+  'auth.back': 'स्वागतावर परत',
+  'auth.email': 'ईमेल',
+  'auth.password': 'पासवर्ड',
+  'auth.emailPlaceholder': 'you@company.com',
+
+  'login.title': 'साइन इन',
+  'login.subtitle': 'कन्सोलमध्ये प्रवेश करा, तुमचे AWS खाते कनेक्ट करा आणि सेटिंग्ज व्यवस्थापित करा.',
+  'login.newHere': 'नवीन आहात?',
+  'login.createAccount': 'खाते तयार करा',
+  'login.forgot': 'पासवर्ड विसरलात?',
+  'login.remember': 'मला लक्षात ठेवा',
+  'login.rememberTooltip': 'या डिव्हाइसवर तुम्हाला साइन इन ठेवते',
+  'login.rememberAria': 'या डिव्हाइसवर मला लक्षात ठेवा',
+  'login.submit': 'साइन इन',
+  'login.signingIn': 'साइन इन होत आहे…',
+  'login.tryAgainIn': '{seconds} सेकंदात पुन्हा प्रयत्न करा',
+  'login.passwordPlaceholder': 'तुमचा पासवर्ड',
+  'login.welcomeBack': 'पुन्हा स्वागत',
+  'login.errorGeneric': 'साइन इन अयशस्वी',
+  'login.fixFields': 'कृपया ठळक केलेली माहिती दुरुस्त करा.',
+  'login.retryHint': '{seconds} सेकंदात पुन्हा प्रयत्न करू शकता.',
+  'login.unverified': 'आम्ही ते सबमिशन पडताळू शकलो नाही. कृपया पुन्हा प्रयत्न करा.',
+
+  'signup.title': 'तुमचे खाते तयार करा',
+  'signup.subtitle': 'सुरुवात मोफत. तयार असाल तेव्हा रीड-ओन्ली AWS रोल कनेक्ट करा.',
+  'signup.haveAccount': 'आधीच खाते आहे?',
+  'signup.signIn': 'साइन इन',
+  'signup.fullName': 'पूर्ण नाव',
+  'signup.confirmPassword': 'पासवर्डची पुष्टी करा',
+  'signup.passwordsMatch': 'पासवर्ड जुळतात',
+  'signup.agree': 'मी {terms} आणि {privacy} ला संमती देतो.',
+  'signup.terms': 'सेवा अटी',
+  'signup.privacy': 'गोपनीयता धोरण',
+  'signup.agreeAria': 'सेवा अटी आणि गोपनीयता धोरण स्वीकारा',
+  'signup.agreeTooltip': 'खाते तयार करण्यापूर्वी आवश्यक',
+  'signup.submit': 'खाते तयार करा',
+  'signup.creating': 'खाते तयार होत आहे…',
+  'signup.termsRequired': 'पुढे जाण्यासाठी कृपया अटी स्वीकारा',
+  'signup.namePlaceholder': 'Ada Lovelace',
+  'signup.passwordPlaceholder': 'किमान 8 अक्षरे',
+  'signup.confirmPlaceholder': 'तुमचा पासवर्ड पुन्हा टाइप करा',
+  'signup.createdVerify': 'खाते तयार झाले - तुमचा इनबॉक्स पाहा',
+  'signup.createdVerifyDesc': 'तुमचा ईमेल पडताळा, नंतर तुमचे AWS खाते कनेक्ट करा.',
+  'signup.created': 'खाते तयार झाले',
+  'signup.createdDesc': 'पुढचा टप्पा: तुमचे AWS खाते कनेक्ट करा.',
+  'signup.errorGeneric': 'साइन अप अयशस्वी',
+  'signup.unverified': 'आम्ही ते सबमिशन पडताळू शकलो नाही. कृपया पुन्हा प्रयत्न करा.',
+
+  'forgot.title': 'पासवर्ड विसरलात?',
+  'forgot.subtitle': 'तुमचा ईमेल टाका आणि आम्ही सुरक्षित रीसेट लिंक पाठवू.',
+  'forgot.send': 'रीसेट लिंक पाठवा',
+  'forgot.sentTitle': 'तुमचा इनबॉक्स पाहा',
+  'forgot.sentSubtitle': 'त्या पत्त्याचे खाते असल्यास, रीसेट लिंक वाटेवर आहे.',
+  'forgot.sentBody': 'आम्ही {email} वर पासवर्ड-रीसेट लिंक पाठवली.',
+  'forgot.demoNote': ' (डेमो मोड: प्रत्यक्षात ईमेल पाठवला जात नाही.)',
+  'forgot.backToSignIn': 'साइन इनवर परत',
+  'forgot.errorGeneric': 'रीसेट ईमेल पाठवता आला नाही',
+
+  'reset.title': 'नवीन पासवर्ड सेट करा',
+  'reset.subtitle': 'आधी वापरला नसलेला मजबूत पासवर्ड निवडा.',
+  'reset.newPassword': 'नवीन पासवर्ड',
+  'reset.confirmPassword': 'पासवर्डची पुष्टी करा',
+  'reset.update': 'पासवर्ड अपडेट करा',
+  'reset.updating': 'अपडेट होत आहे…',
+  'reset.invalid': 'ही रीसेट लिंक अवैध आहे किंवा कालबाह्य झाली आहे. साइन-इन पानावरून नवीन मागवा.',
+  'reset.success': 'पासवर्ड अपडेट झाला',
+  'reset.errorGeneric': 'पासवर्ड अपडेट करता आला नाही',
+  'reset.passwordPlaceholder': 'किमान 8 अक्षरे',
+  'reset.confirmPlaceholder': 'तुमचा पासवर्ड पुन्हा टाइप करा',
+
+  'verify.title': 'तुमचा ईमेल पडताळा',
+  'verify.subtitle': 'डॅशबोर्ड उघडण्यासाठी एक छोटा टप्पा.',
+  'verify.bodyWithEmail': 'आम्ही {email} वर पडताळणी लिंक पाठवली. साइन अप पूर्ण करण्यासाठी ती या ब्राउझरमध्ये उघडा.',
+  'verify.bodyNoEmail': 'आम्ही पडताळणी लिंक पाठवली. साइन अप पूर्ण करण्यासाठी ती या ब्राउझरमध्ये उघडा.',
+  'verify.demoNote': 'डेमो मोड: प्रत्यक्षात ईमेल पाठवला जात नाही - तुम्ही आधीच पुढे जाऊ शकता.',
+  'verify.checkSpam': 'मिळाला नाही? स्पॅम पाहा, किंवा खाली पुन्हा पाठवा.',
+  'verify.resend': 'ईमेल पुन्हा पाठवा',
+  'verify.resending': 'पुन्हा पाठवत आहे…',
+  'verify.sent': 'पडताळणी ईमेल पाठवला',
+  'verify.continue': 'डॅशबोर्डवर सुरू ठेवा',
+  'verify.errorGeneric': 'ईमेल पुन्हा पाठवता आला नाही',
+
+  'demo.title': 'फक्त स्थानिक खाती.',
+  'demo.body':
+    'Supabase कॉन्फिगर केलेले नाही, म्हणून खाती फक्त या ब्राउझरमध्ये साठवली जातात. खरा ईमेल आणि पासवर्ड-रीसेट प्रवाह सुरू करण्यासाठी {url} आणि {key} सेट करा.',
+
+  'magic.tooltip': 'पासवर्डऐवजी एक-वेळ लिंकने साइन इन करा',
+  'magic.open': 'मला साइन-इन लिंक ईमेल करा',
+  'magic.emailLabel': 'साइन-इन लिंक ईमेल',
+  'magic.send': 'लिंक पाठवा',
+  'magic.sending': 'पाठवत आहे…',
+  'magic.sentTitle': 'तुमचा इनबॉक्स पाहा',
+  'magic.sentBody':
+    '{email} साठी खाते असल्यास, साइन-इन लिंक वाटेवर आहे. लिंक लवकरच कालबाह्य होते, म्हणून लवकर वापरा.',
+  'magic.errorGeneric': 'लिंक पाठवता आली नाही',
+
+  'notFound.title': 'पृष्ठ सापडले नाही',
+  'notFound.body':
+    'तुम्ही शोधत असलेले पृष्ठ अस्तित्वात नाही किंवा हलवले गेले असावे. स्वागत पृष्ठावर परत जा, किंवा कन्सोलमध्ये पोहोचण्यासाठी साइन इन करा.',
+  'notFound.home': 'मुख्यपृष्ठावर परत',
+  'notFound.signIn': 'साइन इन',
+
+  'doc.landing': 'AWS थ्री-टियर कन्सोल - तुमचे आर्किटेक्चर समजून घ्या आणि चालवा',
+  'doc.login': 'साइन इन · Three-Tier Console',
+  'doc.signup': 'खाते तयार करा · Three-Tier Console',
+  'doc.forgot': 'पासवर्ड रीसेट · Three-Tier Console',
+  'doc.reset': 'नवीन पासवर्ड सेट करा · Three-Tier Console',
+  'doc.verify': 'तुमचा ईमेल पडताळा · Three-Tier Console',
+  'doc.notFound': 'पृष्ठ सापडले नाही · Three-Tier Console',
+};

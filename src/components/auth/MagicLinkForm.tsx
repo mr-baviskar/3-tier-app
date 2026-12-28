@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/lib/auth';
+import { useI18n } from '@/lib/i18n';
 import { isProxyUnavailable } from '@/lib/authApi';
 import { magicLinkSchema } from '@/lib/validation';
 
@@ -15,6 +16,7 @@ import { magicLinkSchema } from '@/lib/validation';
  */
 export function MagicLinkForm() {
   const { sendMagicLink, mode } = useAuth();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
@@ -34,7 +36,7 @@ export function MagicLinkForm() {
       await sendMagicLink(parsed.data.email);
       setSent(true);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Could not send the link';
+      const message = err instanceof Error ? err.message : t('magic.errorGeneric');
       setError(message);
       if (!isProxyUnavailable(err)) toast.error(message);
     } finally {
@@ -44,7 +46,7 @@ export function MagicLinkForm() {
 
   if (!open) {
     return (
-      <Tooltip content="Sign in with a one-time link instead of a password">
+      <Tooltip content={t('magic.tooltip')}>
         <Button
           type="button"
           variant="ghost"
@@ -53,7 +55,7 @@ export function MagicLinkForm() {
           aria-expanded={false}
         >
           <Mail className="h-4 w-4" aria-hidden />
-          Email me a sign-in link
+          {t('magic.open')}
         </Button>
       </Tooltip>
     );
@@ -66,11 +68,8 @@ export function MagicLinkForm() {
         aria-live="polite"
         className="rounded-md border border-success/30 bg-success/10 p-3 text-sm text-fg"
       >
-        <p className="font-medium">Check your inbox</p>
-        <p className="mt-1 text-muted">
-          If an account exists for {email}, a sign-in link is on its way. The link expires shortly, so use it
-          soon.
-        </p>
+        <p className="font-medium">{t('magic.sentTitle')}</p>
+        <p className="mt-1 text-muted">{t('magic.sentBody', { email })}</p>
       </div>
     );
   }
@@ -78,7 +77,7 @@ export function MagicLinkForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-2">
       <label htmlFor="magic-email" className="text-sm text-muted">
-        Sign-in link email
+        {t('magic.emailLabel')}
       </label>
       <div className="flex flex-col gap-2 sm:flex-row">
         <Input
@@ -88,7 +87,7 @@ export function MagicLinkForm() {
           autoComplete="email"
           autoCapitalize="none"
           spellCheck={false}
-          placeholder="you@company.com"
+          placeholder={t('auth.emailPlaceholder')}
           className="min-w-0 flex-1"
           value={email}
           aria-invalid={Boolean(error)}
@@ -97,7 +96,7 @@ export function MagicLinkForm() {
         />
         <Button type="submit" variant="outline" className="h-11 shrink-0 border-border sm:w-auto" disabled={sending || mode === 'demo'}>
           {sending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-          {sending ? 'Sending…' : 'Send link'}
+          {sending ? t('magic.sending') : t('magic.send')}
         </Button>
       </div>
       {error && (

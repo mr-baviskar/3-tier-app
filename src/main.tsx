@@ -6,6 +6,7 @@ import { Toaster } from 'sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import type { CSSProperties } from 'react';
 import { AuthProvider } from '@/lib/auth';
+import { I18nProvider } from '@/lib/i18n';
 import App from './App';
 import './index.css';
 
@@ -39,25 +40,27 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <TooltipProvider delayDuration={150}>
-        <AuthProvider>
-          <BrowserRouter>
-            <App />
-          </BrowserRouter>
-          <Toaster
-            position="bottom-right"
-            closeButton
-            theme="system"
-            duration={5000}
-            visibleToasts={3}
-            offset={{ bottom: 'calc(env(safe-area-inset-bottom) + 5rem)', right: '16px' }}
-            mobileOffset={{ bottom: 'calc(env(safe-area-inset-bottom) + 5rem)', left: '16px', right: '16px' }}
-            toastOptions={{
-              className: 't3-toast',
-              classNames: { closeButton: 't3-toast-close' },
-            }}
-            style={{ '--width': 'min(420px, calc(100vw - 32px))' } as CSSProperties}
-          />
-        </AuthProvider>
+        <I18nProvider>
+          <AuthProvider>
+            <BrowserRouter>
+              <App />
+            </BrowserRouter>
+            <Toaster
+              position="bottom-right"
+              closeButton
+              theme="system"
+              duration={5000}
+              visibleToasts={3}
+              offset={{ bottom: 'calc(env(safe-area-inset-bottom) + 5rem)', right: '16px' }}
+              mobileOffset={{ bottom: 'calc(env(safe-area-inset-bottom) + 5rem)', left: '16px', right: '16px' }}
+              toastOptions={{
+                className: 't3-toast',
+                classNames: { closeButton: 't3-toast-close' },
+              }}
+              style={{ '--width': 'min(420px, calc(100vw - 32px))' } as CSSProperties}
+            />
+          </AuthProvider>
+        </I18nProvider>
       </TooltipProvider>
     </QueryClientProvider>
   </React.StrictMode>,

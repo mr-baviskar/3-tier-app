@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Check, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -11,12 +11,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { useAuth } from '@/lib/auth';
+import { useI18n } from '@/lib/i18n';
 import { AuthError } from '@/lib/authApi';
 import { useFormGuard } from '@/lib/botGuard';
 import { fieldErrors, signupSchema } from '@/lib/validation';
 
 export default function SignupPage() {
   const { signUp, status } = useAuth();
+  const { t, tParts } = useI18n();
   const navigate = useNavigate();
   const guard = useFormGuard();
 
@@ -29,8 +31,8 @@ export default function SignupPage() {
   const [retryAfter, setRetryAfter] = useState(0);
 
   useEffect(() => {
-    document.title = 'Create account · Three-Tier Console';
-  }, []);
+    document.title = t('doc.signup');
+  }, [t]);
 
   useEffect(() => {
     if (retryAfter <= 0) return;
@@ -61,7 +63,7 @@ export default function SignupPage() {
     setSubmitted(true);
     const parsed = signupSchema.safeParse(values);
     const nextErrors = parsed.success ? {} : fieldErrors(parsed.error);
-    if (!accept) nextErrors.terms = 'Please accept the terms to continue';
+    if (!accept) nextErrors.terms = t('signup.termsRequired');
     if (Object.keys(nextErrors).length) {
       setErrors(nextErrors);
       return;
@@ -73,23 +75,23 @@ export default function SignupPage() {
     // fast) without creating an account.
     if (guard.looksAutomated()) {
       guard.reset();
-      setErrors({ form: 'We could not verify that submission. Please try again.' });
+      setErrors({ form: t('signup.unverified') });
       return;
     }
     setSubmitting(true);
     try {
       const { needsEmailVerification } = await signUp(parsed.data.email, parsed.data.password, parsed.data.fullName);
       if (needsEmailVerification) {
-        toast.success('Account created - check your inbox', {
-          description: 'Verify your email, then connect your AWS account.',
+        toast.success(t('signup.createdVerify'), {
+          description: t('signup.createdVerifyDesc'),
         });
         navigate(`/verify-email?email=${encodeURIComponent(parsed.data.email)}`, { replace: true });
       } else {
-        toast.success('Account created', { description: 'Next step: connect your AWS account.' });
+        toast.success(t('signup.created'), { description: t('signup.createdDesc') });
         navigate('/dashboard', { replace: true });
       }
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Sign-up failed';
+      const message = err instanceof Error ? err.message : t('signup.errorGeneric');
       // The server throttles per IP; reflect the cooldown before the next try.
       if (
         err instanceof AuthError &&
@@ -107,13 +109,13 @@ export default function SignupPage() {
 
   return (
     <AuthLayout
-      title="Create your account"
-      subtitle="Free to start. Connect a read-only AWS role whenever you are ready."
+      title={t('signup.title')}
+      subtitle={t('signup.subtitle')}
       footer={
         <>
-          Already have an account?{' '}
+          {t('signup.haveAccount')}{' '}
           <Link to="/login" className="font-medium text-brand hover:underline focus-ring">
-            Sign in
+            {t('signup.signIn')}
           </Link>
         </>
       }
@@ -129,20 +131,18 @@ export default function SignupPage() {
           >
             <p>{errors.form}</p>
             {retryAfter > 0 && (
-              <p className="mt-1 text-xs">
-                You can try again in {retryAfter} second{retryAfter === 1 ? '' : 's'}.
-              </p>
+              <p className="mt-1 text-xs">{t('login.retryHint', { seconds: retryAfter })}</p>
             )}
           </div>
         )}
 
-        <Field name="fullName" label="Full name" required error={errors.fullName}>
+        <Field name="fullName" label={t('signup.fullName')} required error={errors.fullName}>
           <Input
             id="fullName"
             name="fullName"
             autoComplete="name"
             spellCheck={false}
-            placeholder="Ada Lovelace"
+            placeholder={t('signup.namePlaceholder')}
             value={values.fullName}
             aria-invalid={Boolean(errors.fullName)}
             onChange={(e) => setValues((v) => ({ ...v, fullName: e.target.value }))}
@@ -150,7 +150,7 @@ export default function SignupPage() {
           />
         </Field>
 
-        <Field name="email" label="Email" required error={errors.email}>
+        <Field name="email" label={t('auth.email')} required error={errors.email}>
           <Input
             id="email"
             name="email"
@@ -159,7 +159,7 @@ export default function SignupPage() {
             autoComplete="email"
             autoCapitalize="none"
             spellCheck={false}
-            placeholder="you@company.com"
+            placeholder={t('auth.emailPlaceholder')}
             value={values.email}
             aria-invalid={Boolean(errors.email)}
             onChange={(e) => setValues((v) => ({ ...v, email: e.target.value }))}
@@ -167,12 +167,12 @@ export default function SignupPage() {
           />
         </Field>
 
-        <Field name="password" label="Password" required error={errors.password}>
+        <Field name="password" label={t('auth.password')} required error={errors.password}>
           <PasswordInput
             id="password"
             name="password"
             autoComplete="new-password"
-            placeholder="At least 8 characters"
+            placeholder={t('signup.passwordPlaceholder')}
             value={values.password}
             aria-invalid={Boolean(errors.password)}
             onChange={(e) => setValues((v) => ({ ...v, password: e.target.value }))}
@@ -185,12 +185,12 @@ export default function SignupPage() {
           )}
         </Field>
 
-        <Field name="confirmPassword" label="Confirm password" required error={errors.confirmPassword}>
+        <Field name="confirmPassword" label={t('signup.confirmPassword')} required error={errors.confirmPassword}>
           <PasswordInput
             id="confirmPassword"
             name="confirmPassword"
             autoComplete="new-password"
-            placeholder="Repeat your password"
+            placeholder={t('signup.confirmPlaceholder')}
             value={values.confirmPassword}
             aria-invalid={Boolean(errors.confirmPassword)}
             onChange={(e) => setValues((v) => ({ ...v, confirmPassword: e.target.value }))}
@@ -198,30 +198,30 @@ export default function SignupPage() {
           />
           {passwordsMatch && !errors.confirmPassword && (
             <p className="flex items-center gap-1.5 pt-1 text-xs text-success">
-              <Check className="h-3.5 w-3.5" aria-hidden /> Passwords match
+              <Check className="h-3.5 w-3.5" aria-hidden /> {t('signup.passwordsMatch')}
             </p>
           )}
         </Field>
 
         <div className="space-y-1.5">
-          <Tooltip content="Required before you can create an account">
+          <Tooltip content={t('signup.agreeTooltip')}>
             <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-muted">
               <Checkbox
                 className="mt-1"
                 checked={accept}
                 onCheckedChange={(c) => setAccept(c === true)}
-                aria-label="Accept the Terms of Service and Privacy Policy"
+                aria-label={t('signup.agreeAria')}
               />
               <span>
-                I agree to the{' '}
-                <Link to="/docs" className="font-medium text-brand hover:underline focus-ring">
-                  Terms of Service
-                </Link>{' '}
-                and{' '}
-                <Link to="/docs" className="font-medium text-brand hover:underline focus-ring">
-                  Privacy Policy
-                </Link>
-                .
+                {tParts('signup.agree').map((part, i) => {
+                  if (part.type !== 'var') return <Fragment key={i}>{part.value}</Fragment>;
+                  const label = part.value === 'terms' ? t('signup.terms') : t('signup.privacy');
+                  return (
+                    <Link key={i} to="/docs" className="font-medium text-brand hover:underline focus-ring">
+                      {label}
+                    </Link>
+                  );
+                })}
               </span>
             </label>
           </Tooltip>
@@ -243,10 +243,10 @@ export default function SignupPage() {
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
             {submitting
-              ? 'Creating account…'
+              ? t('signup.creating')
               : retryAfter > 0
-                ? `Try again in ${retryAfter}s`
-                : 'Create account'}
+                ? t('login.tryAgainIn', { seconds: retryAfter })
+                : t('signup.submit')}
           </Button>
         </div>
       </form>
