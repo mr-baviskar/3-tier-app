@@ -1,4 +1,4 @@
-import { Fragment, Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity,
@@ -7,6 +7,7 @@ import {
   BookMarked,
   Boxes,
   Check,
+  ChevronRight,
   Cpu,
   Database,
   FileCode2,
@@ -238,78 +239,76 @@ const AWS_SERVICES: { icon: LucideIcon; label: string }[] = [
   { icon: FileCode2, label: 'CloudFormation' },
 ];
 
-/** Static connector between flow nodes. Rotates for narrow viewports. */
-function Connector() {
-  return (
-    <div className="relative flex shrink-0 items-center justify-center self-center" aria-hidden>
-      <span className="h-4 w-px bg-border sm:hidden" />
-      <span className="hidden h-px w-6 bg-border sm:block" />
-    </div>
-  );
-}
-
 /**
- * Interactive request path. The old hero parked this in a static side card;
- * here it spans the full width and reacts to the visitor — pick any stage to
- * read what it does, with a keyboard-reachable, mobile-first layout.
+ * Interactive request path, laid out as a vertical flow so it reads as a real
+ * three-tier stack and fits beside the headline on large screens without
+ * pushing the hero past the fold. Every stage is a real button (keyboard and
+ * `aria-pressed` included) and the active one expands in place with its detail.
  */
 function ArchitectureExplorer() {
   const [active, setActive] = useState(0);
-  const node = PIPELINE[active];
 
   return (
-    <div className="rounded-lg border border-border bg-surface p-4 shadow-card sm:p-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">The stack this console runs</p>
-        <span className="text-[11px] text-muted">Select a stage to inspect it</span>
+    <div className="rounded-lg border border-border bg-surface p-3 shadow-card sm:p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">The stack this console runs</p>
+        <span className="text-[11px] text-muted">Select a tier to inspect it</span>
       </div>
 
-      <div
-        role="group"
-        aria-label="Architecture stages"
-        className="flex flex-col gap-2 sm:flex-row sm:items-stretch sm:gap-0"
-      >
+      <ol className="m-0 list-none space-y-1.5 p-0" aria-label="Architecture tiers">
         {PIPELINE.map((stage, i) => {
           const isActive = active === i;
           return (
-            <Fragment key={stage.label}>
+            <li key={stage.label}>
               <button
                 type="button"
                 onClick={() => setActive(i)}
                 aria-pressed={isActive}
                 className={cn(
-                  'flex items-center gap-2.5 rounded-md border px-3 py-2.5 text-left transition duration-fast focus-ring sm:flex-1 sm:flex-col sm:gap-1 sm:text-center',
+                  'group flex w-full items-center gap-3 rounded-md border px-3 py-2 text-left transition duration-fast focus-ring',
                   isActive
                     ? 'border-brand bg-brand/10'
                     : 'border-border bg-surface hover:border-brand/40 hover:bg-surface-2',
                 )}
               >
-                <stage.icon
-                  className={cn('h-4 w-4 shrink-0', isActive ? 'text-brand' : 'text-muted')}
+                <span
+                  className={cn(
+                    'grid h-7 w-7 shrink-0 place-items-center rounded-md transition',
+                    isActive ? 'bg-brand/15 text-brand' : 'bg-surface-2 text-muted group-hover:text-brand',
+                  )}
+                >
+                  <stage.icon className="h-4 w-4" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-baseline gap-1.5">
+                    <span className="truncate text-sm font-semibold leading-tight text-fg">{stage.label}</span>
+                    <span className="shrink-0 text-[10px] uppercase tracking-wide text-muted">{stage.sub}</span>
+                  </span>
+                  <span className="mt-0.5 block truncate text-[11px] leading-tight text-muted">{stage.service}</span>
+                </span>
+                <ChevronRight
+                  className={cn(
+                    'h-4 w-4 shrink-0 text-muted transition-transform duration-base',
+                    isActive && 'rotate-90 text-brand',
+                  )}
                   aria-hidden
                 />
-                <span className="min-w-0">
-                  <span className="block truncate text-xs font-semibold leading-tight text-fg">{stage.label}</span>
-                  <span className="block text-[10px] leading-tight text-muted">{stage.sub}</span>
-                </span>
               </button>
-              {i < PIPELINE.length - 1 && <Connector />}
-            </Fragment>
+              {isActive && (
+                <div className="mt-1.5 rounded-md border border-border bg-surface-2 p-3 animate-fade" aria-live="polite">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge tone="brand">{stage.tier}</Badge>
+                  </div>
+                  <p className="mt-1.5 text-xs text-muted">{stage.blurb}</p>
+                </div>
+              )}
+            </li>
           );
         })}
-      </div>
+      </ol>
 
-      <div className="mt-4 rounded-md border border-border bg-surface-2 p-4" aria-live="polite">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="brand">{node.tier}</Badge>
-          <span className="text-sm font-medium text-fg">{node.service}</span>
-        </div>
-        <p className="mt-2 text-sm text-muted">{node.blurb}</p>
-      </div>
-
-      <p className="mt-3 text-xs text-muted">
-        Every stage is drawn from your own AWS resources once connected. Until then the console shows an honest empty
-        state — never made-up numbers.
+      <p className="mt-3 text-[11px] text-muted">
+        Drawn from your own AWS resources once connected — never made-up numbers.
       </p>
     </div>
   );
@@ -590,13 +589,16 @@ export default function LandingPage() {
       <main id="content" tabIndex={-1}>
         {/* ------------------------------------------------------------- Hero */}
         <section className="border-b border-border">
-          <Container width="landing" className="py-16 lg:py-24">
-            <Reveal className="mx-auto flex max-w-3xl flex-col items-center text-center">
+          <Container
+            width="landing"
+            className="grid items-center gap-10 py-8 sm:py-12 lg:min-h-[calc(100dvh-3.5rem)] lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:py-16"
+          >
+            <Reveal className="mx-auto flex w-full min-w-0 max-w-xl flex-col items-center text-center lg:mx-0 lg:max-w-none lg:items-start lg:text-left">
               <Badge tone="neutral">AWS three-tier observability</Badge>
-              <h1 className="mt-6 text-fluid-display font-semibold text-fg">
+              <h1 className="mt-5 text-fluid-display font-semibold text-fg lg:mt-6">
                 A clearer way to run your three-tier AWS stack.
               </h1>
-              <p className="mt-5 max-w-2xl text-fluid-body text-muted">
+              <p className="mt-4 max-w-2xl text-fluid-body text-muted lg:mt-5">
                 Metrics, topology, Terraform modules, environment diffs and cost in one read-only console. Connect your
                 own account with an External ID — no access keys, no write access, revoke any time.
               </p>
@@ -639,7 +641,7 @@ export default function LandingPage() {
                   </Link>
                 </div>
               )}
-              <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted">
+              <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted lg:justify-start">
                 {['No credit card', 'Read-only AWS role (External ID)', 'Revoke access any time'].map((item) => (
                   <li key={item} className="flex items-center gap-2">
                     <Check className="h-4 w-4 shrink-0 text-success" aria-hidden /> {item}
@@ -655,9 +657,20 @@ export default function LandingPage() {
               </Link>
             </Reveal>
 
-            {/* The side card is gone — the stack now reads as a full-width,
-                interactive stage explorer that belongs to the page, not a panel. */}
-            <Reveal delay={0.12} className="mt-12">
+            {/* The interactive stack sits beside the headline on large screens so
+                the whole hero fits one viewport. Below `lg` it moves to its own
+                section (see below) so the hero stays a clean single screen. */}
+            <Reveal delay={0.12} className="hidden w-full min-w-0 lg:block">
+              <ArchitectureExplorer />
+            </Reveal>
+          </Container>
+        </section>
+
+        {/* On phones and tablets the interactive stack gets its own section so
+            the hero above never has to be scrolled to be seen in full. */}
+        <section className="border-b border-border lg:hidden" aria-label="The stack this console runs">
+          <Container width="landing" className="py-10">
+            <Reveal>
               <ArchitectureExplorer />
             </Reveal>
           </Container>
