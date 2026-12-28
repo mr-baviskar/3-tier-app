@@ -80,46 +80,58 @@ export function CookieConsent() {
   };
 
   return (
-    <div
-      role="region"
-      aria-label="Cookie notice"
-      className="pointer-events-none fixed inset-x-0 bottom-3 z-50 flex justify-center px-3 md:bottom-4"
-    >
-      <div className="pointer-events-auto w-full max-w-[400px] animate-fade-in rounded-lg border border-border bg-surface p-4 shadow-pop motion-reduce:animate-none">
-        <div className="flex items-start gap-3">
-          <span
-            aria-hidden
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-brand/10 text-brand"
-          >
-            <Cookie className="h-4.5 w-4.5" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-fg">Cookies on this site</p>
-            <p className="mt-1 text-sm text-muted">
-              We use essential cookies to keep you signed in and remember your theme. No advertising or third-party
-              tracking. See the{' '}
-              <Link to="/manual" className="font-medium text-brand transition hover:underline focus-ring">
-                user manual
-              </Link>{' '}
-              for the full detail.
-            </p>
+    <>
+      {/* While the notice is open, blur and dim the whole page behind it so the
+          choice reads as a focused modal moment. Matches the dialog/drawer
+          overlays so it feels native to the design system. */}
+      <div
+        aria-hidden
+        className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
+      />
+      <div
+        role="region"
+        aria-label="Cookie notice"
+        className="pointer-events-none fixed inset-x-0 bottom-3 z-50 flex justify-center px-3 md:bottom-4"
+      >
+        <div className="pointer-events-auto w-full max-w-[400px] animate-fade-in rounded-lg border border-border bg-surface p-4 shadow-pop motion-reduce:animate-none">
+          <div className="flex items-start gap-3">
+            <span
+              aria-hidden
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-brand/10 text-brand"
+            >
+              <Cookie className="h-4.5 w-4.5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-fg">Cookies on this site</p>
+              <p className="mt-1 text-sm text-muted">
+                We use essential cookies to keep you signed in and remember your theme. No
+                advertising or third-party tracking. See the{' '}
+                <Link
+                  to="/manual"
+                  className="font-medium text-brand transition hover:underline focus-ring"
+                >
+                  user manual
+                </Link>{' '}
+                for the full detail.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <Button size="sm" className="w-full sm:w-auto" onClick={() => decide('accepted')}>
+              Accept all
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="w-full sm:w-auto"
+              onClick={() => decide('declined')}
+            >
+              Decline
+            </Button>
           </div>
         </div>
-
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-          <Button size="sm" className="w-full sm:w-auto" onClick={() => decide('accepted')}>
-            Accept all
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className="w-full sm:w-auto"
-            onClick={() => decide('declined')}
-          >
-            Decline
-          </Button>
-        </div>
       </div>
-    </div>
+    </>
   );
 }
