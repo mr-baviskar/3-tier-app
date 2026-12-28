@@ -2,7 +2,7 @@
  * Read-only GitHub Actions integration.
  *
  * Powers the Deployments page from the ACTUAL workflow definitions and runs of
- * the configured repository — nothing here is simulated. When GitHub is not
+ * the configured repository - nothing here is simulated. When GitHub is not
  * reachable (no token, bad token, rate limit, network error) the caller reports
  * the real failure instead of inventing a result.
  *

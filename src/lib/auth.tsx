@@ -91,7 +91,7 @@ function writeDemoUser(user: AuthUser | null) {
     if (user) localStorage.setItem(DEMO_KEY, JSON.stringify(user));
     else localStorage.removeItem(DEMO_KEY);
   } catch {
-    /* storage unavailable — demo session simply does not persist */
+    /* storage unavailable - demo session simply does not persist */
   }
 }
 

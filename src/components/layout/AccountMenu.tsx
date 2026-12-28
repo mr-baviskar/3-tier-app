@@ -43,7 +43,7 @@ export function AccountMenu() {
     );
   }
 
-  /** Only ever reached from the confirmation dialog — signing out is destructive. */
+  /** Only ever reached from the confirmation dialog - signing out is destructive. */
   async function confirmSignOut() {
     setBusy(true);
     try {
@@ -62,7 +62,7 @@ export function AccountMenu() {
   return (
     <>
       <Drawer open={open} onOpenChange={setOpen}>
-        <Tooltip content="Open the account menu — profile, appearance and sign out">
+        <Tooltip content="Open the account menu - profile, appearance and sign out">
           <button
             onClick={() => setOpen(true)}
             className="inline-flex h-11 items-center gap-2 rounded-md px-1.5 transition duration-base hover:bg-surface-2 focus-ring sm:pr-3"

@@ -166,7 +166,7 @@ export function CostCalculator({ environments = [], selectedIds = [], className 
         <div className="space-y-1">
           <CardTitle>Cost calculator</CardTitle>
           <CardDescription>
-            Interactive monthly estimate for the three-tier stack — list prices, not a quote.
+            Interactive monthly estimate for the three-tier stack - list prices, not a quote.
           </CardDescription>
         </div>
         <Calculator className="mt-0.5 h-5 w-5 shrink-0 text-muted" aria-hidden />

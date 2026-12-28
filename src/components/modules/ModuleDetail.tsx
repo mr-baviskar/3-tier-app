@@ -98,7 +98,7 @@ export function ModuleDetail({ module, onSelectModule, className }: ModuleDetail
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-muted">No upstream dependencies — this is a root module.</p>
+              <p className="text-xs text-muted">No upstream dependencies - this is a root module.</p>
             )}
           </div>
         </CardContent>

@@ -24,7 +24,7 @@ export class AuthError extends Error {
 /**
  * True when the failure means "the auth proxy is not reachable" (not deployed,
  * or Supabase is unset server-side). Callers may then fall back to talking to
- * Supabase directly so sign-in never breaks — the direct path is still rate
+ * Supabase directly so sign-in never breaks - the direct path is still rate
  * limited by Supabase itself.
  */
 export function isProxyUnavailable(err: unknown): boolean {

@@ -9,7 +9,7 @@ import { pingDb, getDbStatus } from '../db.js';
  */
 export const healthRouter = Router();
 
-// Presence-only diagnostics. Never expose values — only whether the runtime
+// Presence-only diagnostics. Never expose values - only whether the runtime
 // actually received them. A missing signing-credential pair is the top cause
 // of "Could not load credentials from any providers" on cross-account AssumeRole.
 const hasAwsCredentials = Boolean(process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY);

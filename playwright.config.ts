@@ -5,7 +5,7 @@ const baseURL = `http://127.0.0.1:${PORT}`;
 
 /**
  * The responsive matrix (phones, tablet, foldable, desktop) only runs the
- * layout/overflow spec — everything else is a functional spec that assumes a
+ * layout/overflow spec - everything else is a functional spec that assumes a
  * pointer and the desktop table layout. The two desktop projects run the whole
  * suite, so every flow is exercised and every device still gets its overflow
  * guard.

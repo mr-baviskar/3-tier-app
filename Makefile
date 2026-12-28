@@ -1,4 +1,4 @@
-# AWS Three-Tier Web Application — task runner
+# AWS Three-Tier Web Application - task runner
 #
 #   make            # list targets
 #   make verify     # the full local gate (lint + types + tests + build + tf validate)

@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
  * made fluid so it can host filter chips on any width.
  *
  * Used for service / environment / severity filter chips. Selected chips are
- * real buttons (removable), unselected chips add themselves back — motion is
+ * real buttons (removable), unselected chips add themselves back - motion is
  * disabled under `prefers-reduced-motion`.
  */
 export interface AnimatedTagsProps {
@@ -85,7 +85,7 @@ export function AnimatedTags({
                 </motion.button>
               ))}
               {selected.length === 0 && (
-                <span className="px-1 text-xs text-muted">No filters applied — showing everything.</span>
+                <span className="px-1 text-xs text-muted">No filters applied - showing everything.</span>
               )}
             </AnimatePresence>
           </div>

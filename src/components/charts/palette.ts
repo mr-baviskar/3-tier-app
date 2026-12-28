@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 
 /**
  * SVG-safe hex palette. CSS design tokens are RGB triplets (`--c-brand: 184 101 10`)
- * so `var(--c-brand)` is NOT a valid SVG colour — charts must use literal hex.
+ * so `var(--c-brand)` is NOT a valid SVG colour - charts must use literal hex.
  *
  * Rules: status tokens + neutral grays only, max 4–5 hues, never a rainbow.
  * Status is always shown as icon/text + colour, never colour alone.
@@ -15,7 +15,7 @@ export const CHART_COLORS = {
   danger: '#B03F2A',
   info: '#3F6F9A',
   neutral: '#8A918B',
-  // Legacy aliases — every one resolves to a token hue above, never a new colour.
+  // Legacy aliases - every one resolves to a token hue above, never a new colour.
   brand: '#B8650A',
   muted: '#8A918B',
   violet: '#3F6F9A',
@@ -41,7 +41,7 @@ export const AXIS_TICK = { fill: CHART_COLORS.neutral, fontSize: 11 } as const;
 /** Subtle grid line colour, tuned to be legible on light and dark surfaces. */
 export const GRID_STROKE = 'rgba(138, 145, 139, 0.28)';
 
-/** Tooltip chrome — tokens resolve here because it is DOM, not SVG. */
+/** Tooltip chrome - tokens resolve here because it is DOM, not SVG. */
 export const TOOLTIP_STYLE: CSSProperties = {
   background: 'rgb(var(--c-surface))',
   border: '1px solid rgb(var(--c-border))',
@@ -57,7 +57,7 @@ export const TOOLTIP_LABEL_STYLE: CSSProperties = {
 };
 
 /**
- * Accent colour per topology node kind — drawn only from the token hues above
+ * Accent colour per topology node kind - drawn only from the token hues above
  * so the diagram stays inside the palette.
  */
 export const KIND_COLORS: Record<string, string> = {

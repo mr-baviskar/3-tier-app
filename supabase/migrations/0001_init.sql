@@ -1,4 +1,4 @@
--- AWS Three-Tier Console — initial schema.
+-- AWS Three-Tier Console - initial schema.
 --
 -- Run this in the Supabase SQL editor (or via `supabase db push`) before
 -- setting the SUPABASE_* environment variables.
@@ -39,7 +39,7 @@ create policy "profiles: update own"
 
 -- ---------------------------------------------------------------------------
 -- AWS connections: one read-only cross-account connection per user.
--- No long-lived secrets are stored — only the role ARN, the per-user
+-- No long-lived secrets are stored - only the role ARN, the per-user
 -- External ID, the region and a status flag.
 -- ---------------------------------------------------------------------------
 create table if not exists public.aws_connections (

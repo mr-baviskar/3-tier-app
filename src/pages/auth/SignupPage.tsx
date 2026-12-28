@@ -80,7 +80,7 @@ export default function SignupPage() {
     try {
       const { needsEmailVerification } = await signUp(parsed.data.email, parsed.data.password, parsed.data.fullName);
       if (needsEmailVerification) {
-        toast.success('Account created — check your inbox', {
+        toast.success('Account created - check your inbox', {
           description: 'Verify your email, then connect your AWS account.',
         });
         navigate(`/verify-email?email=${encodeURIComponent(parsed.data.email)}`, { replace: true });

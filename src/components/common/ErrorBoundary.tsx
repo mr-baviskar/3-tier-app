@@ -24,7 +24,7 @@ const RELOAD_KEY = 't3.chunk-reload-at';
 const RELOAD_COOLDOWN_MS = 10_000;
 
 /**
- * Catches a failed route render — including a rejected `lazy()` import, which
+ * Catches a failed route render - including a rejected `lazy()` import, which
  * happens in the field when a redeploy removes a hashed chunk hash that a stale
  * tab is still requesting (the Vercel SPA rewrite then serves HTML for the .js,
  * so the module import fails). Without this, such a failure unmounts the whole
@@ -55,7 +55,7 @@ export class ErrorBoundary extends Component<Props, State> {
         window.location.reload();
       }
     } catch {
-      /* storage unavailable — fall back to the manual Reload button */
+      /* storage unavailable - fall back to the manual Reload button */
     }
   }
 
@@ -82,7 +82,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </div>
             <h1 className="mt-5 text-fluid-h2 font-semibold text-fg">This page didn’t load</h1>
             <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
-              Something went wrong while opening this page. This usually happens right after an update — reloading
+              Something went wrong while opening this page. This usually happens right after an update - reloading
               picks up the latest version.
             </p>
             <div className="mt-6 flex justify-center">

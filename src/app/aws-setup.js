@@ -56,12 +56,12 @@ export const OPTIONAL_ACTIONS = [
   'guardduty:GetDetector',
 ];
 
-/** The full union — kept for the `/api/aws/permissions` endpoint + tests. */
+/** The full union - kept for the `/api/aws/permissions` endpoint + tests. */
 export const READ_ONLY_ACTIONS = [...REQUIRED_ACTIONS, ...OPTIONAL_ACTIONS];
 
 /**
  * Every one of these actions operates on account-wide inventory, so IAM cannot
- * express a tighter resource scope than `*` — AWS only supports `*` for these
+ * express a tighter resource scope than `*` - AWS only supports `*` for these
  * Describe/List/Get calls. This wildcard is unavoidable and read-only.
  */
 export const WILDCARD_NOTE =
@@ -152,7 +152,7 @@ function terraformSnippet({ appAccountId, externalId }) {
   const requiredJson = JSON.stringify(REQUIRED_ACTIONS, null, 4).replace(/\n/g, '\n      ');
   const optionalJson = JSON.stringify(OPTIONAL_ACTIONS, null, 4).replace(/\n/g, '\n      ');
   return `# Read-only cross-account role for the AWS Three-Tier Console.
-# Creates an IAM role with a unique External ID — no access keys.
+# Creates an IAM role with a unique External ID - no access keys.
 
 variable "console_account_id" {
   type        = string

@@ -4,11 +4,11 @@
  * The customer grants the app access by creating a cross-account IAM role that
  * trusts our account and requires an `sts:ExternalId` condition. We assume that
  * role with short-lived credentials (15 min) from the standard AWS provider
- * chain — we never accept, store or transmit long-lived access keys.
+ * chain - we never accept, store or transmit long-lived access keys.
  *
  * Nothing here mutates AWS. Every call is a Describe/Get/List operation. When
  * the account is not connected the callers return an honest empty payload
- * (`source: 'unconnected'`) — never fabricated data (see routes/aws.js).
+ * (`source: 'unconnected'`) - never fabricated data (see routes/aws.js).
  *
  * Honesty rules enforced throughout this module:
  *   - A datum that is not read is represented as `null`, never coerced to 0.
@@ -553,7 +553,7 @@ export async function getMetrics({ roleArn, region, externalId, windowMinutes = 
   }));
 
   // Real, account-wide ALB target health. `null` when no target group could be
-  // read — never reported as healthy.
+  // read - never reported as healthy.
   const healthKnown = albs.some((a) => a.targets);
   const targets = albs.reduce(
     (acc, a) => {
@@ -568,11 +568,11 @@ export async function getMetrics({ roleArn, region, externalId, windowMinutes = 
   );
 
   const notes = [];
-  if (!instancesRes.ok) notes.push('EC2 instance metrics unavailable — ec2:DescribeInstances failed.');
-  if (!rdsRes.ok) notes.push('RDS metrics unavailable — rds:DescribeDBInstances failed.');
-  if (!elbRes.ok) notes.push('Load balancer metrics unavailable — elasticloadbalancing:DescribeLoadBalancers failed.');
-  if (!tgRes.ok) notes.push('Target health unavailable — elasticloadbalancing:DescribeTargetGroups failed.');
-  if (!metricsReadable) notes.push('CloudWatch GetMetricData failed — no metric points are shown.');
+  if (!instancesRes.ok) notes.push('EC2 instance metrics unavailable - ec2:DescribeInstances failed.');
+  if (!rdsRes.ok) notes.push('RDS metrics unavailable - rds:DescribeDBInstances failed.');
+  if (!elbRes.ok) notes.push('Load balancer metrics unavailable - elasticloadbalancing:DescribeLoadBalancers failed.');
+  if (!tgRes.ok) notes.push('Target health unavailable - elasticloadbalancing:DescribeTargetGroups failed.');
+  if (!metricsReadable) notes.push('CloudWatch GetMetricData failed - no metric points are shown.');
 
   return {
     window: windowMinutes,
@@ -1001,7 +1001,7 @@ async function getS3(credentials, region) {
 // --- security --------------------------------------------------------------
 
 /**
- * Evidence-based security posture. Every value is read directly from AWS — a
+ * Evidence-based security posture. Every value is read directly from AWS - a
  * check that cannot be evaluated is reported as `unknown` with its reason, and
  * a resource is never called "secure" without the supporting data.
  */

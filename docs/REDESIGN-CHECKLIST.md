@@ -11,29 +11,29 @@ done** = not found in the code read.
 
 ---
 
-## 1. Before / after — screenshot problems
+## 1. Before / after - screenshot problems
 
 | Screen | Problem | Fix | Status |
 |---|---|---|---|
-| Login | Inputs and buttons touch the screen edge | `AuthLayout` wraps the card in the shared `<Container width="auth">` (`max-w-[440px]`, gutter `clamp(16px,5vw,24px) + env(safe-area-*)`) — never 0px | Done |
+| Login | Inputs and buttons touch the screen edge | `AuthLayout` wraps the card in the shared `<Container width="auth">` (`max-w-[440px]`, gutter `clamp(16px,5vw,24px) + env(safe-area-*)`) - never 0px | Done |
 | Login | "Forgot password?" label truncated | Moved out of the input into the `Field` `hint` slot; rendered `shrink-0 whitespace-nowrap` in the label row so it cannot clip | Done |
-| Login | Password field pre-filled | `useState({ email: '', password: '' })` — password starts empty | Done |
-| Login | "Remember me" checked by default | `const [remember, setRemember] = useState(false)` — unchecked | Done |
+| Login | Password field pre-filled | `useState({ email: '', password: '' })` - password starts empty | Done |
+| Login | "Remember me" checked by default | `const [remember, setRemember] = useState(false)` - unchecked | Done |
 | Login | Back / theme buttons touch the edge and are under-sized | Header row uses `<Container width="auth">`; Back is `h-11 w-11` (44px), theme toggle sits at the right inside the same gutter | Done |
-| Login | Primary button is AI-blue | `Button` `primary` variant is `bg-brand` / `text-brand-fg` (accent orange `#B8650A` / `#E08A1E`) — no blue in the button palette | Done |
+| Login | Primary button is AI-blue | `Button` `primary` variant is `bg-brand` / `text-brand-fg` (accent orange `#B8650A` / `#E08A1E`) - no blue in the button palette | Done |
 | Login | Google button has a faint border | `SocialButtons` (Google + GitHub) use the `outline` variant (`border border-border`) at full token strength, `h-12 w-full` | Done |
 | Signup | Fields and buttons touch the edge | Same `AuthLayout` → `<Container width="auth">` shell as login | Done |
-| Signup | Submit CTA pushed below the fold / hidden by the keyboard | CTA is `sticky bottom-0` with `sm:static` — pinned above the browser bar on phones, inline from small-tablet up | Done |
+| Signup | Submit CTA pushed below the fold / hidden by the keyboard | CTA is `sticky bottom-0` with `sm:static` - pinned above the browser bar on phones, inline from small-tablet up | Done |
 | Signup | No password rules shown | `StrengthMeter` (score, label, per-rule checklist) renders as soon as a password is typed | Done |
-| Signup | Terms copy mentioned "demo data" | Terms now read "I agree to the Terms of Service and Privacy Policy." linking `/docs` — no data/demo wording | Done |
+| Signup | Terms copy mentioned "demo data" | Terms now read "I agree to the Terms of Service and Privacy Policy." linking `/docs` - no data/demo wording | Done |
 | Signup | Terms checkbox too small | `Checkbox` is `h-5 w-5` (20px) inside a `min-h-11` label row | Done |
-| Welcome | Header crowded and wrapping | Single-row header inside `<Container width="landing">`; desktop nav is `hidden … lg:flex`, phone gets a labelled menu button — no wrap | Done |
+| Welcome | Header crowded and wrapping | Single-row header inside `<Container width="landing">`; desktop nav is `hidden … lg:flex`, phone gets a labelled menu button - no wrap | Done |
 | Welcome | "Signed out" toast covered content | Global `Toaster` moved to `main.tsx`: `position="bottom-right"`, offset `calc(env(safe-area-inset-bottom) + 5rem)` (clears the 64px bottom nav), `visibleToasts={3}`, width `min(420px, calc(100vw - 32px))`. The sign-out toast itself still exists (Settings / account menu) but is repositioned | Done |
 | Welcome | Gradient hero headline | Hero `<h1>` uses `text-fluid-display font-semibold text-fg`; `.gradient-text` is not used | Done |
 | Welcome | Sparkle badge in hero | Hero badge is `<Badge tone="neutral">AWS three-tier observability</Badge>`; no `Sparkles` icon in the hero | Done |
 | Welcome | SVG grid background | No grid/aurora background in the hero section | Done |
-| Welcome | Trust list uneven | `TRUST` rendered as a `grid gap-3 sm:grid-cols-3` of icon + label rows — evenly spaced | Done |
-| Dashboard | 5-control header clipped at the edges | `Topbar` is a sticky `h-14` row inside `<Container width="full">`; on phones it shows brand mark + search + notifications + account menu only — theme / connection / shortcuts live inside the account menu | Done |
+| Welcome | Trust list uneven | `TRUST` rendered as a `grid gap-3 sm:grid-cols-3` of icon + label rows - evenly spaced | Done |
+| Dashboard | 5-control header clipped at the edges | `Topbar` is a sticky `h-14` row inside `<Container width="full">`; on phones it shows brand mark + search + notifications + account menu only - theme / connection / shortcuts live inside the account menu | Done |
 | Dashboard | Wrong page title | `PageHeader` title is dynamic: `Welcome, {firstName}` when a name exists, otherwise `Dashboard` | Done |
 | Dashboard | Over-long intro paragraph | `PageHeader` description is one short line: "Operations overview for your connected AWS three-tier architecture." | Done |
 | Dashboard | "DEMO DATA" badge | No `DemoBadge` / "DEMO DATA" string anywhere in the UI path (`src/**` outside `src/app` server) | Done |
@@ -42,7 +42,7 @@ done** = not found in the code read.
 | Dashboard | Time-range control cramped | Console range control is full-width and horizontally scrollable with an edge fade (`.scroll-fade-x no-scrollbar`), `snap-start` buttons | Done |
 | Dashboard | Health pill floating / centred and misaligned | The health island is back in normal flow, wrapped in `flex justify-center sm:justify-start` (centred on phones, left-aligned from `sm`). It is no longer absolutely positioned | Done |
 | Dashboard | Chart drawn without axes | Both `MetricChart` (Console) and `MetricsChart` (Dashboard) render `XAxis` + `YAxis` plus a `CartesianGrid` and a screen-reader data table | Done |
-| Dashboard | "scenario: rds-failover" text | No `scenario:` text anywhere — the server-side simulator (`src/app/simulator.js`) and its `/api/simulate` / `/api/scenarios` routes were deleted outright | Done |
+| Dashboard | "scenario: rds-failover" text | No `scenario:` text anywhere - the server-side simulator (`src/app/simulator.js`) and its `/api/simulate` / `/api/scenarios` routes were deleted outright | Done |
 | Dashboard | 6 cramped bottom-nav items covered content | `MobileNav` is exactly 5 slots (`grid-cols-5`: four destinations + "More"), `h-16`, `max-w-[560px]`, `pb-[env(safe-area-inset-bottom)]`, hidden while the keyboard is open; `AppShell` footer reserves `pb-[calc(4rem+env(safe-area-inset-bottom)+1.5rem)]` on phones so the last block clears the bar | Done |
 
 ### Previously-flagged leftovers (now closed)
@@ -53,7 +53,7 @@ done** = not found in the code read.
 | Nav copy | `src/lib/nav.ts` describes the Console as "Metrics, health & real resources", and a real `/topology` entry ("Architecture diagram & layers") was added to `OPS_ITEMS` | Done |
 | Backend demo simulator | `src/app/simulator.js`, `src/app/routes/{metrics,events,terminal}.js` and their tests were **deleted**; unwired from `src/app/routes/index.js`, trimmed from `meta.js`, and `SEED_DEMO` / `EVENT_INTERVAL_MS` removed from `config.js`. `src/lib/api.ts` no longer exposes `simulate` / `scenarios` / `terminal` and `DataSource` narrowed to `'static' \| 'estimate'` | Done |
 | Orphaned topology code | New `/topology` page (lazy route in `src/App.tsx`) fetches `api.topology()` and renders `TopologyFlow` + `NodeDetailPanel` with full four-state handling and `?node=` deep links | Done |
-| Source viewer data | `src/data/sourceFiles.ts` provides the repository's own serverless entry point, container build and boot script — this is **real repo content**, not mock data, so it stays | By design |
+| Source viewer data | `src/data/sourceFiles.ts` provides the repository's own serverless entry point, container build and boot script - this is **real repo content**, not mock data, so it stays | By design |
 
 ---
 
@@ -97,15 +97,15 @@ by design are noted.
 
 **Console (`/`)**
 - [ ] Loading skeleton (connection load)
-- [ ] Empty — `<ConnectAwsPrompt>` ("Connect your AWS account to see live metrics")
+- [ ] Empty - `<ConnectAwsPrompt>` ("Connect your AWS account to see live metrics")
 - [ ] Error + Retry (connection error and metrics error, both with `refetch`)
 - [ ] Data (KPI grid, charts, resources table)
 
 **Topology (`/topology`)**
 - [ ] Loading skeleton (`RouteFallback` while the lazy chunk + `api.topology()` resolve)
-- [ ] Empty — `<EmptyState>` "No architecture to draw yet" with real `Connect AWS` + `Upload Terraform files` actions
+- [ ] Empty - `<EmptyState>` "No architecture to draw yet" with real `Connect AWS` + `Upload Terraform files` actions
 - [ ] Error + Retry (`<ErrorState onRetry={() => topologyQuery.refetch()}>`)
-- [ ] Data — `TopologyFlow` diagram, layer filter chips (`hiddenKinds`), fullscreen toggle, node click opens the right-drawer/bottom-sheet `NodeDetailPanel`, `?node=<id>` deep link
+- [ ] Data - `TopologyFlow` diagram, layer filter chips (`hiddenKinds`), fullscreen toggle, node click opens the right-drawer/bottom-sheet `NodeDetailPanel`, `?node=<id>` deep link
 
 **Modules (`/modules`)**
 - [ ] Loading skeleton (list + detail)
@@ -124,7 +124,7 @@ by design are noted.
 - [ ] Empty
 - [ ] Error + Retry
 - [ ] Data
-- Note: this page is **static** — it renders `SOURCE_FILES` in tabs with no loading/error/empty
+- Note: this page is **static** - it renders `SOURCE_FILES` in tabs with no loading/error/empty
   handling. Only the static "data" state applies.
 
 **API Sandbox (inside `/source`)**
@@ -158,7 +158,7 @@ by design are noted.
 - [ ] Empty ("No pipeline connected")
 - [ ] Error + Retry
 - [ ] Data
-- Note: **empty-only** — no pipeline is connected, so no loading/error/data states exist.
+- Note: **empty-only** - no pipeline is connected, so no loading/error/data states exist.
 
 **Settings (`/settings`)**
 - [ ] Loading skeleton
@@ -169,7 +169,7 @@ by design are noted.
 
 **Connections (`/connect-aws`)**
 - [ ] Loading skeleton (setup load)
-- [ ] Empty (n/a — always a wizard)
+- [ ] Empty (n/a - always a wizard)
 - [ ] Error + Retry (setup error)
 - [ ] Data (4-step wizard: Why connect, External ID, Create the role, Paste & test)
 
@@ -180,14 +180,14 @@ by design are noted.
 - **Connect a GitHub repository** so `Modules` / `Source` parse the user's real Terraform (`.tf`)
   and application code instead of the bundled sample files.
 - **CloudWatch Logs viewer** with a virtualised list, filter/pattern search, and a real live tail polled
-  from the account (there is no SSE channel — the server demo stream was removed).
-- **Security analysis** — surface real security-group ingress rules, public-subnet exposure and IAM
+  from the account (there is no SSE channel - the server demo stream was removed).
+- **Security analysis** - surface real security-group ingress rules, public-subnet exposure and IAM
   role/policy findings from the connected account, not a static list.
 - **AST-based module parser** to extract inputs, outputs, variables and inter-module dependencies
   from Terraform rather than pattern matching.
 - **Shareable environment-diff links** so a comparison between two environments can be sent to a
   teammate with a stable URL.
-- **PWA install prompt polish** — add a proper PNG/maskable icon set and an in-app install
+- **PWA install prompt polish** - add a proper PNG/maskable icon set and an in-app install
   affordance (the manifest colours already match the tokens).
-- **i18n and RTL** — externalise strings and support right-to-left layouts, including logical
+- **i18n and RTL** - externalise strings and support right-to-left layouts, including logical
   spacing in the shared `<Container>` gutter.

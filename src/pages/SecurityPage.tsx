@@ -118,7 +118,7 @@ function ConnectedView({ data }: { data: AwsSecurityResponse }) {
         />
         <StatCard
           label="Secrets"
-          value={data.secrets.count != null ? data.secrets.count : '—'}
+          value={data.secrets.count != null ? data.secrets.count : '-'}
           icon={<KeyRound className="h-4 w-4" />}
           tone="neutral"
           hint={data.secrets.error ? 'access denied' : 'metadata only, never values'}
@@ -275,7 +275,7 @@ function ConnectedView({ data }: { data: AwsSecurityResponse }) {
             <CardTitle className="flex items-center gap-2">
               <KeyRound className="h-4 w-4" /> Secrets Manager
             </CardTitle>
-            <CardDescription>Metadata only — secret values are never requested or returned.</CardDescription>
+            <CardDescription>Metadata only - secret values are never requested or returned.</CardDescription>
           </CardHeader>
           <CardContent>
             {data.secrets.error ? (
@@ -288,7 +288,7 @@ function ConnectedView({ data }: { data: AwsSecurityResponse }) {
               <ul className="divide-y divide-border text-sm">
                 {data.secrets.items.map((s) => (
                   <li key={s.arn ?? s.name ?? 'secret'} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-                    <span className="truncate text-fg">{s.name ?? '—'}</span>
+                    <span className="truncate text-fg">{s.name ?? '-'}</span>
                     <Badge tone={s.rotationEnabled ? 'success' : 'neutral'}>
                       {s.rotationEnabled ? 'rotation on' : 'rotation off'}
                     </Badge>

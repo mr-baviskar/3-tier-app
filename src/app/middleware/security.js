@@ -22,7 +22,7 @@ const csp = {
 export function securityHeaders() {
   // HSTS and `upgrade-insecure-requests` are only valid on a secure origin.
   // Emitting them over plain HTTP makes WebKit-family browsers upgrade the
-  // (loopback) origin to https, which then fails the TLS handshake — so we
+  // (loopback) origin to https, which then fails the TLS handshake - so we
   // compile two variants and pick per request. Behind Vercel the request
   // arrives with `x-forwarded-proto: https`, so production is unchanged.
   const build = (secure) =>
@@ -53,7 +53,7 @@ export function corsMiddleware() {
       // non-browser client: always allow.
       if (!origin || allowAll || allow.has(origin)) return cb(null, true);
       // Cross-origin request from an origin we do not trust: omit the CORS
-      // headers so the browser blocks it. We must NOT pass an error — a thrown
+      // headers so the browser blocks it. We must NOT pass an error - a thrown
       // error surfaces as a 500 and also breaks same-origin module scripts,
       // which send an Origin header because Vite marks them `crossorigin`.
       return cb(null, false);

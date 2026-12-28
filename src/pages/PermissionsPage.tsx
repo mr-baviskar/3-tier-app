@@ -129,7 +129,7 @@ function buildPolicy(): string {
 const ADD_STEPS = [
   'In the AWS Console open IAM → Roles and select the role the console connected (for example ThreeTierConsoleReadOnly).',
   'Open the read-only permission policy, choose Edit, and find the read-only statement.',
-  'Add the exact action named in the error — for example logs:DescribeLogGroups — with Resource set to *, then Save.',
+  'Add the exact action named in the error - for example logs:DescribeLogGroups - with Resource set to *, then Save.',
   'Come back to the console and press Refresh on the page that failed. The data loads as soon as the policy is in effect.',
 ];
 
@@ -152,7 +152,7 @@ export default function PermissionsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Permissions"
-        description="Exactly which read-only IAM actions each part of the console uses — and how to add a missing one."
+        description="Exactly which read-only IAM actions each part of the console uses - and how to add a missing one."
         badge={<Badge tone="brand">Read-only</Badge>}
         actions={
           <Link
@@ -170,7 +170,7 @@ export default function PermissionsPage() {
             <ShieldCheck className="h-4 w-4" />
           </span>
           <div>
-            <p className="text-sm font-medium text-fg">Read access only — no write actions, ever</p>
+            <p className="text-sm font-medium text-fg">Read access only - no write actions, ever</p>
             <p className="mt-0.5 text-sm text-muted">
               Every action below is a <em>Get</em>, <em>List</em> or <em>Describe</em> call. The console cannot create,
               change or delete anything in your account. Deployments are read from GitHub, not AWS, so they need no extra
@@ -234,7 +234,7 @@ export default function PermissionsPage() {
         <CardContent className="space-y-4">
           <p className="text-sm text-muted">
             If a page shows “the connected role is missing a read permission”, the role needs one more action. The error
-            names it — add it like this:
+            names it - add it like this:
           </p>
           <ol className="space-y-3">
             {ADD_STEPS.map((text, i) => (

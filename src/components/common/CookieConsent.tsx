@@ -55,7 +55,7 @@ export function CookieConsent() {
   const { status } = useAuth();
   const [choice, setChoice] = useState<Choice | null>(() => readChoice());
 
-  // Another tab may have answered while this one was open — stay in sync.
+  // Another tab may have answered while this one was open - stay in sync.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key === STORAGE_KEY) setChoice(readChoice());
@@ -74,7 +74,7 @@ export function CookieConsent() {
     try {
       window.localStorage.setItem(STORAGE_KEY, value);
     } catch {
-      /* storage may be unavailable (private mode) — dismiss for this session */
+      /* storage may be unavailable (private mode) - dismiss for this session */
     }
     setChoice(value);
   };

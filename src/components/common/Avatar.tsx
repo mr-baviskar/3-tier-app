@@ -22,7 +22,7 @@ interface AvatarProps {
 /**
  * Avatar with a graceful fallback. Renders the remote profile picture when
  * available, and falls back to brand-tinted initials if the image is missing
- * *or fails to load* — so a broken or blocked image never shows the browser's
+ * *or fails to load* - so a broken or blocked image never shows the browser's
  * torn-image placeholder. The image is requested with `no-referrer`, which is
  * required by Google's CDN for cross-origin avatar loads.
  */

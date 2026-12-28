@@ -23,7 +23,7 @@ export function Topbar() {
           <BrandMark />
         </div>
 
-        <Tooltip content="Open the command palette — search, jump to a page and run actions (⌘K)">
+        <Tooltip content="Open the command palette - search, jump to a page and run actions (⌘K)">
           <button
             onClick={() => setCommandOpen(true)}
             className="ml-auto hidden h-9 w-full max-w-xs items-center gap-2 rounded-md border border-border bg-surface-2 px-3 text-sm text-muted transition duration-base hover:border-brand/40 hover:text-fg focus-ring md:flex"

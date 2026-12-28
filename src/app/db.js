@@ -9,7 +9,7 @@ import { logger } from './logger.js';
  *   - `getDbStatus()` never throws, so it is safe for /ready
  *
  * The database is optional. When none is configured the module reports that
- * honestly — it never fabricates a "connected" claim.
+ * honestly - it never fabricates a "connected" claim.
  */
 let pool = null;
 let status = hasDatabaseConfig() ? 'disconnected' : 'demo';
@@ -62,7 +62,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  */
 export async function initDb({ attempts = 3, baseDelayMs = 200 } = {}) {
   if (isDemoMode()) {
-    logger.info('no database configured — running with demo data');
+    logger.info('no database configured - running with demo data');
     return false;
   }
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
@@ -96,7 +96,7 @@ export async function initDb({ attempts = 3, baseDelayMs = 200 } = {}) {
       if (attempt < attempts) await sleep(baseDelayMs * 2 ** (attempt - 1));
     }
   }
-  logger.error('database unavailable after retries — continuing in degraded mode');
+  logger.error('database unavailable after retries - continuing in degraded mode');
   return false;
 }
 

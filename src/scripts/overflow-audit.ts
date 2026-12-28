@@ -6,7 +6,7 @@
  *      overflow), and
  *   2. elements that touch the viewport's inline edges (0px gutter).
  *
- * It is never bundled into production — `main.tsx` imports it behind
+ * It is never bundled into production - `main.tsx` imports it behind
  * `import.meta.env.DEV`, and it only attaches a helper to `window`.
  *
  * Usage (dev server, any route, any screen width):
@@ -72,7 +72,7 @@ export function auditOverflow(options?: { ignore?: string[] }): OverflowReport {
   const report: OverflowReport = { viewportWidth, overflowing, edgeTouching };
 
   console.groupCollapsed(
-    `[overflow-audit] viewport ${viewportWidth}px — ${overflowing.length} overflowing, ${edgeTouching.length} edge-touching`,
+    `[overflow-audit] viewport ${viewportWidth}px - ${overflowing.length} overflowing, ${edgeTouching.length} edge-touching`,
   );
   if (overflowing.length) console.table(overflowing);
   if (edgeTouching.length) console.table(edgeTouching);

@@ -1,6 +1,6 @@
 /**
  * Single reader for public (client-exposed) configuration. Only variables that
- * are safe to ship to the browser live here — never a service-role key, an AWS
+ * are safe to ship to the browser live here - never a service-role key, an AWS
  * secret, or the External ID.
  */
 function read(...keys: string[]): string {

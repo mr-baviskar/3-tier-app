@@ -1,5 +1,5 @@
 <!--
-  Pull request template — keep it short and actionable.
+  Pull request template - keep it short and actionable.
   Delete sections that do not apply to your change.
 -->
 

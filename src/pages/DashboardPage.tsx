@@ -76,7 +76,7 @@ function describeHealth(snapshot: AwsMetricsSnapshot | undefined, connected: boo
   }
   const { instanceCount, cpuAverage, healthyTargets, unhealthyTargets, totalTargets } = snapshot;
 
-  // Nothing readable at all — say so instead of inventing a state.
+  // Nothing readable at all - say so instead of inventing a state.
   if (instanceCount === null && totalTargets === null && cpuAverage === null) {
     return {
       tone: 'info' as const,
@@ -98,7 +98,7 @@ function describeHealth(snapshot: AwsMetricsSnapshot | undefined, connected: boo
     return {
       tone: 'warning' as const,
       title: 'Application tier degraded',
-      summary: `${unhealthyTargets} unhealthy of ${totalTargets ?? '—'} target(s)${
+      summary: `${unhealthyTargets} unhealthy of ${totalTargets ?? '-'} target(s)${
         cpuAverage !== null ? ` · CPU ${cpuAverage.toFixed(1)}%` : ''
       }.`,
     };
@@ -274,7 +274,7 @@ const INSIGHT_TONE: Record<InsightTone, string> = {
 };
 
 /**
- * A short list of facts derived from the values already on the page — a change
+ * A short list of facts derived from the values already on the page - a change
  * is never shown unless both ends of the comparison are real samples. When
  * nothing can be measured honestly the panel renders nothing at all.
  */
@@ -462,7 +462,7 @@ export default function DashboardPage() {
               </span>
               <div className="min-w-0">
                 <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-fg">
-                  Connected to AWS account {connection.data.accountId ?? '—'}
+                  Connected to AWS account {connection.data.accountId ?? '-'}
                   <Badge tone="success" dot>
                     {connection.data.status}
                   </Badge>
@@ -497,7 +497,7 @@ export default function DashboardPage() {
             <li className="flex items-center justify-between gap-4">
               <span>Average CPU utilisation</span>
               <span className="tabular-nums text-fg">
-                {snapshot?.cpuAverage != null ? `${snapshot.cpuAverage.toFixed(1)} %` : '—'}
+                {snapshot?.cpuAverage != null ? `${snapshot.cpuAverage.toFixed(1)} %` : '-'}
               </span>
             </li>
             <li className="flex items-center justify-between gap-4">
@@ -511,7 +511,7 @@ export default function DashboardPage() {
       <section aria-label="Key metrics" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
           label="Avg CPU"
-          value={snapshot?.cpuAverage != null ? <AnimatedNumber value={snapshot.cpuAverage} decimals={1} /> : '—'}
+          value={snapshot?.cpuAverage != null ? <AnimatedNumber value={snapshot.cpuAverage} decimals={1} /> : '-'}
           unit={snapshot?.cpuAverage != null ? '%' : undefined}
           icon={<Cpu className="h-4 w-4" />}
           tone={snapshot?.cpuAverage != null && snapshot.cpuAverage > 80 ? 'warning' : 'brand'}
@@ -522,7 +522,7 @@ export default function DashboardPage() {
         />
         <StatCard
           label="Instances"
-          value={snapshot?.instanceCount != null ? <AnimatedNumber value={snapshot.instanceCount} decimals={0} /> : '—'}
+          value={snapshot?.instanceCount != null ? <AnimatedNumber value={snapshot.instanceCount} decimals={0} /> : '-'}
           icon={<Server className="h-4 w-4" />}
           loading={metrics.isLoading}
           hint={targets.label}
@@ -530,13 +530,13 @@ export default function DashboardPage() {
         />
         <StatCard
           label="Resources"
-          value={resources.data ? <AnimatedNumber value={resources.data.resources.length} decimals={0} /> : '—'}
+          value={resources.data ? <AnimatedNumber value={resources.data.resources.length} decimals={0} /> : '-'}
           icon={<Activity className="h-4 w-4" />}
           loading={resources.isLoading}
         />
         <StatCard
           label="Cost (month to date)"
-          value={cost.data && cost.data.total != null ? <AnimatedNumber value={cost.data.total} format={formatCurrency} /> : '—'}
+          value={cost.data && cost.data.total != null ? <AnimatedNumber value={cost.data.total} format={formatCurrency} /> : '-'}
           icon={<DollarSign className="h-4 w-4" />}
           loading={cost.isLoading}
         />
@@ -624,7 +624,7 @@ export default function DashboardPage() {
           <Link to="/connect-aws" className="font-medium text-brand hover:underline focus-ring">
             Connect your AWS account
           </Link>{' '}
-          — no access keys, read-only, revocable.
+          - no access keys, read-only, revocable.
         </p>
       )}
     </div>

@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * Vendored & adapted from SmoothUI "Exposure Slider"
- * (https://smoothui.dev/docs/components/exposure-slider) — iOS-style ticker
+ * (https://smoothui.dev/docs/components/exposure-slider) - iOS-style ticker
  * slider with a drag handle and a progress ring. Token names remapped
  * (`text-foreground`→`text-fg`, `max-w-125`→`max-w-[31.25rem]`, accent →
  * `rgb(var(--c-brand))`).

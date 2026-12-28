@@ -78,7 +78,7 @@ interface Guide {
   /** The page the whole guide is about. */
   to: string;
   icon: LucideIcon;
-  /** Task-oriented title — “how to …”. */
+  /** Task-oriented title - “how to …”. */
   title: string;
   /** One line describing the outcome. */
   summary: string;
@@ -91,7 +91,7 @@ const GUIDE_GROUPS: GuideGroup[] = ['Access & account', 'Console', 'Operations',
 /**
  * Detailed, page-by-page walkthroughs. Every step mirrors a real control in the
  * console (labels are quoted verbatim) so a new operator can follow along
- * without guesswork — this is the difference between an overview and a manual.
+ * without guesswork - this is the difference between an overview and a manual.
  */
 const GUIDES: Guide[] = [
   // ── Access & account ────────────────────────────────────────────────────
@@ -102,7 +102,7 @@ const GUIDES: Guide[] = [
     to: '/welcome',
     icon: Home,
     title: 'Start from the Welcome page',
-    summary: 'The public landing page — what it explains and where each button goes.',
+    summary: 'The public landing page - what it explains and where each button goes.',
     steps: [
       { text: 'Open the site; the Welcome (landing) page is the first screen and needs no account.' },
       { text: 'Read the hero and the three-tier overview to understand what the console does.' },
@@ -150,11 +150,11 @@ const GUIDES: Guide[] = [
     summary: 'Give the console a read-only view of your account with a cross-account IAM role.',
     steps: [
       { text: 'Open Connections from the sidebar (or the Dashboard callout) to start the wizard.' },
-      { text: 'Step 1 — “Why connect”: read what the role can read, then press Next.' },
-      { text: 'Step 2 — “External ID”: click Copy External ID and keep it handy; it goes into the role trust policy.' },
-      { text: 'Step 3 — “Create the role”: pick CloudFormation (click Open AWS quick-create), Terraform, or the raw Trust policy tab, and create the role in your AWS account. See the “AWS setup” tab for the full click-by-click steps.' },
-      { text: 'Step 4 — “Paste & test”: paste the Role ARN, choose a Region, and click Test connection. A green “Role is reachable” confirms sts:AssumeRole works.' },
-      { text: 'Click Save connection — you land on the Dashboard with the account wired in.' },
+      { text: 'Step 1 - “Why connect”: read what the role can read, then press Next.' },
+      { text: 'Step 2 - “External ID”: click Copy External ID and keep it handy; it goes into the role trust policy.' },
+      { text: 'Step 3 - “Create the role”: pick CloudFormation (click Open AWS quick-create), Terraform, or the raw Trust policy tab, and create the role in your AWS account. See the “AWS setup” tab for the full click-by-click steps.' },
+      { text: 'Step 4 - “Paste & test”: paste the Role ARN, choose a Region, and click Test connection. A green “Role is reachable” confirms sts:AssumeRole works.' },
+      { text: 'Click Save connection - you land on the Dashboard with the account wired in.' },
     ],
   },
   {
@@ -184,10 +184,10 @@ const GUIDES: Guide[] = [
     summary: 'Profile, appearance, session and account removal.',
     steps: [
       { text: 'Open Settings.' },
-      { text: 'Update Full name and click Save changes — email is read-only and shows its verification status.' },
+      { text: 'Update Full name and click Save changes - email is read-only and shows its verification status.' },
       { text: 'Pick a theme under “Appearance”: Light, Dark or System.' },
       { text: 'Set “Automatic sign-out” to Never, After 15 minutes, After 30 minutes, After 1 hour or After 2 hours.' },
-      { text: 'Use Send password reset, Sign out, or Sign out of all devices — signing out asks you to confirm first.' },
+      { text: 'Use Send password reset, Sign out, or Sign out of all devices - signing out asks you to confirm first.' },
       { text: '“Delete account” (Danger zone) asks for confirmation before removing the account.' },
     ],
   },
@@ -203,9 +203,9 @@ const GUIDES: Guide[] = [
     summary: 'Watch live CloudWatch metrics and the real resources in the connected account.',
     steps: [
       { text: 'Open Console (the first sidebar item).' },
-      { text: 'Use the time-range buttons — 5m, 15m, 30m, 1h, 6h, 24h — to change the CloudWatch look-back window (default 1h).' },
+      { text: 'Use the time-range buttons - 5m, 15m, 30m, 1h, 6h, 24h - to change the CloudWatch look-back window (default 1h).' },
       { text: 'Scan the KPI cards: CPU average, Running instances, Healthy targets, EC2 instances, Load balancers, RDS databases.' },
-      { text: 'Expand a tier under “Architecture health” — Presentation, Application or Data — to read what it covers.' },
+      { text: 'Expand a tier under “Architecture health” - Presentation, Application or Data - to read what it covers.' },
       { text: 'Read the “CPU utilisation” and “Network throughput” charts, then the “Resources in <region>” table (Type, Name, State, Detail).' },
       { text: 'Use the Pause live updates button to stop the 60-second refresh, or Refresh to fetch right now. If nothing is connected, choose Connect AWS or Upload Terraform files instead.' },
     ],
@@ -217,13 +217,13 @@ const GUIDES: Guide[] = [
     to: '/topology',
     icon: Network,
     title: 'Explore the architecture Topology',
-    summary: 'See how the tiers connect — from your live AWS resources or the reference design.',
+    summary: 'See how the tiers connect - from your live AWS resources or the reference design.',
     steps: [
       { text: 'Open Topology.' },
       { text: 'Switch the source with the “Live AWS” / “Terraform Architecture Preview” buttons.' },
       { text: 'Toggle layers with the filter chips: External, Network, Edge, Security, Storage, Compute, Database, Observability.' },
       { text: 'Drag nodes to rearrange and scroll or pinch to zoom; use the minimap to move around.' },
-      { text: 'Click a node to open its detail panel — the selection is saved in the URL (?node=…) so you can share it.' },
+      { text: 'Click a node to open its detail panel - the selection is saved in the URL (?node=…) so you can share it.' },
       { text: 'Click View fullscreen to study the diagram edge-to-edge, then Exit fullscreen.' },
     ],
   },
@@ -234,12 +234,12 @@ const GUIDES: Guide[] = [
     to: '/modules',
     icon: Boxes,
     title: 'Browse Terraform modules',
-    summary: 'Inspect the production modules that build the stack — inputs, outputs and code.',
+    summary: 'Inspect the production modules that build the stack - inputs, outputs and code.',
     steps: [
       { text: 'Open Modules to see the production Terraform modules.' },
       { text: 'Type in “Search modules by name, title or description…” to filter as you type.' },
       { text: 'Click a category chip (All plus the available categories) to narrow the list.' },
-      { text: 'Click a module card to open its detail on the right — inputs, outputs, dependencies and the Terraform code.' },
+      { text: 'Click a module card to open its detail on the right - inputs, outputs, dependencies and the Terraform code.' },
       { text: 'If the grid is empty, click Clear filters to reset. The selected module is deep-linked (?module=…).' },
     ],
   },
@@ -254,10 +254,10 @@ const GUIDES: Guide[] = [
     steps: [
       { text: 'Open Environments.' },
       { text: 'Click the dev / staging / prod cards (or their chips) to choose which appear “In compare”; dev and prod are selected by default.' },
-      { text: 'Read the “Compare environments” table — rows that differ are highlighted.' },
+      { text: 'Read the “Compare environments” table - rows that differ are highlighted.' },
       { text: 'Switch the tabs below the table to read each environment’s terraform.tfvars.' },
       { text: 'In “Cost calculator”, prefill from an environment, then set Instance type, RDS class and the RDS Multi-AZ switch.' },
-      { text: 'Drag the sliders for ASG size, NAT gateways, RDS storage and Monthly traffic — the estimate and optimisation tips update live.' },
+      { text: 'Drag the sliders for ASG size, NAT gateways, RDS storage and Monthly traffic - the estimate and optimisation tips update live.' },
     ],
   },
   {
@@ -270,7 +270,7 @@ const GUIDES: Guide[] = [
     summary: 'Inspect key files and send real requests to the app’s own endpoints.',
     steps: [
       { text: 'Open Source & API Sandbox.' },
-      { text: 'Use the file tabs — api/index.js, Dockerfile, user_data.sh.tpl, package.json — to read the source.' },
+      { text: 'Use the file tabs - api/index.js, Dockerfile, user_data.sh.tpl, package.json - to read the source.' },
       { text: 'In “API sandbox”, pick the method (GET, POST, PUT, DELETE) and enter a path such as /api/info.' },
       { text: 'Add headers with Add header, and for non-GET methods type a JSON body.' },
       { text: 'Click Send (or press Ctrl/⌘ + Enter); the response shows status, timing, headers and body.' },
@@ -306,10 +306,10 @@ const GUIDES: Guide[] = [
     steps: [
       { text: 'Open Security.' },
       { text: 'Start with the summary cards: Findings (high/medium/low), Security groups, Secrets.' },
-      { text: 'Read the “Findings” card — each finding lists its resource and severity.' },
+      { text: 'Read the “Findings” card - each finding lists its resource and severity.' },
       { text: 'Check “Network exposure” for security groups and any rules marked public.' },
       { text: 'Scan “RDS posture” and “S3 public access block”, then “Secrets Manager” and “Threat detection”.' },
-      { text: 'Finish with “Service read status” to see which services were readable (ok / Access denied / error / not connected). “Access denied” rows need the optional permissions — see the “AWS setup” tab.' },
+      { text: 'Finish with “Service read status” to see which services were readable (ok / Access denied / error / not connected). “Access denied” rows need the optional permissions - see the “AWS setup” tab.' },
     ],
   },
   {
@@ -326,7 +326,7 @@ const GUIDES: Guide[] = [
       { text: 'Type a filter pattern such as ERROR and press Enter or click Search.' },
       { text: 'Change the window with the 15m / 1h / 6h / 24h / 7d buttons.' },
       { text: 'Read the events table (Time, Stream, Message).' },
-      { text: 'If you see “Could not load logs”, the connected role is missing the two logs: actions — add them in AWS (see the “AWS setup” tab, “Enable CloudWatch Logs”).' },
+      { text: 'If you see “Could not load logs”, the connected role is missing the two logs: actions - add them in AWS (see the “AWS setup” tab, “Enable CloudWatch Logs”).' },
     ],
   },
   {
@@ -341,8 +341,8 @@ const GUIDES: Guide[] = [
       { text: 'Open Deployments.' },
       { text: 'Review “Workflow configuration” for each workflow’s name, path and state.' },
       { text: 'In “Workflow runs”, read the Workflow, Branch, Event, Status, Actor, Started and Duration columns.' },
-      { text: 'Click a run row to expand “Run detail” — its jobs and steps with times — and click again to collapse.' },
-      { text: 'Use View on GitHub to open the run in a new tab. This page is read-only — it reports pipeline status, it does not trigger or roll back a deploy.' },
+      { text: 'Click a run row to expand “Run detail” - its jobs and steps with times - and click again to collapse.' },
+      { text: 'Use View on GitHub to open the run in a new tab. This page is read-only - it reports pipeline status, it does not trigger or roll back a deploy.' },
     ],
   },
 
@@ -360,7 +360,7 @@ const GUIDES: Guide[] = [
       { text: 'Use “Search guides…” to filter the list, or click a guide to read it.' },
       { text: 'Use “On this page” to jump to a heading in the current guide.' },
       { text: 'Scroll to “Interview self-test” and click a card to reveal the answer; use Prev / Next or Shuffle.' },
-      { text: 'Flip Self-test on to mark cards Got it or Review — progress is saved on this device.' },
+      { text: 'Flip Self-test on to mark cards Got it or Review - progress is saved on this device.' },
     ],
   },
   {
@@ -373,7 +373,7 @@ const GUIDES: Guide[] = [
     summary: 'Exactly which permissions the role uses, the trust policy, and how to revoke access.',
     steps: [
       { text: 'Open Docs → “Connecting your AWS account” (also linked inside the Connect AWS wizard).' },
-      { text: 'Read the four cards — No access keys, Read-only, External ID, Revocable — for the security model.' },
+      { text: 'Read the four cards - No access keys, Read-only, External ID, Revocable - for the security model.' },
       { text: 'Copy the Console AWS account ID and your External ID into your role’s trust policy.' },
       { text: 'Read “Permissions used” for the exact read-only actions the console needs.' },
       { text: 'Follow “How to revoke access” to delete the role/stack and disconnect the console when you are done.' },
@@ -381,7 +381,7 @@ const GUIDES: Guide[] = [
   },
 ];
 
-/** Required vs optional AWS actions — mirrors the role policy the console generates. */
+/** Required vs optional AWS actions - mirrors the role policy the console generates. */
 const REQUIRED_ACTIONS = [
   'sts:GetCallerIdentity',
   'cloudwatch:GetMetricData, ListMetrics',
@@ -393,13 +393,13 @@ const REQUIRED_ACTIONS = [
 ];
 
 const OPTIONAL_ACTIONS = [
-  'logs:DescribeLogGroups, logs:FilterLogEvents — unlocks the Logs page',
-  's3:ListAllMyBuckets, GetBucketLocation, GetBucketVersioning, GetBucketPublicAccessBlock — S3 posture',
-  'secretsmanager:ListSecrets — Secrets Manager card',
-  'securityhub:DescribeHub, GetFindings — Security Hub findings',
-  'guardduty:ListDetectors, GetDetector — Threat detection',
-  'cloudwatch:GetMetricStatistics, DescribeAlarms — extra CloudWatch panels',
-  'ce:GetCostForecast, GetDimensionValues — cost forecast',
+  'logs:DescribeLogGroups, logs:FilterLogEvents - unlocks the Logs page',
+  's3:ListAllMyBuckets, GetBucketLocation, GetBucketVersioning, GetBucketPublicAccessBlock - S3 posture',
+  'secretsmanager:ListSecrets - Secrets Manager card',
+  'securityhub:DescribeHub, GetFindings - Security Hub findings',
+  'guardduty:ListDetectors, GetDetector - Threat detection',
+  'cloudwatch:GetMetricStatistics, DescribeAlarms - extra CloudWatch panels',
+  'ce:GetCostForecast, GetDimensionValues - cost forecast',
 ];
 
 /** The exact JSON to paste when editing the optional statement by hand. */
@@ -428,7 +428,7 @@ const PROBLEMS: Problem[] = [
     symptom: 'The URL loads but the screen is empty, usually right after a deploy.',
     fixes: [
       'Hard-refresh the tab (Ctrl + Shift + R, or ⌘ + Shift + R on a Mac) to pull the new build.',
-      'If it still fails, the app shows “This page didn’t load” with a Reload button — click Reload.',
+      'If it still fails, the app shows “This page didn’t load” with a Reload button - click Reload.',
       'Close the tab and reopen the URL; a stale cache is the usual cause.',
     ],
   },
@@ -438,7 +438,7 @@ const PROBLEMS: Problem[] = [
     symptom: 'The Logs page shows a permission error even though the account is connected.',
     fixes: [
       'The connected role is missing two actions: logs:DescribeLogGroups and logs:FilterLogEvents.',
-      'Add them in AWS — see the “AWS setup” tab, “Enable CloudWatch Logs”, and follow the click-by-click steps.',
+      'Add them in AWS - see the “AWS setup” tab, “Enable CloudWatch Logs”, and follow the click-by-click steps.',
       'Return to the app and press Refresh on the Logs page.',
     ],
   },
@@ -457,7 +457,7 @@ const PROBLEMS: Problem[] = [
     title: '“No resources found” everywhere',
     symptom: 'Metrics and resource tables are empty although the account is connected.',
     fixes: [
-      'Check the Region — the console reads one region at a time; confirm it matches where your resources live.',
+      'Check the Region - the console reads one region at a time; confirm it matches where your resources live.',
       'Confirm the account actually has EC2 / ASG / ELB / RDS resources in that region.',
       'Re-test the connection from the Dashboard to be sure sts:AssumeRole still succeeds.',
     ],
@@ -469,7 +469,7 @@ const PROBLEMS: Problem[] = [
     fixes: [
       'This is the idle-timeout safety feature.',
       'Adjust it under Settings → “Automatic sign-out” (Never up to 2 hours).',
-      'Sign back in — your saved connection and preferences remain.',
+      'Sign back in - your saved connection and preferences remain.',
     ],
   },
 ];
@@ -493,12 +493,12 @@ const FAQ: { id: string; q: string; a: string }[] = [
   {
     id: 'aws',
     q: 'Do I need to give the console access to my AWS account?',
-    a: 'Yes — but only through a read-only cross-account IAM role. No credentials are stored; the console assumes the role you create and can only read CloudWatch, Cost Explorer and resource metadata.',
+    a: 'Yes - but only through a read-only cross-account IAM role. No credentials are stored; the console assumes the role you create and can only read CloudWatch, Cost Explorer and resource metadata.',
   },
   {
     id: 'data',
     q: 'Is the data shown real or simulated?',
-    a: 'Everything is real. Metrics, topology, costs, security findings and logs are read from your connected account and the connected repository. Nothing is fabricated — empty states mean the source genuinely returned nothing.',
+    a: 'Everything is real. Metrics, topology, costs, security findings and logs are read from your connected account and the connected repository. Nothing is fabricated - empty states mean the source genuinely returned nothing.',
   },
   {
     id: 'theme',
@@ -508,7 +508,7 @@ const FAQ: { id: string; q: string; a: string }[] = [
   {
     id: 'find',
     q: 'How do I find a page quickly?',
-    a: 'Open the command palette with ⌘ / Ctrl + K and type any page, module or document — or use the “g then …” shortcuts listed in the Shortcuts tab.',
+    a: 'Open the command palette with ⌘ / Ctrl + K and type any page, module or document - or use the “g then …” shortcuts listed in the Shortcuts tab.',
   },
   {
     id: 'timeout',
@@ -518,11 +518,11 @@ const FAQ: { id: string; q: string; a: string }[] = [
   {
     id: 'logs-perm',
     q: 'Why does the Logs page ask for more permissions?',
-    a: 'Logs is optional: reading CloudWatch Logs needs logs:DescribeLogGroups and logs:FilterLogEvents, which are not in the required set. Add them to your role — the “AWS setup” tab shows the exact steps.',
+    a: 'Logs is optional: reading CloudWatch Logs needs logs:DescribeLogGroups and logs:FilterLogEvents, which are not in the required set. Add them to your role - the “AWS setup” tab shows the exact steps.',
   },
 ];
 
-/** Persisted checklist state — survives reloads, no store changes needed. */
+/** Persisted checklist state - survives reloads, no store changes needed. */
 function useChecklist() {
   const [done, setDone] = useState<Record<string, boolean>>(() => {
     if (typeof window === 'undefined') return {};
@@ -537,7 +537,7 @@ function useChecklist() {
     try {
       window.localStorage.setItem(CHECKLIST_KEY, JSON.stringify(done));
     } catch {
-      /* storage may be unavailable (private mode) — progress simply won't persist */
+      /* storage may be unavailable (private mode) - progress simply won't persist */
     }
   }, [done]);
 
@@ -581,7 +581,7 @@ export default function UserManualPage({ standalone = false }: { standalone?: bo
     <div className="space-y-6">
       <PageHeader
         title="User Manual"
-        description="Every page of the console, step by step — what to do, where to do it, and how."
+        description="Every page of the console, step by step - what to do, where to do it, and how."
         badge={<Badge tone="brand">Interactive</Badge>}
         actions={
           standalone ? undefined : (
@@ -626,7 +626,7 @@ export default function UserManualPage({ standalone = false }: { standalone?: bo
               <div className="space-y-1">
                 <CardTitle>Setup checklist</CardTitle>
                 <CardDescription>
-                  {completed} of {CHECKLIST.length} steps complete — your progress is saved on this device.
+                  {completed} of {CHECKLIST.length} steps complete - your progress is saved on this device.
                 </CardDescription>
               </div>
               {completed > 0 && (
@@ -867,7 +867,7 @@ export default function UserManualPage({ standalone = false }: { standalone?: bo
             </CardHeader>
             <CardContent className="space-y-5 text-sm text-muted">
               <div className="space-y-2">
-                <p className="font-medium text-fg">Method A — easiest (attach an AWS-managed policy)</p>
+                <p className="font-medium text-fg">Method A - easiest (attach an AWS-managed policy)</p>
                 <ol className="space-y-3">
                   {[
                     'Open the AWS Console, search IAM, and open IAM.',
@@ -875,7 +875,7 @@ export default function UserManualPage({ standalone = false }: { standalone?: bo
                     'Search for ThreeTierConsoleReadOnly and open it. (If the name differs, use the role from the ARN shown in the console’s Connections page.)',
                     'On the role, open the Permissions tab, click Add permissions, then Attach policies.',
                     'Search CloudWatchLogsReadOnlyAccess, tick its checkbox, then click Add permissions.',
-                    'Return to the app, open Logs, and press Refresh — the log groups and events now load.',
+                    'Return to the app, open Logs, and press Refresh - the log groups and events now load.',
                   ].map((text, i) => (
                     <li key={i} className="flex gap-3">
                       <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-surface-2 text-xs font-semibold text-fg">
@@ -888,7 +888,7 @@ export default function UserManualPage({ standalone = false }: { standalone?: bo
               </div>
 
               <div className="space-y-2 border-t border-border/60 pt-5">
-                <p className="font-medium text-fg">Method B — add the two actions to your existing policy</p>
+                <p className="font-medium text-fg">Method B - add the two actions to your existing policy</p>
                 <ol className="space-y-3">
                   {[
                     'Open the role → Permissions tab → click the ThreeTierConsoleReadOnly policy → Edit.',
@@ -911,7 +911,7 @@ export default function UserManualPage({ standalone = false }: { standalone?: bo
           <Card>
             <CardHeader>
               <CardTitle>3 · Permissions the console uses</CardTitle>
-              <CardDescription>Only Get / List / Describe calls — the role can never change anything.</CardDescription>
+              <CardDescription>Only Get / List / Describe calls - the role can never change anything.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-5 sm:grid-cols-2">
               <div>
@@ -948,7 +948,7 @@ export default function UserManualPage({ standalone = false }: { standalone?: bo
             <CardContent>
               <ol className="space-y-3 text-sm text-muted">
                 {[
-                  'Delete the CloudFormation stack you created (for example ThreeTierConsoleReadOnly) — this removes the IAM role.',
+                  'Delete the CloudFormation stack you created (for example ThreeTierConsoleReadOnly) - this removes the IAM role.',
                   'If you built it with Terraform, run terraform destroy on that module.',
                   'In the console, open Connections and choose Disconnect to clear the stored role ARN.',
                   'Verify: authentication for the role now fails and the console returns to the empty “Connect AWS” state.',
@@ -973,7 +973,7 @@ export default function UserManualPage({ standalone = false }: { standalone?: bo
                 <LifeBuoy className="h-4 w-4 text-muted" aria-hidden />
                 <CardTitle>Troubleshooting</CardTitle>
               </div>
-              <CardDescription>Common problems — and the exact fix for each.</CardDescription>
+              <CardDescription>Common problems - and the exact fix for each.</CardDescription>
             </CardHeader>
             <CardContent>
               <Accordion allowMultiple>

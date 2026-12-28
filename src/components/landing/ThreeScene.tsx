@@ -6,7 +6,7 @@ import { Container } from '@/components/common/Container';
  * Scroll-driven 3D canvas for the landing surface.
  *
  * A real perspective renderer (rotate → perspective-divide → depth-sort) drawn
- * to a single `<canvas>` — no 3-D library, so nothing new ships to the bundle
+ * to a single `<canvas>` - no 3-D library, so nothing new ships to the bundle
  * and it stays fast on phones. The scene is the three tiers of the stack as a
  * stacked lattice; scrolling rotates the camera through each tier.
  *
@@ -112,7 +112,7 @@ const STEPS = [
   {
     tier: 'Data tier',
     title: 'Database layer',
-    body: 'RDS / Aurora instances and connection pressure, read straight from your account — never a stand-in.',
+    body: 'RDS / Aurora instances and connection pressure, read straight from your account - never a stand-in.',
   },
 ];
 
@@ -139,7 +139,7 @@ export function ThreeScene() {
   const reduce = useReducedMotion() ?? false;
 
   // At `lg` the section pins and cross-fades one caption at a time. Below `lg`
-  // it flows naturally with all three captions readable at once — a pinned
+  // it flows naturally with all three captions readable at once - a pinned
   // 280vh block on a phone would mean captions 2 and 3 never scroll into view.
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false,
@@ -152,8 +152,8 @@ export function ThreeScene() {
     return () => mq.removeEventListener('change', update);
   }, []);
 
-  // Desktop: progress across the pinned travel — 0 when the section top meets
-  // the top of the viewport, 1 when its bottom meets the bottom — i.e. exactly
+  // Desktop: progress across the pinned travel - 0 when the section top meets
+  // the top of the viewport, 1 when its bottom meets the bottom - i.e. exactly
   // the scroll distance covered while the inner block is stuck.
   const { scrollYProgress: pinned } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] });
   // Mobile: progress as the whole section crosses the viewport, so the scene
@@ -330,7 +330,7 @@ export function ThreeScene() {
             <h2 className="mt-2 text-fluid-h2 font-semibold text-fg">Walk the three tiers</h2>
             <p className="mt-2 max-w-md text-sm text-muted">
               Scroll to move through the presentation, application and data tiers. Every node is drawn from your own
-              account once connected — never a stand-in.
+              account once connected - never a stand-in.
             </p>
 
             {reduce || !isDesktop ? (

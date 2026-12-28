@@ -41,7 +41,7 @@ function inline(text: string, keyPrefix = ''): ReactNode[] {
   return nodes;
 }
 
-/** Minimal GitHub-flavoured Markdown renderer — no runtime dependencies. */
+/** Minimal GitHub-flavoured Markdown renderer - no runtime dependencies. */
 export function Markdown({ source, className }: { source: string; className?: string }) {
   const lines = source.split('\n');
   const blocks: ReactNode[] = [];

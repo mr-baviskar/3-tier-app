@@ -37,7 +37,7 @@ export interface MetricChartProps {
   paused?: boolean;
 }
 
-/** Short HH:MM label for the x-axis — seconds would clutter every tick. */
+/** Short HH:MM label for the x-axis - seconds would clutter every tick. */
 function shortTime(iso: string) {
   const d = new Date(iso);
   const h = String(d.getHours()).padStart(2, '0');
@@ -204,7 +204,7 @@ export function MetricChart({
           </div>
         )}
 
-        {/* Legend — swatch + label; clicking toggles the series (never colour alone). */}
+        {/* Legend - swatch + label; clicking toggles the series (never colour alone). */}
         {series.length > 0 && (
           <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
             {series.map((s) => {
@@ -262,7 +262,7 @@ export function MetricChart({
         )}
 
         {/* WCAG: visually-hidden data table so screen readers get the raw
-            numbers. `sr-only` wraps the table in a block — a `<table>` laid out
+            numbers. `sr-only` wraps the table in a block - a `<table>` laid out
             at min-content never clips overflow, so the class must be on a div. */}
         <div className="sr-only">
           <table aria-label={`${title} data table`}>

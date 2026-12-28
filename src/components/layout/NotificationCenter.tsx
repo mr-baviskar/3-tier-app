@@ -28,10 +28,10 @@ export function NotificationCenter() {
       <Tooltip
         content={
           notifications.length > 0
-            ? `Notifications — ${notifications.length} recent alarm, deploy and scaling ${
+            ? `Notifications - ${notifications.length} recent alarm, deploy and scaling ${
                 notifications.length === 1 ? 'event' : 'events'
               }`
-            : 'Notifications — no new events'
+            : 'Notifications - no new events'
         }
       >
         <DropdownMenu.Trigger asChild>

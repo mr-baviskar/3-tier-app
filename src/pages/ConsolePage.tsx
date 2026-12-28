@@ -61,7 +61,7 @@ function windowDelta(series: number[]): number | undefined {
   return ((clean[clean.length - 1] - clean[0]) / clean[0]) * 100;
 }
 
-/** Shown when no IAM role is connected yet — a real, actionable empty state. */
+/** Shown when no IAM role is connected yet - a real, actionable empty state. */
 function ConnectAwsPrompt() {
   return (
     <Card>
@@ -133,7 +133,7 @@ export default function ConsolePage() {
   }, [hasData, paused, metrics, resources]);
 
   const points = useMemo(() => metrics.data?.points ?? [], [metrics.data]);
-  // Never coerce missing measurements to zero: `null` renders as "—"/"No data".
+  // Never coerce missing measurements to zero: `null` renders as "-"/"No data".
   const snapshot = metrics.data?.snapshot ?? null;
   const counts = resources.data?.counts ?? null;
   const cpuAvg = snapshot?.cpuAverage ?? null;
@@ -199,7 +199,7 @@ export default function ConsolePage() {
         note:
           elb.length === 0
             ? 'No load balancers found in this region.'
-            : `${elbActive}/${elb.length} load balancer(s) active · ${instanceCount ?? '—'} instance(s) running.`,
+            : `${elbActive}/${elb.length} load balancer(s) active · ${instanceCount ?? '-'} instance(s) running.`,
       },
       {
         id: 'data',
@@ -350,7 +350,7 @@ export default function ConsolePage() {
             </div>
           </div>
 
-          {/* Health — full width, aligned to the grid, expands in place. */}
+          {/* Health - full width, aligned to the grid, expands in place. */}
           <Card>
             <CardHeader className="flex-row flex-wrap items-center justify-between gap-2">
               <div className="space-y-1">
@@ -383,7 +383,7 @@ export default function ConsolePage() {
           <div className="grid grid-cols-1 gap-3 min-[340px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
             <StatCard
               label="CPU average"
-              value={cpuAvg != null ? <AnimatedNumber value={cpuAvg} decimals={1} /> : '—'}
+              value={cpuAvg != null ? <AnimatedNumber value={cpuAvg} decimals={1} /> : '-'}
               unit={cpuAvg != null ? '%' : undefined}
               icon={<Cpu className="h-4 w-4" />}
               tone={cpuAvg != null && cpuAvg > 80 ? 'warning' : 'brand'}
@@ -395,14 +395,14 @@ export default function ConsolePage() {
             />
             <StatCard
               label="Running instances"
-              value={instanceCount != null ? <AnimatedNumber value={instanceCount} /> : '—'}
+              value={instanceCount != null ? <AnimatedNumber value={instanceCount} /> : '-'}
               icon={<Server className="h-4 w-4" />}
               tone="neutral"
               loading={metrics.isLoading}
             />
             <StatCard
               label="Healthy targets"
-              value={healthyTargets != null ? <AnimatedNumber value={healthyTargets} /> : '—'}
+              value={healthyTargets != null ? <AnimatedNumber value={healthyTargets} /> : '-'}
               icon={<ShieldCheck className="h-4 w-4" />}
               tone={targetTone}
               loading={metrics.isLoading}
@@ -410,28 +410,28 @@ export default function ConsolePage() {
             />
             <StatCard
               label="EC2 instances"
-              value={counts?.ec2 != null ? <AnimatedNumber value={counts.ec2} /> : '—'}
+              value={counts?.ec2 != null ? <AnimatedNumber value={counts.ec2} /> : '-'}
               icon={<Server className="h-4 w-4" />}
               tone="neutral"
               loading={resources.isLoading}
             />
             <StatCard
               label="Load balancers"
-              value={counts?.elb != null ? <AnimatedNumber value={counts.elb} /> : '—'}
+              value={counts?.elb != null ? <AnimatedNumber value={counts.elb} /> : '-'}
               icon={<Activity className="h-4 w-4" />}
               tone="neutral"
               loading={resources.isLoading}
             />
             <StatCard
               label="RDS databases"
-              value={counts?.rds != null ? <AnimatedNumber value={counts.rds} /> : '—'}
+              value={counts?.rds != null ? <AnimatedNumber value={counts.rds} /> : '-'}
               icon={<Database className="h-4 w-4" />}
               tone="neutral"
               loading={resources.isLoading}
             />
           </div>
 
-          {/* Charts — min height 140px, real axes, legend toggles, min/max/current. */}
+          {/* Charts - min height 140px, real axes, legend toggles, min/max/current. */}
           <div className="grid gap-4 lg:grid-cols-2">
             <MetricChart
               title="CPU utilisation"
@@ -460,8 +460,8 @@ export default function ConsolePage() {
             <CardHeader>
               <CardTitle>Resources in {metrics.data?.region ?? 'this region'}</CardTitle>
               <CardDescription>
-                Read live from EC2, Auto Scaling, Elastic Load Balancing and RDS. Counts: {counts?.ec2 ?? '—'} EC2 ·{' '}
-                {counts?.asg ?? '—'} ASG · {counts?.elb ?? '—'} ELB · {counts?.rds ?? '—'} RDS.
+                Read live from EC2, Auto Scaling, Elastic Load Balancing and RDS. Counts: {counts?.ec2 ?? '-'} EC2 ·{' '}
+                {counts?.asg ?? '-'} ASG · {counts?.elb ?? '-'} ELB · {counts?.rds ?? '-'} RDS.
               </CardDescription>
             </CardHeader>
             <CardContent>

@@ -1,4 +1,4 @@
-# Checkov configuration — referenced by .github/workflows/terraform.yml
+# Checkov configuration - referenced by .github/workflows/terraform.yml
 # (bridgecrewio/checkov-action `config_file: checkov.yaml`, soft_fail: false,
 # so any finding fails the pipeline).
 # Docs: https://www.checkov.io/2.Basics/CLI%20Command%20Reference.html

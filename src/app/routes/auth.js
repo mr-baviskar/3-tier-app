@@ -6,7 +6,7 @@
  * lockout (`emailLockout`), forwards the request to Supabase with the server's
  * anon key, and returns the resulting session. The client then hands that
  * session to the Supabase SDK with `setSession`, so token refresh and storage
- * keep working exactly as before — but every attempt is now counted and
+ * keep working exactly as before - but every attempt is now counted and
  * throttled on infrastructure the user cannot bypass.
  *
  * OAuth (Google/GitHub) and email confirmation links stay client-side because

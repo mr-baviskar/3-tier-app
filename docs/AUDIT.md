@@ -1,4 +1,4 @@
-# Repository Audit — 3-tier-app
+# Repository Audit - 3-tier-app
 
 Date: 2026-12-20
 Auditor: automated senior review (full-stack + security + UX)
@@ -21,10 +21,10 @@ in the repository.** The verified reality:
 | Area | Reality |
 |------|---------|
 | Frontend | **Vite 5 + React 18 + TypeScript + Tailwind** single SPA ([main.tsx](file:///workspace/app/src/main.tsx), [vite.config.ts](file:///workspace/app/vite.config.ts), [index.html](file:///workspace/app/index.html)) |
-| Routing | `react-router-dom` v7 with `Routes`/`Route` in [App.tsx](file:///workspace/app/src/App.tsx) — **no Next.js middleware** |
+| Routing | `react-router-dom` v7 with `Routes`/`Route` in [App.tsx](file:///workspace/app/src/App.tsx) - **no Next.js middleware** |
 | Backend | **Express 4** app in `src/app/` ([app.js](file:///workspace/app/src/app/app.js)), deployed as a Vercel serverless function ([api/index.js](file:///workspace/app/api/index.js)) |
 | UI kit | shadcn-style Radix primitives in [components/ui](file:///workspace/app/src/components/ui) |
-| State | `zustand` (persisted) — [useAppStore.ts](file:///workspace/app/src/store/useAppStore.ts) |
+| State | `zustand` (persisted) - [useAppStore.ts](file:///workspace/app/src/store/useAppStore.ts) |
 | Data | `@tanstack/react-query` + typed client [lib/api.ts](file:///workspace/app/src/lib/api.ts) |
 | Charts / graph | `recharts` + `@xyflow/react` |
 | Tests | Vitest (API routes) + Playwright (E2E) |
@@ -42,7 +42,7 @@ terminal, **docs** with flashcards.
 
 ## 1. Security
 
-### 1.1 RESOLVED (previously CRITICAL) — no shell execution
+### 1.1 RESOLVED (previously CRITICAL) - no shell execution
 
 The old `POST /api/exec` (raw `child_process.exec`) is **gone**. The replacement
 [terminal.js](file:///workspace/app/src/app/routes/terminal.js) is a strict
@@ -54,7 +54,7 @@ Likewise the old unauthenticated `POST /api/connect-db` SSRF endpoint is gone;
 DB credentials come only from env / Secrets Manager ([db.js](file:///workspace/app/src/app/db.js)).
 ✔
 
-### 1.2 LOW — reflected input in the terminal response
+### 1.2 LOW - reflected input in the terminal response
 
 [terminal.js](file:///workspace/app/src/app/routes/terminal.js#L90) echoes the
 unknown command back: `Unknown or disallowed command: '${command}'`. React
@@ -62,30 +62,30 @@ escapes text nodes, so this is **not** XSS today, but the string is
 attacker-controlled and length-bounded only by zod (200 chars). Acceptable;
 noted for completeness.
 
-### 1.3 LOW — examples in terminal output (`ls`) are fixed strings
+### 1.3 LOW - examples in terminal output (`ls`) are fixed strings
 
 `ls` returns a hard-coded directory listing. No path traversal surface. ✔
 
-### 1.4 HIGH — no authentication exists, and no protected surface
+### 1.4 HIGH - no authentication exists, and no protected surface
 
 There is **no** auth of any kind. Every page and every `/api/*` route is public
 and unauthenticated. Anything that stores per-user data (AWS connections) would
 be world-readable today. This branch adds auth + RLS to close it.
 
-### 1.5 MEDIUM — CORS / rate-limit defaults are dev-oriented
+### 1.5 MEDIUM - CORS / rate-limit defaults are dev-oriented
 
 [corsMiddleware](file:///workspace/app/src/app/middleware/security.js#L30-L50)
 defaults to `http://localhost:5173,http://localhost:4173`; in production a
 misconfigured `CORS_ORIGINS` silently blocks the app. Rate limiting is present
 and reasonable. ✔ Partial.
 
-### 1.6 MEDIUM — committed `terraform.tfvars`
+### 1.6 MEDIUM - committed `terraform.tfvars`
 
 `environments/*/terraform.tfvars` are tracked. Current values hold no secrets,
 but the pattern invites a future leak. There is **no** secret-scanning gate in
 CI. **Remediation:** confirm no secret values; add gitleaks to CI.
 
-### 1.7 INFO — security headers present in two places
+### 1.7 INFO - security headers present in two places
 
 [vercel.json](file:///workspace/app/vercel.json#L12-L40) sets HSTS, CSP,
 `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`; the Express app also
@@ -98,8 +98,8 @@ applies helmet in production ([security.js](file:///workspace/app/src/app/middle
 | # | Sev | Finding | Evidence |
 |---|-----|---------|----------|
 | 2.1 | MED | `README.md` documents `npm ci` + `cp .env.example .env`, but **no `.env.example` exists** in the repo. | [README.md](file:///workspace/app/README.md#L114-L124) |
-| 2.2 | MED | `docs/AUDIT.md` was **stale** — described files (`src/app/public/index.html`, `/api/exec`) that no longer exist. | this file (rewritten) |
-| 2.3 | LOW | `data "template_file"` vs `templatefile()` — check env roots. | `environments/*/main.tf` |
+| 2.2 | MED | `docs/AUDIT.md` was **stale** - described files (`src/app/public/index.html`, `/api/exec`) that no longer exist. | this file (rewritten) |
+| 2.3 | LOW | `data "template_file"` vs `templatefile()` - check env roots. | `environments/*/main.tf` |
 | 2.4 | LOW | Playwright config declares only **2** device projects (desktop 1440 + Pixel 7). The brief needs 8 widths incl. Galaxy Fold, iPad landscape, 1920. | [playwright.config.ts](file:///workspace/app/playwright.config.ts#L30-L39) |
 | 2.5 | INFO | No horizontal-overflow guard test exists. | `e2e/` |
 
@@ -107,7 +107,7 @@ applies helmet in production ([security.js](file:///workspace/app/src/app/middle
 
 ## 3. Duplication
 
-1. **Security headers** are declared twice — `vercel.json` and helmet. Divergent
+1. **Security headers** are declared twice - `vercel.json` and helmet. Divergent
    CSP strings are a maintenance trap. Noted; not a bug.
 2. `docs/*.md` are embedded as strings in [data/docs.ts](file:///workspace/app/src/data/docs.ts) **and** exist as
    real files. Two sources of truth (accepted: the app must ship without a
@@ -117,17 +117,17 @@ applies helmet in production ([security.js](file:///workspace/app/src/app/middle
 
 ## 4. Missing pieces (vs. the brief)
 
-**Auth (Phase 3) — absent**
+**Auth (Phase 3) - absent**
 - No `/signup`, `/login`, `/forgot-password`, `/reset-password`, `/verify-email`.
 - No Supabase client, no session/cookie handling, no route protection.
 - No RLS schema, no `profiles` / `aws_connections` tables.
 
-**Connect AWS (Phase 4) — absent**
+**Connect AWS (Phase 4) - absent**
 - No `/connect-aws` wizard.
 - No `/api/aws/*` routes, no `sts:AssumeRole`, no SDK clients beyond
   `client-secrets-manager`.
 
-**UX / responsive (Phases 1, 2, 5) — partial**
+**UX / responsive (Phases 1, 2, 5) - partial**
 - Design tokens, dark/light no-flash, `100dvh`, `viewport-fit=cover`,
   `prefers-reduced-motion` all **exist** ✔.
 - Missing primitives: `Input`, `Textarea`, `Select`, `Drawer`, `Table`,
@@ -167,5 +167,5 @@ real AWS account to exercise `sts:AssumeRole` end-to-end.
 
 - We **do not** migrate to Next.js. Doing so would put the five working feature
   surfaces at risk for no functional gain (see §0).
-- Demo metrics remain clearly labelled "Demo data" — never presented as live.
+- Demo metrics remain clearly labelled "Demo data" - never presented as live.
 - No AWS access keys are ever accepted; only Role ARN + External ID.

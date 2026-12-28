@@ -42,7 +42,7 @@ export const NAV_ITEMS: NavItem[] = [
  */
 export const BOTTOM_NAV_ITEMS: NavItem[] = NAV_ITEMS.filter((i) => i.path !== '/docs' && i.path !== '/manual');
 
-/** Operations surfaces — secondary nav, surfaced in the sidebar and mobile sheet. */
+/** Operations surfaces - secondary nav, surfaced in the sidebar and mobile sheet. */
 export const OPS_ITEMS: NavItem[] = [
   { path: '/topology', label: 'Topology', shortLabel: 'Topology', icon: Network, description: 'Architecture diagram & layers' },
   { path: '/costs', label: 'Cost Explorer', shortLabel: 'Costs', icon: Coins, description: 'Spend, forecast & savings' },

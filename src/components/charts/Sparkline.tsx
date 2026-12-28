@@ -17,7 +17,7 @@ export function Sparkline({
 }: {
   data: number[];
   className?: string;
-  /** Any CSS colour — defaults to the current text colour. */
+  /** Any CSS colour - defaults to the current text colour. */
   color?: string;
   /** Fill the area under the line with a soft gradient. */
   fill?: boolean;

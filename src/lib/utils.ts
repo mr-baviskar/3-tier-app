@@ -46,7 +46,7 @@ export function downloadFile(filename: string, data: string, type = 'application
     a.remove();
     URL.revokeObjectURL(url);
   } catch {
-    /* download blocked (e.g. sandboxed iframe) — callers surface a toast */
+    /* download blocked (e.g. sandboxed iframe) - callers surface a toast */
   }
 }
 

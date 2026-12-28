@@ -35,12 +35,12 @@ export const password = z
   .min(8, 'Use at least 8 characters')
   .max(72, 'Passwords longer than 72 characters are not supported')
   .refine((v) => !COMMON_PASSWORDS.has(v.toLowerCase()), {
-    message: 'That password is too common — choose something less guessable',
+    message: 'That password is too common - choose something less guessable',
   });
 
 export const loginSchema = z.object({
   email,
-  // Sign-in never applies the strength policy — an older password must still work.
+  // Sign-in never applies the strength policy - an older password must still work.
   password: z.string().min(1, 'Password is required'),
 });
 export type LoginValues = z.infer<typeof loginSchema>;

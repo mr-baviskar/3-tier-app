@@ -1,10 +1,10 @@
-# TFLint configuration — referenced by .github/workflows/terraform.yml
+# TFLint configuration - referenced by .github/workflows/terraform.yml
 # (`tflint --init` then `tflint --recursive`).
 # Docs: https://github.com/terraform-linters/tflint
 #
 # The bundled `terraform` ruleset needs no version; the AWS ruleset plugin is
 # fetched from GitHub during `tflint --init` (which is why the workflow passes
-# GITHUB_TOKEN). Dependabot does not manage this pin — bump it deliberately.
+# GITHUB_TOKEN). Dependabot does not manage this pin - bump it deliberately.
 
 plugin "terraform" {
   enabled = true

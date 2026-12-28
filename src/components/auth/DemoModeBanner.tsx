@@ -3,7 +3,7 @@ import { useAuth } from '@/lib/auth';
 
 /**
  * Shown whenever Supabase env vars are missing. The auth forms still work, but
- * against accounts stored locally in this browser — stated plainly, never a
+ * against accounts stored locally in this browser - stated plainly, never a
  * hidden fake.
  */
 export function DemoModeBanner() {

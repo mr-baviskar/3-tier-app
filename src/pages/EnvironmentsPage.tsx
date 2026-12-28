@@ -99,7 +99,7 @@ export default function EnvironmentsPage() {
                     )}
                   </div>
 
-                  <Tooltip content="Estimated monthly list-price cost for this environment — not an actual AWS bill">
+                  <Tooltip content="Estimated monthly list-price cost for this environment - not an actual AWS bill">
                     <p className="mt-3 text-2xl font-semibold tabular-nums text-fg">
                       {formatCurrency(env.params.monthlyCost)}
                       <span className="text-xs font-normal text-muted"> /mo</span>
@@ -143,7 +143,7 @@ export default function EnvironmentsPage() {
             <CardContent className="text-xs text-muted">
               <span className="font-medium text-fg">Configured vs. deployed:</span> the cards above describe the{' '}
               <span className="font-medium text-fg">committed Terraform configuration</span> for each environment. No
-              environment is shown as deployed unless that can be independently proven — this console does not read
+              environment is shown as deployed unless that can be independently proven - this console does not read
               Terraform state (which can contain secrets), so deployment status is reported honestly as unverified or
               unavailable.
             </CardContent>

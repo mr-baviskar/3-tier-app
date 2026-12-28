@@ -76,7 +76,7 @@ function NotFoundRoute() {
 
 /**
  * The User Manual is linked from the public welcome page as well as the console
- * sidebar — so it is never dashboard-only. Signed-out visitors read it
+ * sidebar - so it is never dashboard-only. Signed-out visitors read it
  * chrome-less; signed-in operators read it inside the console shell.
  */
 function ManualRoute() {

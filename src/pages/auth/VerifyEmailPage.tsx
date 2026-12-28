@@ -59,7 +59,7 @@ export default function VerifyEmailPage() {
         </p>
         <p className="mt-2 text-xs text-muted">
           {mode === 'demo'
-            ? 'Demo mode: no email is actually sent — you are already able to continue.'
+            ? 'Demo mode: no email is actually sent - you are already able to continue.'
             : 'Didn’t get it? Check spam, or resend below.'}
         </p>
       </div>

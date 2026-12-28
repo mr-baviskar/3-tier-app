@@ -195,7 +195,7 @@ export default function TopologyPage() {
             fullscreen={fullscreen}
             setFullscreen={setFullscreen}
             onNodeSelect={selectNode}
-            description="Preview derived from the repository's Terraform — not read from your AWS account."
+            description="Preview derived from the repository's Terraform - not read from your AWS account."
           />
         )
       ) : !liveConnected ? (
@@ -270,7 +270,7 @@ function TopologyCard({
 }) {
   return (
     <>
-      {/* Layer toggles — one chip per architecture layer. */}
+      {/* Layer toggles - one chip per architecture layer. */}
       <div className="scroll-fade-x -mx-1 overflow-x-auto px-1 pb-1 no-scrollbar" role="group" aria-label="Filter layers">
         <div className="flex w-max flex-wrap gap-2">
           {kinds.map((kind) => {

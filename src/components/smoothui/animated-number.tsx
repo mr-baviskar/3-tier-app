@@ -17,7 +17,7 @@ export interface AnimatedNumberProps {
 }
 
 /**
- * Count-up number with a Motion spring — the "Number Flow"-style KPI counter.
+ * Count-up number with a Motion spring - the "Number Flow"-style KPI counter.
  * The real SmoothUI Number Flow is a stepped digit control; this is the same
  * spring-driven numeric core applied to inline KPI text, which is what an ops
  * dashboard actually needs. Honours `prefers-reduced-motion` and exposes the

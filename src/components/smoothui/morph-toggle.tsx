@@ -5,7 +5,7 @@ import { spring } from './lib/animation';
 
 /**
  * Vendored & adapted from SmoothUI "Morph Toggle"
- * (https://smoothui.dev/docs/components/morph-toggle) — the registry source
+ * (https://smoothui.dev/docs/components/morph-toggle) - the registry source
  * uses shadcn token names; here it is mapped onto this project's tokens
  * (`bg-background`→`bg-surface`, `bg-muted-foreground`→`bg-muted`, `ring-*`→
  * the shared `focus-ring` utility).

@@ -1,8 +1,8 @@
 /**
  * A tiny, dependency-free Prometheus registry.
  *
- * The surface we expose is deliberately small — HTTP request counters/latency
- * plus a handful of process gauges — so we keep it in-tree instead of pulling a
+ * The surface we expose is deliberately small - HTTP request counters/latency
+ * plus a handful of process gauges - so we keep it in-tree instead of pulling a
  * metrics client into the production image (smaller image, shorter supply
  * chain). The output is the standard Prometheus text exposition format:
  * https://prometheus.io/docs/instrumenting/exposition_formats/

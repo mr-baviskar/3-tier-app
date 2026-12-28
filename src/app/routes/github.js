@@ -16,7 +16,7 @@ export const githubRouter = Router();
 // A short, process-wide cache: the repository's workflow data is shared across
 // users and is not per-account, so caching it keeps us well under GitHub's
 // rate limit without ever serving fabricated data (a stale read is still a real
-// read — the payload carries its own generatedAt).
+// read - the payload carries its own generatedAt).
 const CACHE_MS = 60_000;
 const cache = new Map();
 

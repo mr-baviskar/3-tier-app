@@ -99,7 +99,7 @@ context but are no longer open.
 
 | Priority | Meaning | Timeline |
 |----------|---------|----------|
-| **P0** | Critical — implement immediately | Within 2 weeks |
-| **P1** | High — implement this quarter | Within 3 months |
-| **P2** | Medium — plan for next quarter | 3-6 months |
-| **P3** | Low — backlog item | 6-12 months |
+| **P0** | Critical - implement immediately | Within 2 weeks |
+| **P1** | High - implement this quarter | Within 3 months |
+| **P2** | Medium - plan for next quarter | 3-6 months |
+| **P3** | Low - backlog item | 6-12 months |

@@ -42,7 +42,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * The scroll-driven 3-D walk is below the fold and only ever needed after the
- * first paint, so its code is loaded lazily — the hero renders without waiting
+ * first paint, so its code is loaded lazily - the hero renders without waiting
  * for it. The fallback reserves roughly the same vertical space so the page
  * never jumps when the scene arrives.
  */
@@ -80,7 +80,7 @@ const TIERS: { icon: LucideIcon; tier: string; title: string; body: string }[] =
     icon: Database,
     tier: 'Data tier',
     title: 'Database layer',
-    body: 'RDS / Aurora instances and connection pressure, with describe data straight from your account — never a stand-in.',
+    body: 'RDS / Aurora instances and connection pressure, with describe data straight from your account - never a stand-in.',
   },
 ];
 
@@ -120,7 +120,7 @@ const CAPABILITIES: { icon: LucideIcon; title: string; body: string }[] = [
 const STEPS = [
   { n: '01', title: 'Create your account', body: 'Create an account with your email. No AWS details are needed yet.' },
   { n: '02', title: 'Copy your External ID', body: 'The console generates a unique ID to paste into the role trust policy.' },
-  { n: '03', title: 'Create the read-only role', body: 'Use the CloudFormation quick-create link or the Terraform snippet — read access only.' },
+  { n: '03', title: 'Create the read-only role', body: 'Use the CloudFormation quick-create link or the Terraform snippet - read access only.' },
   { n: '04', title: 'Verify and go live', body: 'Paste the Role ARN; the console runs a live sts:AssumeRole before any data is shown.' },
 ];
 
@@ -130,7 +130,7 @@ const TRUST = [
   { icon: Layers, label: 'Short-lived credentials held server-side only' },
 ];
 
-/** Honest facts about how the console is built — not sampled metrics. */
+/** Honest facts about how the console is built - not sampled metrics. */
 const FACTS = [
   { value: '0', label: 'Long-lived AWS keys stored' },
   { value: 'Read-only', label: 'IAM policy by construction' },
@@ -141,7 +141,7 @@ const FACTS = [
 const SECURITY = [
   { icon: KeyRound, title: 'No access keys, ever', body: 'You create a role that trusts the app account. Your long-lived keys are never asked for or stored.' },
   { icon: Fingerprint, title: 'External ID binding', body: 'A per-user External ID is enforced in the trust policy, closing the confused-deputy gap.' },
-  { icon: ShieldCheck, title: 'Read-only by construction', body: 'The policy grants describe and read actions only — no create, update or delete is possible.' },
+  { icon: ShieldCheck, title: 'Read-only by construction', body: 'The policy grants describe and read actions only - no create, update or delete is possible.' },
   { icon: LockKeyhole, title: 'Short-lived credentials', body: 'AssumeRole sessions are held server-side, scoped to your account, and dropped when they expire.' },
 ];
 
@@ -250,7 +250,7 @@ function Connector() {
 
 /**
  * Interactive request path. The old hero parked this in a static side card;
- * here it spans the full width and reacts to the visitor — pick any stage to
+ * here it spans the full width and reacts to the visitor - pick any stage to
  * read what it does, with a keyboard-reachable, mobile-first layout.
  */
 function ArchitectureExplorer() {
@@ -309,7 +309,7 @@ function ArchitectureExplorer() {
 
       <p className="mt-3 text-xs text-muted">
         Every stage is drawn from your own AWS resources once connected. Until then the console shows an honest empty
-        state — never made-up numbers.
+        state - never made-up numbers.
       </p>
     </div>
   );
@@ -330,7 +330,7 @@ export default function LandingPage() {
 
   // Accurate browser-tab title for the public landing page.
   useEffect(() => {
-    document.title = 'AWS Three-Tier Console — understand and operate your architecture';
+    document.title = 'AWS Three-Tier Console - understand and operate your architecture';
   }, []);
 
   // Tuck a soft shadow under the header once the page has been scrolled, so the
@@ -601,7 +601,7 @@ export default function LandingPage() {
               </h1>
               <p className="mt-5 max-w-2xl text-fluid-body text-muted">
                 Metrics, topology, Terraform modules, environment diffs and cost in one read-only console. Connect your
-                own account with an External ID — no access keys, no write access, revoke any time.
+                own account with an External ID - no access keys, no write access, revoke any time.
               </p>
               {signedIn && user ? (
                 <>
@@ -716,7 +716,7 @@ export default function LandingPage() {
             <Reveal>
               <h2 className="text-fluid-h2 font-semibold text-fg">The three tiers, one console</h2>
               <p className="mt-2 max-w-2xl text-muted">
-                Presentation, application and data — each with the metrics and Terraform that describe it.
+                Presentation, application and data - each with the metrics and Terraform that describe it.
               </p>
             </Reveal>
             <div className="mt-8 grid gap-4 md:grid-cols-3">
@@ -796,7 +796,7 @@ export default function LandingPage() {
               <Badge tone="neutral">Security model</Badge>
               <h2 className="mt-4 text-fluid-h2 font-semibold text-fg">Built to be handed a read-only key</h2>
               <p className="mt-2 text-muted">
-                The console is designed so the worst case is still harmless. Least privilege is not a slogan here — it
+                The console is designed so the worst case is still harmless. Least privilege is not a slogan here - it
                 is the trust policy.
               </p>
               <div className="mt-6 grid gap-4 sm:grid-cols-2">

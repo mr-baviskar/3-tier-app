@@ -11,7 +11,7 @@ const sizes: Record<Size, string> = {
 };
 
 export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Required accessible name — also becomes the tooltip text. */
+  /** Required accessible name - also becomes the tooltip text. */
   label: string;
   size?: Size;
   /** Set to `false` to render without a tooltip. */

@@ -9,7 +9,7 @@
  * The store is in-memory and therefore per-instance. That is deliberate: it is
  * a best-effort guard that complements GoTrue's own server-side limits, not a
  * replacement for a shared store (e.g. Redis/Upstash) in a multi-instance
- * deployment. It never blocks legitimate traffic indefinitely — every lockout
+ * deployment. It never blocks legitimate traffic indefinitely - every lockout
  * expires.
  */
 import { z } from 'zod';
@@ -19,7 +19,7 @@ import { logger } from './logger.js';
 
 /**
  * The handful of passwords that appear at the top of every breach list. Rejecting
- * them here means the client-side strength meter and the server agree — a
+ * them here means the client-side strength meter and the server agree - a
  * password that passes the meter is never rejected by the API for a different
  * reason.
  */
@@ -53,7 +53,7 @@ export const passwordSchema = z
   .min(8, 'Use at least 8 characters')
   .max(72, 'Passwords longer than 72 characters are not supported')
   .refine((v) => !COMMON_PASSWORDS.has(v.toLowerCase()), {
-    message: 'That password is too common — choose something less guessable',
+    message: 'That password is too common - choose something less guessable',
   });
 
 export const signInSchema = z.object({

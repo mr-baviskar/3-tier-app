@@ -37,7 +37,7 @@ This guide breaks down the production-ready AWS three-tier web application deplo
 | app-sg | rds-sg | 3306 | App to MySQL |
 | app-sg | Internet via NAT | 443 | AWS API calls |
 
-> No instance has a public IP. Port 22 is never opened — administration happens through SSM Session Manager.`,
+> No instance has a public IP. Port 22 is never opened - administration happens through SSM Session Manager.`,
   },
   {
     id: 'DEPLOYMENT',
@@ -76,7 +76,7 @@ terraform apply tfplan
 curl -k https://<alb-dns-name>/api/health
 \`\`\`
 
-The application itself is a single Vite + React SPA with a Node/Express API — it deploys to Vercel with \`vercel deploy --prod\`.`,
+The application itself is a single Vite + React SPA with a Node/Express API - it deploys to Vercel with \`vercel deploy --prod\`.`,
   },
   {
     id: 'TROUBLESHOOTING',
@@ -121,10 +121,10 @@ Enterprise security standards applied across every layer.
 
 ## Key highlights
 
-1. **No SSH keys / port 22 closed** — management is exclusively via SSM Session Manager with audit logging.
-2. **IMDSv2 enforced** — the launch template sets \`http_tokens = "required"\` to block SSRF credential theft.
-3. **Encryption** — TLS 1.3 at CloudFront, TLS 1.2 at the ALB, and AES-256 KMS keys for RDS, EBS and S3 at rest.
-4. **Secrets Manager** — zero hardcoded credentials in the repository; the app reads them at boot.
+1. **No SSH keys / port 22 closed** - management is exclusively via SSM Session Manager with audit logging.
+2. **IMDSv2 enforced** - the launch template sets \`http_tokens = "required"\` to block SSRF credential theft.
+3. **Encryption** - TLS 1.3 at CloudFront, TLS 1.2 at the ALB, and AES-256 KMS keys for RDS, EBS and S3 at rest.
+4. **Secrets Manager** - zero hardcoded credentials in the repository; the app reads them at boot.
 
 ## Application-layer controls
 
@@ -283,7 +283,7 @@ export const INTERVIEW_QA: QA[] = [
     topic: 'Observability',
     question: 'What alarms should a production three-tier stack have?',
     answer:
-      'CPU/ASG capacity, ALB 5xx and target health, RDS storage and connection count, and NAT/egress errors — all wired to an SNS topic.',
+      'CPU/ASG capacity, ALB 5xx and target health, RDS storage and connection count, and NAT/egress errors - all wired to an SNS topic.',
   },
   {
     id: 10,

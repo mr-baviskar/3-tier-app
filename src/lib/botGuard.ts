@@ -8,8 +8,8 @@ const MIN_FILL_MS = 700;
 
 /**
  * Lightweight, client-side bot deterrent shared by the sign-in and sign-up
- * forms. It combines a hidden "honeypot" field — which a human never sees or
- * fills, but a DOM-scraping bot happily does — with a time-to-submit check.
+ * forms. It combines a hidden "honeypot" field - which a human never sees or
+ * fills, but a DOM-scraping bot happily does - with a time-to-submit check.
  *
  * This is a first line of defence only: the authoritative controls live
  * server-side (Supabase auth, rate limiting and the API's bearer-token gate).

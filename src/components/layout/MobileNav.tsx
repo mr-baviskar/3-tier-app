@@ -41,7 +41,7 @@ function SheetLink({ item, onNavigate }: { item: NavItem; onNavigate: () => void
 }
 
 /**
- * Phones: exactly 5 slots — four primary destinations plus a "More" sheet.
+ * Phones: exactly 5 slots - four primary destinations plus a "More" sheet.
  * 64px tall, 44px+ targets, accent indicator on the active item, safe-area
  * padding, aria-current="page", and hidden while the keyboard is open.
  */

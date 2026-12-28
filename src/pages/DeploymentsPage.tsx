@@ -119,7 +119,7 @@ export default function DeploymentsPage() {
             <EmptyState
               icon={<Rocket className="h-6 w-6" />}
               title="GitHub is not configured"
-              description="Deployment runs appear only when a repository is configured on the server (GITHUB_REPO). Nothing is simulated — no pipeline data is shown until a real repository is connected."
+              description="Deployment runs appear only when a repository is configured on the server (GITHUB_REPO). Nothing is simulated - no pipeline data is shown until a real repository is connected."
             />
           </CardContent>
         </Card>
@@ -215,20 +215,20 @@ export default function DeploymentsPage() {
                           <td className="py-2 pr-3">
                             <span className="inline-flex items-center gap-1 font-mono text-xs text-muted">
                               <GitBranch className="h-3.5 w-3.5" aria-hidden />
-                              {run.branch ?? '—'}
+                              {run.branch ?? '-'}
                             </span>
                             {run.commit && <span className="block font-mono text-xs text-muted">{run.commit}</span>}
                           </td>
-                          <td className="py-2 pr-3 text-xs text-muted">{run.event ?? '—'}</td>
+                          <td className="py-2 pr-3 text-xs text-muted">{run.event ?? '-'}</td>
                           <td className="py-2 pr-3">
                             <Badge tone={runTone(run)}>{runLabel(run)}</Badge>
                           </td>
-                          <td className="py-2 pr-3 text-xs text-muted">{run.actor ?? '—'}</td>
+                          <td className="py-2 pr-3 text-xs text-muted">{run.actor ?? '-'}</td>
                           <td className="whitespace-nowrap py-2 pr-3 text-xs text-muted">
-                            {run.createdAt ? relativeTime(run.createdAt) : '—'}
+                            {run.createdAt ? relativeTime(run.createdAt) : '-'}
                           </td>
                           <td className="whitespace-nowrap py-2 text-xs text-muted">
-                            {duration(run.createdAt, run.updatedAt) ?? '—'}
+                            {duration(run.createdAt, run.updatedAt) ?? '-'}
                           </td>
                         </tr>
                       ))}
@@ -367,7 +367,7 @@ function RunDetailCard({ runId, run }: { runId: string; run: GithubRun | null })
                     {job.steps.map((step) => (
                       <li key={step.number ?? step.name} className="flex items-center justify-between gap-3 px-3 py-1.5">
                         <span className="truncate text-xs text-fg">{step.name ?? 'step'}</span>
-                        <span className="shrink-0 text-xs text-muted">{step.conclusion ?? step.status ?? '—'}</span>
+                        <span className="shrink-0 text-xs text-muted">{step.conclusion ?? step.status ?? '-'}</span>
                       </li>
                     ))}
                   </ol>

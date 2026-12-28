@@ -7,7 +7,7 @@
  *
  * The service-role key never leaves the server. When Supabase is not fully
  * configured the module degrades to an in-memory store so the app remains
- * usable — clearly a demo path, never presented as durable storage.
+ * usable - clearly a demo path, never presented as durable storage.
  */
 import { config, hasServiceRole, hasSupabaseConfig } from './config.js';
 import { logger } from './logger.js';
@@ -83,9 +83,9 @@ export async function getConnection(userId) {
         const rows = await res.json();
         return rows[0] ?? null;
       }
-      logger.warn({ status: res.status }, 'supabase getConnection failed — using memory store');
+      logger.warn({ status: res.status }, 'supabase getConnection failed - using memory store');
     } catch (err) {
-      logger.warn({ err: err.message }, 'supabase getConnection error — using memory store');
+      logger.warn({ err: err.message }, 'supabase getConnection error - using memory store');
     }
   }
   return memory.get(userId) ?? null;
@@ -103,13 +103,13 @@ export async function saveConnection(userId, record) {
       body: JSON.stringify(row),
     });
     if (!res.ok) {
-      logger.warn({ status: res.status }, 'supabase saveConnection failed — kept in memory');
+      logger.warn({ status: res.status }, 'supabase saveConnection failed - kept in memory');
       return row;
     }
     const rows = await res.json();
     return rows[0] ?? row;
   } catch (err) {
-    logger.warn({ err: err.message }, 'supabase saveConnection error — kept in memory');
+    logger.warn({ err: err.message }, 'supabase saveConnection error - kept in memory');
     return row;
   }
 }

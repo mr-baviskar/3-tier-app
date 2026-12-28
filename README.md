@@ -46,7 +46,7 @@ flowchart TD
    Control) and forwards `/api/*` to the ALB, injecting a secret
    `X-Origin-Verify` header. **WAFv2** managed rule groups filter traffic at the
    edge.
-3. The **ALB** only forwards requests that present the origin-verify header — a
+3. The **ALB** only forwards requests that present the origin-verify header - a
    default action of `403` blocks anything that reaches the ALB directly.
 4. **EC2** instances in private app subnets run the Node API, resolve DB
    credentials from **Secrets Manager**, and connect to **RDS MySQL** (Multi-AZ)
@@ -67,16 +67,16 @@ shared Suspense skeleton.
 | `/welcome` | public | Landing page: hero, capability cards, the four-step AWS connect flow, the security model, an FAQ, and a footer |
 | `/login` · `/signup` | public | Email/password auth with inline zod validation, show/hide password, a password strength meter (signup), "remember me", and Google sign-in (Supabase). The signup CTA sticks to the bottom of the viewport on phones |
 | `/forgot-password` · `/reset-password` · `/verify-email` | public | Password reset and email-verification flows |
-| `/` | protected | **Console** — live CloudWatch EC2 CPU + network metrics for the selected window, an architecture-health accordion derived from the resources the role can read, a KPI grid, and a table of the real EC2 / Auto Scaling / ELB / RDS resources. Empty "Connect AWS" state until a role is linked |
+| `/` | protected | **Console** - live CloudWatch EC2 CPU + network metrics for the selected window, an architecture-health accordion derived from the resources the role can read, a KPI grid, and a table of the real EC2 / Auto Scaling / ELB / RDS resources. Empty "Connect AWS" state until a role is linked |
 | `/modules` | protected | Terraform module explorer: search, category filter, and a detail pane with inputs, outputs, dependencies and syntax-highlighted HCL (catalogue served by `/api/modules`) |
 | `/environments` | protected | Compare the dev / staging / prod stacks side by side plus a live cost calculator (served by `/api/environments`) |
-| `/source` | protected | Repository source viewer (serverless entry point, Dockerfile, EC2 bootstrap script) and an **API sandbox** (method/path/headers/body, response viewer, history, "copy as curl"). The sandbox only calls this app's own approved endpoints (`/api/*`, `/health`, `/ready`) — arbitrary hosts are blocked (no open proxy / SSRF) |
-| `/costs` | protected | Cost Explorer — **Actual AWS Billing** by service for the period, read live from `ce:GetCostAndUsage` when connected, with CSV/JSON export; honest empty state otherwise. Never conflated with the Estimated Cost Calculator |
+| `/source` | protected | Repository source viewer (serverless entry point, Dockerfile, EC2 bootstrap script) and an **API sandbox** (method/path/headers/body, response viewer, history, "copy as curl"). The sandbox only calls this app's own approved endpoints (`/api/*`, `/health`, `/ready`) - arbitrary hosts are blocked (no open proxy / SSRF) |
+| `/costs` | protected | Cost Explorer - **Actual AWS Billing** by service for the period, read live from `ce:GetCostAndUsage` when connected, with CSV/JSON export; honest empty state otherwise. Never conflated with the Estimated Cost Calculator |
 | `/security` | protected | Live security posture from authorized AWS APIs: Security Hub & GuardDuty status, security-group ingress/egress with public rules flagged, RDS public/encrypted/Multi-AZ, S3 public-access-block, Secrets Manager **metadata only** (never values). Each service reports its own read status, so one missing permission does not mark the account disconnected |
 | `/logs` | protected | CloudWatch Logs: log groups and recent events (`logs:DescribeLogGroups`, `logs:FilterLogEvents`) with group picker, filter pattern, time-range chips (15m–7d) and refresh. Honest "logging not configured" / permission states |
 | `/deployments` | protected | GitHub Actions: real workflow **definitions** (labeled *GitHub Configuration*) and real **runs** (labeled *GitHub Run*) with branch, commit, actor, timings, conclusions and per-run jobs/steps. Nothing is simulated; an honest error/empty state is shown when GitHub is unreachable or unconfigured |
 | `/docs` · `/docs/aws` | protected | Guides, playbooks and onboarding, plus the full AWS setup guide (permissions, trust policy, revocation) |
-| `/dashboard` | protected | Account-scoped overview: connection card, health island, KPI cards, CPU/network chart, a resources table and a cost-by-service list — all from the connected role, or a connect CTA when unconnected |
+| `/dashboard` | protected | Account-scoped overview: connection card, health island, KPI cards, CPU/network chart, a resources table and a cost-by-service list - all from the connected role, or a connect CTA when unconnected |
 | `/connect-aws` | protected | 4-step wizard to connect an AWS account via cross-account role + External ID (no access keys) |
 | `/settings` | protected | Profile, appearance (theme), security, and account deletion |
 | `*` | protected | Custom 404 page |
@@ -118,33 +118,33 @@ the page never scrolls horizontally at any width.
 └── supabase/migrations/         # Row-level-security schema
 ```
 
-- **`api/`** — the single Vercel serverless function. It re-exports the Express
+- **`api/`** - the single Vercel serverless function. It re-exports the Express
   app from `src/app/app.js`, so the API surface is identical in local dev, in the
   container, and on Vercel.
-- **`src/app/`** — the serverless API: route modules (`routes/*.js`), middleware,
+- **`src/app/`** - the serverless API: route modules (`routes/*.js`), middleware,
   AWS helpers (`aws.js`, `aws-setup.js`), the Supabase admin client, config
   validation, and the Vitest/supertest suite under `test/`.
-- **`src/components/`** — all React UI. Sub-folders group by concern
+- **`src/components/`** - all React UI. Sub-folders group by concern
   (`layout/`, `common/`, `ui/`, `charts/`, `auth/`, `docs/`, `environments/`,
   `modules/`, `source/`, `topology/`) and `smoothui/` holds the vendored
   [SmoothUI](https://smoothui.dev) components.
-- **`src/lib/`** — framework-agnostic clients and helpers: `api.ts` (catalogue
+- **`src/lib/`** - framework-agnostic clients and helpers: `api.ts` (catalogue
   API), `aws.ts` (`/api/aws/*` client), `auth.tsx`, `nav.ts`, `env.ts`,
   `utils.ts`, `validation.ts`.
-- **`src/hooks/`** — `useAws.ts` (React Query hooks for the AWS endpoints) and
+- **`src/hooks/`** - `useAws.ts` (React Query hooks for the AWS endpoints) and
   `useTheme.ts`.
-- **`src/pages/`** — one default-exported component per route, plus
+- **`src/pages/`** - one default-exported component per route, plus
   `pages/auth/*`.
-- **`src/store/`** — the Zustand store (`useAppStore`), persisted to
+- **`src/store/`** - the Zustand store (`useAppStore`), persisted to
   `localStorage` under the key `t3.app`.
-- **`src/data/`** — pure-static modules (`docs.ts` for doc content,
+- **`src/data/`** - pure-static modules (`docs.ts` for doc content,
   `sourceFiles.ts` for the source viewer). No fabricated operational metrics.
-- **`public/`** — the PWA manifest (`manifest.webmanifest`), icons and the
+- **`public/`** - the PWA manifest (`manifest.webmanifest`), icons and the
   no-flash theme init script.
 
 ---
 
-## Page shell — `<Container>`
+## Page shell - `<Container>`
 
 [`src/components/common/Container.tsx`](src/components/common/Container.tsx) is
 the **one shared page shell**. Every page, header, auth screen, footer, nav and
@@ -172,14 +172,14 @@ padding-left/right: calc(clamp(16px, 5vw, 24px) + env(safe-area-inset-left/right
 
 so the gutter survives notches, rounded corners, foldables and ultrawide
 displays and can never collapse to `0px`. **There is exactly one way to lay out
-a page — use `<Container>`.** Do not add per-page `px-*`/`max-w-*` wrappers; do
+a page - use `<Container>`.** Do not add per-page `px-*`/`max-w-*` wrappers; do
 not place any control flush against the viewport edge.
 
 ---
 
 ## Design tokens
 
-All tokens live in one place — [`src/index.css`](src/index.css) — as
+All tokens live in one place - [`src/index.css`](src/index.css) - as
 **space-separated RGB triplets** on `[data-theme='light']` / `[data-theme='dark']`.
 Because they are triplets (not hex), Tailwind composes them with alpha
 (`bg-surface/60`, `bg-brand/10`), and switching `[data-theme]` swaps the whole
@@ -206,7 +206,7 @@ palette with zero re-render and no flash of the wrong theme. The theme is
 Rules: **one accent** (no second brand hue), 1px borders, radius 6–10px, minimal
 shadows, and **no gradients, glow, glassmorphism or gradient text**. Status
 colours (`success`/`warning`/`danger`/`info`) are always paired with an icon or
-text label — never colour alone.
+text label - never colour alone.
 
 ### Motion
 
@@ -232,7 +232,7 @@ durations, and Motion components additionally short-circuit via
 
 ## Toast & bottom-nav rules
 
-**Toasts** — configured once in [`src/main.tsx`](src/main.tsx) as a `sonner`
+**Toasts** - configured once in [`src/main.tsx`](src/main.tsx) as a `sonner`
 `<Toaster>`:
 
 - `position="bottom-right"`, `duration={5000}`, `visibleToasts={3}`,
@@ -245,14 +245,14 @@ durations, and Motion components additionally short-circuit via
   `t3-toast-close` class (styled in `src/index.css`), and the toast surface uses
   the flat `t3-toast` style (1px border, no glow).
 
-**Bottom nav** — [`src/components/layout/MobileNav.tsx`](src/components/layout/MobileNav.tsx):
+**Bottom nav** - [`src/components/layout/MobileNav.tsx`](src/components/layout/MobileNav.tsx):
 
 - **At most 5 slots**: four primary destinations (`BOTTOM_NAV_ITEMS`) plus a
   "More" sheet that opens the remaining nav (Docs, Operations, Account).
 - **64px tall** (`h-16`), with `pb-[env(safe-area-inset-bottom)]`, a grid capped
   at `max-w-[560px]`, and 44px+ targets on every item.
 - **Hidden while the on-screen keyboard is open** (tracked via
-  `window.visualViewport` — hidden when the viewport shrinks by > 140px).
+  `window.visualViewport` - hidden when the viewport shrinks by > 140px).
 - The active item shows an accent top indicator and `aria-current`, plus a
   screen-reader-only "(current page)" label.
 
@@ -269,12 +269,12 @@ The console never asks for AWS access keys. Instead you create a **read-only IAM
 role in your own account** that trusts this app's account and requires a unique,
 per-user **External ID** (derived server-side as an HMAC of the user id).
 
-1. **Explain** — the wizard explains that access is read-only and revocable.
-2. **External ID** — copy the stable, per-user ID the console generates.
-3. **Create the role** — deploy the provided CloudFormation template (one-click
+1. **Explain** - the wizard explains that access is read-only and revocable.
+2. **External ID** - copy the stable, per-user ID the console generates.
+3. **Create the role** - deploy the provided CloudFormation template (one-click
    quick-create when a template URL is configured) or apply the equivalent
    Terraform snippet. Both create the same read-only role + trust policy.
-4. **Paste & test** — paste the Role ARN, choose the region, and **Test
+4. **Paste & test** - paste the Role ARN, choose the region, and **Test
    connection**. Testing calls `sts:AssumeRole` then `GetCallerIdentity`; saving
    stores the connection. Short-lived credentials live in memory on the server
    and never reach the browser.
@@ -323,7 +323,7 @@ delete permissions. The live source of truth is
 | Cost Explorer (optional) | `ce:GetCostForecast`, `GetDimensionValues` |
 | S3 (optional) | `s3:ListAllMyBuckets`, `GetBucketLocation`, `GetBucketVersioning`, `GetBucketPublicAccessBlock` |
 | CloudWatch Logs (optional) | `logs:DescribeLogGroups`, `logs:FilterLogEvents` |
-| Secrets Manager (optional) | `secretsmanager:ListSecrets` (metadata only — values are never read) |
+| Secrets Manager (optional) | `secretsmanager:ListSecrets` (metadata only - values are never read) |
 | Security Hub (optional) | `securityhub:DescribeHub`, `GetFindings` |
 | GuardDuty (optional) | `guardduty:ListDetectors`, `GetDetector` |
 
@@ -353,7 +353,7 @@ aborts startup):
 | `GITHUB_WORKFLOW_REF` | Optional single workflow ref for `/deployments` |
 
 The actual signing credentials come from the **standard AWS provider chain**
-(server-side env/instance role) — never from a request. Supabase and database
+(server-side env/instance role) - never from a request. Supabase and database
 variables (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
 `DB_*`) are also read here. The unlock flow, the exact permissions and how to
 revoke access are documented in-app at `/docs/aws`.
@@ -370,10 +370,10 @@ revoke access are documented in-app at `/docs/aws`.
 2. **Use the shared motion tokens** from
    `@/components/smoothui/lib/animation.ts` (`EASE_SOFT`, `DURATION_MICRO`,
    `DURATION_UI`, `DURATION_OVERLAY`, `DURATION_ROUTE`, `DURATION_COUNT`,
-   `STAGGER`, `spring`) — never hard-code a curve or duration.
+   `STAGGER`, `spring`) - never hard-code a curve or duration.
 3. **Animate only `transform` and `opacity`.** No gradients, glow or
    glassmorphism.
-4. **Respect `prefers-reduced-motion`** — gate Motion transitions on
+4. **Respect `prefers-reduced-motion`** - gate Motion transitions on
    `useReducedMotion()` from `motion/react`, keep `focus-ring`, and expose live
    ARIA values (e.g. `aria-valuenow` for sliders).
 5. Confirm `npm run typecheck` and `npm run lint` stay clean and the sticky
@@ -383,7 +383,7 @@ revoke access are documented in-app at `/docs/aws`.
 
 1. **Create the component** at `src/pages/MyPage.tsx` (default export). Set
    `document.title` in a `useEffect` and render a `<PageHeader … />`.
-2. **Wrap content in `<Container>`** — use `width="content"` inside the app
+2. **Wrap content in `<Container>`** - use `width="content"` inside the app
    shell so the gutter is identical to every other page. Nothing may touch the
    screen edge.
 3. **Add the lazy route** in [`src/App.tsx`](src/App.tsx):
@@ -394,7 +394,7 @@ revoke access are documented in-app at `/docs/aws`.
    `OPS_ITEMS` or `ACCOUNT_ITEMS`); the sidebar, mobile bottom bar, "More"
    sheet, breadcrumbs and command palette all read from there.
 5. **Provide all four states**: a **Loading** skeleton, an **Empty** state, an
-   **Error** state with retry, and the **Data** view — and never render
+   **Error** state with retry, and the **Data** view - and never render
    fabricated data.
 
 ---
@@ -466,7 +466,7 @@ Or run the API + MySQL together:
 docker compose up --build
 ```
 
-The most common tasks are wrapped in a `Makefile` — run `make` with no arguments
+The most common tasks are wrapped in a `Makefile` - run `make` with no arguments
 to list them all:
 
 ```bash
@@ -518,7 +518,7 @@ shows an honest empty state instead of sample numbers.
 
 The root **`/metrics`** path is a standard Prometheus scrape endpoint backed by
 real, dependency-free instrumentation (request counts/latency and process
-gauges) — it is unrelated to the removed `/api/metrics` demo simulator.
+gauges) - it is unrelated to the removed `/api/metrics` demo simulator.
 
 ---
 
@@ -565,7 +565,7 @@ checkov -d . --config-file checkov.yaml
 | `terraform.yml` | PR + main | fmt → per-env init/validate → tflint → checkov → OIDC `plan` (PR comment) → `apply` behind a `production` environment approval |
 | `web.yml` | PR + main | `npm ci` → lint → typecheck → unit tests → build → Lighthouse CI (4 categories ≥ 0.9) → Playwright E2E incl. responsive device matrix (Chromium + WebKit) → artifact upload |
 
-AWS access uses **GitHub OIDC** — no long-lived keys. Set repository variables
+AWS access uses **GitHub OIDC** - no long-lived keys. Set repository variables
 `AWS_ROLE_ARN` and `AWS_REGION` to enable the plan/apply jobs.
 
 ---
@@ -594,11 +594,11 @@ Auth is provided by **Supabase**. Sign in with email & password, **Google** or
 password reset and email verification are also supported. Row Level Security is
 the real boundary: `supabase/migrations/0001_init.sql` creates `profiles` and
 `aws_connections` with RLS policies so **a user can only ever read or write their
-own rows** — enforced in the database, not just the UI.
+own rows** - enforced in the database, not just the UI.
 
 When `SUPABASE_URL`/`SUPABASE_ANON_KEY` are unset the app runs against
 **local-only accounts** stored in this browser. This is stated plainly in a
-banner (auth mode, not data) — it never fabricates account or AWS data. OAuth and
+banner (auth mode, not data) - it never fabricates account or AWS data. OAuth and
 magic-link sign-in require Supabase and refuse honestly when it is not configured.
 
 **Server-side password proxy.** The browser never posts a password straight to
@@ -606,7 +606,7 @@ GoTrue: it calls `/api/auth/*`, where the server applies a per-IP rate limit and
 a **per-account lockout** (after `AUTH_LOCKOUT_THRESHOLD` failures an account is
 paused for `AUTH_LOCKOUT_MS`), then forwards to Supabase with the server anon key
 and returns the session (`src/app/routes/auth.js`, `src/app/authGate.js`). The
-client hands that session to the Supabase SDK, so token refresh keeps working —
+client hands that session to the Supabase SDK, so token refresh keeps working -
 but every attempt is counted on infrastructure the user cannot bypass. Sign-in
 always returns the same generic error whether the address exists or the password
 is wrong, so accounts cannot be enumerated. OAuth and email-confirm links stay
@@ -617,7 +617,7 @@ Sign-up and sign-in forms also carry a lightweight **anti-automation guard**
 check silently drop naive bot/script submissions before they reach the auth
 provider. The sign-up form additionally enforces a **password policy** (minimum
 length + a breached-password blocklist, mirrored server-side in
-`src/app/authGate.js`). These are a first line of defence only — the
+`src/app/authGate.js`). These are a first line of defence only - the
 authoritative controls (rate limiting, lockout, validation, RLS) live
 server-side.
 
@@ -652,4 +652,4 @@ mirrored in `vercel.json`.
 
 ## License
 
-MIT — see the `LICENSE` terms described in the repository.
+MIT - see the `LICENSE` terms described in the repository.

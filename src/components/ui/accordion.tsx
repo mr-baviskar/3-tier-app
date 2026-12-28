@@ -97,7 +97,7 @@ export function AccordionItem({
         </button>
       </h3>
       {/* `hidden` keeps collapsed content out of the tab order and the
-          accessibility tree — correctness over a fancy height animation. */}
+          accessibility tree - correctness over a fancy height animation. */}
       <div id={panelId} role="region" aria-labelledby={btnId} hidden={!open}>
         <div className="px-1 pb-4 pt-1 text-sm text-muted">{children}</div>
       </div>

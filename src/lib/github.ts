@@ -1,7 +1,7 @@
 /**
  * Typed client for the read-only /api/github/* routes. Executes GET requests
  * against the server, which in turn reads the real GitHub Actions API. Nothing
- * here is simulated — when GitHub is unreachable the server returns the actual
+ * here is simulated - when GitHub is unreachable the server returns the actual
  * error, which the Deployments page renders verbatim.
  */
 import { env } from './env';

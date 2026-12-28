@@ -1,7 +1,7 @@
 /**
  * Cost model for the interactive calculator. Unit prices are illustrative
  * list prices for us-east-1 (USD/month) and are labelled as estimates in the
- * UI — they are not a quote.
+ * UI - they are not a quote.
  */
 export const HOURLY = 730; // average hours per month
 
@@ -85,9 +85,9 @@ export function estimateCost(input = {}) {
 
 function buildTips(i) {
   const tips = [];
-  if (i.multiAz) tips.push('Multi-AZ roughly doubles RDS compute + storage — keep it for prod, disable for dev.');
+  if (i.multiAz) tips.push('Multi-AZ roughly doubles RDS compute + storage - keep it for prod, disable for dev.');
   if (i.natCount > 1) tips.push('A single NAT gateway saves ~$33/mo per extra AZ (accept lower egress resilience in non-prod).');
-  if (i.asgSize > 3 && i.rdsClass.startsWith('db.t4g')) tips.push('A large fleet with a burstable DB is usually memory-bound — consider a larger RDS class.');
+  if (i.asgSize > 3 && i.rdsClass.startsWith('db.t4g')) tips.push('A large fleet with a burstable DB is usually memory-bound - consider a larger RDS class.');
   if (i.trafficGb > 100) tips.push('Add CloudFront caching + compression to cut origin data transfer.');
   tips.push('Reserved Instances / Savings Plans can cut steady EC2 and RDS spend by up to 40%.');
   return tips;

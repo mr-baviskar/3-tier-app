@@ -62,7 +62,7 @@ function toConnection(row) {
  * The connection status (if any) an AWS error implies.
  *
  * A per-service permission failure or a transient network blip must NOT mark
- * the whole account disconnected — only trust/credential problems do. This is
+ * the whole account disconnected - only trust/credential problems do. This is
  * what keeps Dashboard and Security in agreement when, say, only
  * `securityhub:DescribeHub` is missing from the role.
  */
@@ -220,7 +220,7 @@ awsRouter.get('/aws/refresh', requireAuth, async (req, res, next) => {
 // --- live data -------------------------------------------------------------
 //
 // When no account is connected these routes return an honest empty payload
-// (`source: 'unconnected'`) with `null` counts — never fabricated numbers and
+// (`source: 'unconnected'`) with `null` counts - never fabricated numbers and
 // never a misleading zero. The client renders a "Connect AWS" empty state.
 
 async function connectedContext(req) {
@@ -232,7 +232,7 @@ async function connectedContext(req) {
 async function readOrThrow(req, row, cacheKey, fn) {
   try {
     const value = await withCache(`aws:${req.user.id}:${row.role_arn}:${cacheKey}`, CACHE_MS, fn);
-    // Truthful "last successful sync" — only recorded when the read succeeded.
+    // Truthful "last successful sync" - only recorded when the read succeeded.
     await touchStatus(req.user.id, row, 'connected');
     return value;
   } catch (err) {

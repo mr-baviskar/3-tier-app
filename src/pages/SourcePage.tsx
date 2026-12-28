@@ -21,7 +21,7 @@ export default function SourcePage() {
     <div className="space-y-5">
       <PageHeader
         title="Source & API Sandbox"
-        description="Read the repository files that make up this project — the serverless entry point, the container build and the EC2 bootstrap script — then call any HTTP endpoint from the request builder."
+        description="Read the repository files that make up this project - the serverless entry point, the container build and the EC2 bootstrap script - then call any HTTP endpoint from the request builder."
       />
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">

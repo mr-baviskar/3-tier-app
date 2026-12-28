@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 /**
  * Centralised, validated configuration. Every value comes from the
- * environment — never from a request. A failed parse aborts startup so
+ * environment - never from a request. A failed parse aborts startup so
  * misconfiguration is loud instead of silent.
  */
 const schema = z.object({
@@ -56,7 +56,7 @@ const schema = z.object({
   // GitHub Actions (read-only). The repository whose workflow runs power the
   // Deployments page. Public repositories need no token; a token raises the
   // rate limit and unlocks runs for private repos. Nothing is fabricated when
-  // this is unreachable — the page reports the real error.
+  // this is unreachable - the page reports the real error.
   GITHUB_REPO: z.string().default('mr-baviskar/3-tier-app'),
   GITHUB_TOKEN: z.string().default(''),
   GITHUB_WORKFLOW_REF: z.string().default(''),

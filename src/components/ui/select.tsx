@@ -33,7 +33,7 @@ export function SelectTrigger({
 // page and already layer-promotes its popper wrapper; stacking a transform /
 // opacity entrance animation on top makes some Chromium + GPU-compositing
 // paths paint the panel semi-transparently, so the page behind it bleeds
-// through. It now appears instantly — see the popper guard in src/index.css.
+// through. It now appears instantly - see the popper guard in src/index.css.
 export function SelectContent({
   className,
   children,

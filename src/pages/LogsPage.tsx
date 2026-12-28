@@ -98,7 +98,7 @@ export default function LogsPage() {
             <EmptyState
               icon={<ScrollText className="h-6 w-6" />}
               title="No log groups found"
-              description="The connected role could read the account but no CloudWatch log groups exist in this region — application logging is not configured."
+              description="The connected role could read the account but no CloudWatch log groups exist in this region - application logging is not configured."
             />
           </CardContent>
         </Card>
@@ -209,10 +209,10 @@ export default function LogsPage() {
                       {events.map((e, i) => (
                         <tr key={e.id ?? i} className="border-b border-border/60 last:border-0 align-top">
                           <td className="whitespace-nowrap py-2 pr-3 font-mono text-xs text-muted">
-                            {e.timestamp ? formatTime(e.timestamp) : '—'}
+                            {e.timestamp ? formatTime(e.timestamp) : '-'}
                           </td>
                           <td className="max-w-[12rem] truncate py-2 pr-3 font-mono text-xs text-muted" title={e.stream ?? ''}>
-                            {e.stream ?? '—'}
+                            {e.stream ?? '-'}
                           </td>
                           <td className="py-2 font-mono text-xs text-fg">
                             <span className="line-clamp-4 whitespace-pre-wrap break-words" title={e.message}>

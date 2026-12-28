@@ -1,11 +1,11 @@
 /**
- * Motion tokens — SLOW, SOFT, SMOOTH.
+ * Motion tokens - SLOW, SOFT, SMOOTH.
  *
  * Single easing curve cubic-bezier(0.22, 1, 0.36, 1). Timings mirror the CSS
  * tokens in src/index.css:
  *   hover/focus micro  250–350ms · UI enter/exit 400–500ms · overlays 500–600ms
  *   route 500–700ms · counters 800–1200ms · stagger 70–100ms
- * Springs are gentle (stiffness 80–120, damping 22–30, mass 1) — no bounce.
+ * Springs are gentle (stiffness 80–120, damping 22–30, mass 1) - no bounce.
  * Transform/opacity only; every consumer switches to instant under
  * prefers-reduced-motion via `useReducedMotion()`.
  */
@@ -15,7 +15,7 @@ export const EASE_SOFT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 /** Back-compat aliases: same curve, so existing imports stay valid. */
 export const EASE_OUT = EASE_SOFT;
 export const EASE_IN_OUT = EASE_SOFT;
-/** Linear ease — used by continuous marquees (Infinite Slider) so loops don't stutter. */
+/** Linear ease - used by continuous marquees (Infinite Slider) so loops don't stutter. */
 export const EASE_LINEAR = 'linear' as const;
 
 /** Seconds (Motion uses seconds). */
@@ -32,7 +32,7 @@ export const DURATION_QUICK = DURATION_MICRO;
 export const DURATION_BASE = DURATION_UI;
 export const DURATION_COMPLEX = DURATION_OVERLAY;
 
-/** Gentle spring — low stiffness/overshoot keeps ops surfaces calm. */
+/** Gentle spring - low stiffness/overshoot keeps ops surfaces calm. */
 export const spring: Transition = { type: 'spring', stiffness: 100, damping: 26, mass: 1 };
 export const springSnappy: Transition = spring;
 

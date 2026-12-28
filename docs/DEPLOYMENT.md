@@ -1,4 +1,4 @@
-# Deployment Guide — AWS Three-Tier Web Application
+# Deployment Guide - AWS Three-Tier Web Application
 
 How to run the app locally, build the container, deploy the AWS infrastructure,
 and publish the console to Vercel.
@@ -26,7 +26,7 @@ and exposes the console at `http://localhost:8080`.
 
 > **Demo mode:** when `DB_HOST` is unset the API runs in a clearly-labelled
 > "demo data" mode. Metrics, topology, and the failure simulator are generated
-> locally and marked as demo data — they are never presented as live AWS data.
+> locally and marked as demo data - they are never presented as live AWS data.
 
 ---
 
@@ -73,7 +73,7 @@ The container runs as a non-root `app` user and declares
 
 ## 4. Console CLI (read-only allowlist)
 
-The in-console terminal is a **safe, read-only simulation** — it never executes
+The in-console terminal is a **safe, read-only simulation** - it never executes
 shell commands. Type `help` to list commands:
 
 | Command | Action |
@@ -106,7 +106,7 @@ terraform apply tfplan
 ```
 
 Repeat for `staging` and `prod`. In CI these steps run via GitHub Actions using
-GitHub OIDC (no static AWS keys) — `plan` on every PR, `apply` on `main` behind a
+GitHub OIDC (no static AWS keys) - `plan` on every PR, `apply` on `main` behind a
 `production` environment approval.
 
 Static checks that need no AWS account:

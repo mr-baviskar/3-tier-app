@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /*
- * Design tokens — flat, low-saturation, one accent.
+ * Design tokens - flat, low-saturation, one accent.
  *
  * Colours are stored as space-separated RGB triplets so Tailwind can compose
  * them with alpha (`bg-surface/60`). Switching `[data-theme]` swaps the whole
@@ -46,7 +46,7 @@
 }
 
 /*
- * Motion tokens — SLOW, SOFT, SMOOTH. Every transition in the app uses these.
+ * Motion tokens - SLOW, SOFT, SMOOTH. Every transition in the app uses these.
  * Hover/focus 250–350 · UI enter/exit 400–500 · overlays 500–600 ·
  * route 500–700 · counters 800–1200 · stagger 70–100. Single easing curve.
  */
@@ -125,7 +125,7 @@
 
   /*
    * Scrollbars are hidden across the whole project. Content still scrolls
-   * (wheel, touch, keyboard, drag) — only the visible track/thumb is removed,
+   * (wheel, touch, keyboard, drag) - only the visible track/thumb is removed,
    * so the flat, chrome-less look is preserved on every surface. Firefox uses
    * `scrollbar-width`; Chromium/Safari/Edge use the `::-webkit-scrollbar` rules.
    */
@@ -213,7 +213,7 @@
    layer (`will-change: transform`); on some Chromium + Windows GPU paths that
    layer is rasterised late and painted semi-transparently, so the form fields
    and buttons behind the panel bleed through it. Opt out of the extra layer
-   request here — the components (select/tooltip/NotificationCenter) also no
+   request here - the components (select/tooltip/NotificationCenter) also no
    longer animate on open, so the panel is painted once, fully opaque. */
 [data-radix-popper-content-wrapper] {
   will-change: auto !important;
@@ -227,7 +227,7 @@
    drops them out of stickiness, so both visibly jump when a dropdown opens; the
    injected margin-right also nudges the whole page sideways by the scrollbar
    width on desktop. A dropdown does not need a document scroll lock, so
-   neutralise it for popovers — but keep it when a real modal (`role="dialog"`,
+   neutralise it for popovers - but keep it when a real modal (`role="dialog"`,
    i.e. Dialog / Drawer) is open, where the lock is wanted. `html body[...]`
    outranks the library's own `body[...]` selector regardless of stylesheet
    order, and the underlying JS wheel-lock from react-remove-scroll is
@@ -242,7 +242,7 @@ html body[data-scroll-locked]:not(:has([role='dialog'])) {
   padding-left: 0 !important;
 }
 
-/* Toast styling — flat surface, 1px border, slow fade, close button inside on
+/* Toast styling - flat surface, 1px border, slow fade, close button inside on
    the right. Width is capped by the Toaster's --width token (min(420px, 100vw-32px)). */
 .t3-toast {
   border-radius: 8px !important;

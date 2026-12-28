@@ -9,7 +9,7 @@ import { AuthProvider } from '@/lib/auth';
 import App from './App';
 import './index.css';
 
-// Dev-only layout audit helper — exposes `window.__auditOverflow()`.
+// Dev-only layout audit helper - exposes `window.__auditOverflow()`.
 // Tree-shaken out of production builds (see src/scripts/overflow-audit.ts).
 if (import.meta.env.DEV) void import('./scripts/overflow-audit');
 

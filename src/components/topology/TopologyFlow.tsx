@@ -25,7 +25,7 @@ export interface TopologyFlowProps {
   onNodeSelect?: (id: string) => void;
   /** Render the miniature overview map (hidden on the smallest screens by the caller). */
   showMiniMap?: boolean;
-  /** Container classes — the caller controls the responsive height. */
+  /** Container classes - the caller controls the responsive height. */
   className?: string;
 }
 

@@ -9,7 +9,7 @@ const STEPS = [
   {
     icon: PlugZap,
     title: 'Connect your AWS account',
-    body: 'Link a read-only IAM role (with an External ID) on the Connections page. Until then every screen shows an honest empty state — no sample numbers.',
+    body: 'Link a read-only IAM role (with an External ID) on the Connections page. Until then every screen shows an honest empty state - no sample numbers.',
   },
   {
     icon: BarChart3,

@@ -30,7 +30,7 @@ const REVOKE_STEPS = [
 
 const INFO_CARDS = [
   { icon: Lock, title: 'No access keys', body: 'You never generate or share an access key. The console assumes a role instead.' },
-  { icon: ShieldCheck, title: 'Read-only', body: 'Only Get / List / Describe calls are granted — the role cannot change anything.' },
+  { icon: ShieldCheck, title: 'Read-only', body: 'Only Get / List / Describe calls are granted - the role cannot change anything.' },
   { icon: KeyRound, title: 'External ID', body: 'A unique per-user ID is required by the trust policy to prevent the confused-deputy problem.' },
   { icon: Undo2, title: 'Revocable', body: 'Delete the role or stack at any time to revoke access immediately.' },
 ];
@@ -84,7 +84,7 @@ export default function DocsAwsPage() {
           </p>
           <ol className="space-y-3">
             {[
-              'Open Connect AWS and read what the integration does — no keys, read-only, revocable.',
+              'Open Connect AWS and read what the integration does - no keys, read-only, revocable.',
               'Copy the External ID the console generates for your account.',
               'Deploy the provided CloudFormation template (one-click quick-create) or apply the Terraform snippet. Both create the same read-only role and trust policy.',
               'Paste the resulting Role ARN, choose your region, and test the connection before saving.',
@@ -150,7 +150,7 @@ export default function DocsAwsPage() {
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-sm text-muted">
-            The role grants exactly the read-only actions below — there are no write, delete or create permissions.
+            The role grants exactly the read-only actions below - there are no write, delete or create permissions.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[34rem] border-collapse text-sm">

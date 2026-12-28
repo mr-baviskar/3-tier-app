@@ -52,7 +52,7 @@ The architecture uses three distinct subnet tiers:
 | **Private-App** | No | Yes (NAT GW) | EC2 app instances |
 | **Private-Data** | No | No | RDS database (isolated) |
 
-- **Data subnets have NO route to the internet** — not even via NAT Gateway. This is intentional isolation.
+- **Data subnets have NO route to the internet** - not even via NAT Gateway. This is intentional isolation.
 - EC2 instances in app subnets can reach the internet only via NAT Gateway for package updates, SSM API calls, and Secrets Manager.
 
 ### Security Group Chain (Least Privilege)
@@ -200,7 +200,7 @@ The Web ACL is attached to the CloudFront distribution via `web_acl_id`.
 
 - [x] VPC with 3-tier network segmentation
 - [x] Security Groups using SG-to-SG references (not CIDRs)
-- [x] No SSH / port 22 access — SSM only
+- [x] No SSH / port 22 access - SSM only
 - [x] IMDSv2 enforced on all EC2 instances
 - [x] S3 public access blocked on all buckets
 - [x] RDS encrypted with KMS CMK, key rotation enabled

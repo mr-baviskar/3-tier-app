@@ -6,7 +6,7 @@ name: Terraform CI/CD
 #   plan      OIDC-authenticated `terraform plan` per env           (PR + main)
 #   apply     OIDC-authenticated `terraform apply` per env          (main only)
 #
-# AWS access uses GitHub OIDC — there are NO long-lived AWS keys anywhere in
+# AWS access uses GitHub OIDC - there are NO long-lived AWS keys anywhere in
 # this repository. Create an IAM role whose trust policy allows the GitHub
 # OIDC provider for this repo, then store its ARN and the region as repository
 # *variables* (not secrets) so the plan/apply jobs can be gated on their
@@ -182,7 +182,7 @@ jobs:
             }
             const marker = `<!-- terraform-plan:${env} -->`;
             const body =
-              `${marker}\n### Terraform plan — \`${env}\`\n\n` +
+              `${marker}\n### Terraform plan - \`${env}\`\n\n` +
               `<details><summary>Show plan output</summary>\n\n\`\`\`hcl\n${plan}\n\`\`\`\n\n</details>`;
             const { owner, repo } = context.repo;
             const issue_number = context.issue.number;

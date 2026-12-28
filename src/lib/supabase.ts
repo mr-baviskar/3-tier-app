@@ -4,7 +4,7 @@ import { env } from './env';
 /**
  * True only when both the Supabase URL and anon key are present. When false the
  * app runs in a clearly-labelled demo auth mode (see lib/auth.tsx) so the whole
- * UI is still exercisable without a Supabase project — no silent fake login.
+ * UI is still exercisable without a Supabase project - no silent fake login.
  */
 export function isSupabaseConfigured(): boolean {
   return Boolean(env.supabaseUrl && env.supabaseAnonKey);

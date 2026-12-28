@@ -4,7 +4,7 @@ This root module creates the shared infrastructure that every environment
 (`environments/dev`, `environments/staging`, `environments/prod`) uses as its
 remote backend:
 
-- an **S3 bucket** for `.tfstate` files — encrypted (SSE), versioned and with all
+- an **S3 bucket** for `.tfstate` files - encrypted (SSE), versioned and with all
   public access blocked, and
 - a **DynamoDB table** for state locking (`PAY_PER_REQUEST`, hash key `LockID`
   of type `S`).

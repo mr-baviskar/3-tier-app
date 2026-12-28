@@ -14,7 +14,7 @@ const GOTO: Record<string, string> = { c: '/', t: '/topology', m: '/modules', e:
 
 /**
  * Accurate browser-tab titles per console route. Centralised here so every
- * page inside the shell sets the tab title — this is what stops the tab from
+ * page inside the shell sets the tab title - this is what stops the tab from
  * being left on "Sign in" after authentication. Exact paths win; otherwise the
  * matching nav item's label is used.
  */
@@ -134,7 +134,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
         </main>
         <footer className="border-t border-border pb-[calc(4rem+env(safe-area-inset-bottom)+1.5rem)] pt-6 md:pb-6">
           <Container width="content" className="text-center text-xs text-muted">
-            Three-Tier Console — an open operations console for AWS three-tier architectures. Connect a read-only IAM
+            Three-Tier Console - an open operations console for AWS three-tier architectures. Connect a read-only IAM
             role to see live metrics, topology and costs.
           </Container>
         </footer>

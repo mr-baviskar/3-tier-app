@@ -6,7 +6,7 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
-      // Platform UI fonts only — no web-font request, so there is nothing
+      // Platform UI fonts only - no web-font request, so there is nothing
       // render-blocking and no font-swap layout shift (better LCP/CLS).
       fontFamily: {
         sans: ['ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
@@ -49,7 +49,7 @@ export default {
         lg: '10px',
         xl: '10px',
       },
-      // Minimal shadows — differentiation comes from 1px borders, not glow.
+      // Minimal shadows - differentiation comes from 1px borders, not glow.
       boxShadow: {
         card: '0 1px 2px rgb(0 0 0 / 0.05)',
         pop: '0 6px 20px rgb(0 0 0 / 0.10)',
@@ -65,7 +65,7 @@ export default {
         '3xl': '1920px',
         '4xl': '2560px',
       },
-      // Motion tokens — SLOW, SOFT, SMOOTH. Micro 300ms, UI 450ms, overlays 450ms.
+      // Motion tokens - SLOW, SOFT, SMOOTH. Micro 300ms, UI 450ms, overlays 450ms.
       transitionDuration: {
         fast: '250ms',
         base: '300ms',
@@ -87,12 +87,12 @@ export default {
         // popovers (select menus, tooltips, dropdowns) any more. They sit
         // directly on top of other content and are portaled above the page, so
         // animating them (transform or opacity) promotes them to their own GPU
-        // layer — which some Chromium + Windows GPU paths then paint
+        // layer - which some Chromium + Windows GPU paths then paint
         // semi-transparently, letting the page behind bleed through. They now
         // appear instantly. See src/index.css for the matching popper guard.
         // Centered-dialog entrance. The dialog is positioned with
         // `left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2`, so the animation
-        // MUST carry that same translate — otherwise `fill-mode: both` freezes a
+        // MUST carry that same translate - otherwise `fill-mode: both` freezes a
         // bare `scale()` and the transform utilities are overridden, pushing the
         // modal to the bottom-right instead of the center.
         'dialog-in': {
@@ -122,7 +122,7 @@ export default {
           to: { transform: 'translateY(0)' },
         },
       },
-      // Slow, soft, smooth — transform/opacity only, gentle easing, no bounce.
+      // Slow, soft, smooth - transform/opacity only, gentle easing, no bounce.
       animation: {
         'fade-in': 'fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) both',
         fade: 'fade 250ms cubic-bezier(0.22, 1, 0.36, 1) both',

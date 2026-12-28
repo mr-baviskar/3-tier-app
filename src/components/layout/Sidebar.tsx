@@ -23,7 +23,7 @@ function NavSection({
       )}
       {label && collapsed && <div className="mx-3 my-2 border-t border-border/60" aria-hidden />}
       {items.map((item) => (
-        <Tooltip key={item.path} content={`${item.label} — ${item.description}`} side={collapsed ? 'right' : 'top'}>
+        <Tooltip key={item.path} content={`${item.label} - ${item.description}`} side={collapsed ? 'right' : 'top'}>
           <NavLink
             to={item.path}
             end={item.path === '/'}

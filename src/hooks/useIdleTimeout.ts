@@ -9,7 +9,7 @@ const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as con
 /**
  * Sign the user out after a period of inactivity, as a defence-in-depth measure
  * for unattended devices. The window is configurable in Settings (0 disables
- * it). This complements — never replaces — server-side token expiry: the
+ * it). This complements - never replaces - server-side token expiry: the
  * session is revoked locally and, for Supabase accounts, the refresh token is
  * dropped so it cannot be replayed.
  */

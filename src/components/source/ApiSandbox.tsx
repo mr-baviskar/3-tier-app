@@ -15,7 +15,7 @@ const METHODS = ['GET', 'POST', 'PUT', 'DELETE'] as const;
 type Method = (typeof METHODS)[number];
 
 /**
- * The sandbox may only call the app's OWN API surface — never an arbitrary
+ * The sandbox may only call the app's OWN API surface - never an arbitrary
  * host. This blocks the sandbox from being repurposed as a generic open proxy
  * (SSRF-style abuse) while still exercising every real backend endpoint.
  */

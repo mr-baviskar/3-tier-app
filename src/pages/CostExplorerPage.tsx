@@ -114,7 +114,7 @@ export default function CostExplorerPage() {
     );
   }
 
-  // Real values only — no deltas, forecasts or projections are derived.
+  // Real values only - no deltas, forecasts or projections are derived.
   const { total, currency, periodStart, periodEnd, label } = data;
   const services = [...data.byService].sort((a, b) => b.amount - a.amount);
   const chartData = services.slice(0, CHART_LIMIT);
@@ -175,7 +175,7 @@ export default function CostExplorerPage() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label="Spend (period)"
-          value={total != null ? formatCurrency(total) : '—'}
+          value={total != null ? formatCurrency(total) : '-'}
           unit={currency ?? undefined}
           icon={<Coins className="h-4 w-4" />}
           tone="brand"
@@ -197,7 +197,7 @@ export default function CostExplorerPage() {
         />
         <StatCard
           label="Average per service"
-          value={averagePerService != null ? formatCurrency(averagePerService) : '—'}
+          value={averagePerService != null ? formatCurrency(averagePerService) : '-'}
           icon={<BadgeDollarSign className="h-4 w-4" />}
           tone="neutral"
           hint={averagePerService != null ? 'total ÷ services' : 'No cost data'}

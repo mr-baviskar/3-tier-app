@@ -94,7 +94,7 @@ export default function DocsPage() {
     <div className="space-y-5">
       <PageHeader
         title="Documentation & Knowledge Base"
-        description="Architecture, deployment, security and troubleshooting guides for the three-tier stack — with a built-in self-test."
+        description="Architecture, deployment, security and troubleshooting guides for the three-tier stack - with a built-in self-test."
         badge={<Badge tone="brand">{DOCS.length} guides</Badge>}
       />
 

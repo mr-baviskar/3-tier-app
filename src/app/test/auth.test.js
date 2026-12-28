@@ -17,7 +17,7 @@ import {
 const app = createApp({ serveStatic: false });
 const CSRF = { 'X-Requested-With': 'aws-three-tier-console' };
 
-describe('auth endpoints — request hardening', () => {
+describe('auth endpoints - request hardening', () => {
   it('rejects a state-changing auth call without the anti-CSRF header', async () => {
     const res = await request(app)
       .post('/api/auth/signin')
@@ -28,7 +28,7 @@ describe('auth endpoints — request hardening', () => {
 
   it('reports AUTH_UNAVAILABLE when Supabase is not configured', async () => {
     // The test environment has no SUPABASE_URL/ANON_KEY, so the proxy cannot
-    // forward — it must degrade to a clear, non-crashing 503.
+    // forward - it must degrade to a clear, non-crashing 503.
     const res = await request(app)
       .post('/api/auth/signin')
       .set(CSRF)
@@ -45,7 +45,7 @@ describe('auth endpoints — request hardening', () => {
   });
 });
 
-describe('authGate — password policy', () => {
+describe('authGate - password policy', () => {
   it('accepts a strong password', () => {
     expect(passwordSchema.safeParse('correct-horse-battery').success).toBe(true);
   });
@@ -72,7 +72,7 @@ describe('authGate — password policy', () => {
   });
 });
 
-describe('authGate — per-account lockout', () => {
+describe('authGate - per-account lockout', () => {
   beforeEach(() => resetAuthGate());
 
   it('blocks an account after the failure threshold and clears on success', () => {

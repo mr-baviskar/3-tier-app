@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * Connection indicator. Shows a live green chip when an AWS account is
- * connected, and an honest amber "Not connected" chip otherwise — never a fake
+ * connected, and an honest amber "Not connected" chip otherwise - never a fake
  * "connected" state.
  */
 export function ConnectionStatus({ className }: { className?: string }) {
@@ -48,7 +48,7 @@ export function ConnectionStatus({ className }: { className?: string }) {
   }
 
   return (
-    <Tooltip content="No AWS account connected — connect a read-only role for live metrics">
+    <Tooltip content="No AWS account connected - connect a read-only role for live metrics">
       <Link
         to="/connect-aws"
         aria-label="No AWS account connected. Connect a read-only role for live metrics."

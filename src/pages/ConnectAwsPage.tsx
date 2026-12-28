@@ -46,7 +46,7 @@ const PERMISSION_GROUPS: { service: string; detail: string }[] = [
   { service: 'Elastic Load Balancing', detail: 'Describe load balancers, target groups and health.' },
   { service: 'RDS', detail: 'Describe DB instances and clusters.' },
   { service: 'Cost Explorer', detail: 'Read cost and usage for the last 30 days.' },
-  { service: 'STS', detail: 'GetCallerIdentity only — used to verify the role.' },
+  { service: 'STS', detail: 'GetCallerIdentity only - used to verify the role.' },
 ];
 
 export default function ConnectAwsPage() {
@@ -238,7 +238,7 @@ export default function ConnectAwsPage() {
               <ul className="grid gap-3 sm:grid-cols-3">
                 {[
                   { icon: Lock, title: 'No access keys', body: 'Nothing long-lived to copy, store or leak.' },
-                  { icon: ShieldCheck, title: 'Read-only', body: 'Only Describe/Get/List calls — no writes, ever.' },
+                  { icon: ShieldCheck, title: 'Read-only', body: 'Only Describe/Get/List calls - no writes, ever.' },
                   { icon: Undo2, title: 'Revocable', body: 'Delete the role or the stack to revoke instantly.' },
                 ].map((f) => (
                   <li key={f.title} className="rounded-lg border border-border bg-surface-2/40 p-4">
@@ -273,7 +273,7 @@ export default function ConnectAwsPage() {
                 <CopyButton value={data.externalId} label="Copy External ID" />
               </div>
               <p className="text-xs text-muted">
-                Keep this ID stable — it does not change between attempts. Paste it into the <code>ExternalId</code>{' '}
+                Keep this ID stable - it does not change between attempts. Paste it into the <code>ExternalId</code>{' '}
                 parameter of the template in the next step.
               </p>
             </div>
@@ -406,7 +406,7 @@ export default function ConnectAwsPage() {
               )}
 
               <div className="flex flex-wrap items-center gap-3">
-                <Tooltip content="Assume the role and verify it is reachable — nothing is saved">
+                <Tooltip content="Assume the role and verify it is reachable - nothing is saved">
                   <Button variant="outline" onClick={onTest} disabled={testing || connecting}>
                     {testing && <Loader2 className="h-4 w-4 animate-spin" />}
                     Test connection

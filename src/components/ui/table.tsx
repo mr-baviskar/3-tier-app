@@ -42,7 +42,7 @@ export interface Column<T> {
 
 /**
  * A table that becomes a stack of cards below `md`. The same column
- * definitions drive both layouts, so they can never drift apart — and a wide
+ * definitions drive both layouts, so they can never drift apart - and a wide
  * table can never introduce horizontal page scroll on a phone.
  */
 export function DataTable<T>({
