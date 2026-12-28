@@ -9,6 +9,7 @@ import { CommandPalette } from './CommandPalette';
 import { KeyboardShortcuts } from './KeyboardShortcuts';
 import { OnboardingTour } from './OnboardingTour';
 import { ACCOUNT_ITEMS, ALL_NAV_ITEMS, OPS_ITEMS } from '@/lib/nav';
+import { useI18n, type TranslationKey } from '@/lib/i18n';
 
 const GOTO: Record<string, string> = { c: '/', t: '/topology', m: '/modules', e: '/environments', s: '/source', d: '/docs', l: '/logs', x: '/costs', u: '/manual', p: '/permissions' };
 
@@ -18,23 +19,23 @@ const GOTO: Record<string, string> = { c: '/', t: '/topology', m: '/modules', e:
  * being left on "Sign in" after authentication. Exact paths win; otherwise the
  * matching nav item's label is used.
  */
-const TITLE_BY_PATH: Record<string, string> = {
-  '/': 'Console',
-  '/topology': 'Topology',
-  '/modules': 'Modules',
-  '/environments': 'Environments',
-  '/source': 'Source & API sandbox',
-  '/costs': 'Cost Explorer',
-  '/security': 'Security',
-  '/logs': 'Logs',
-  '/deployments': 'Deployments',
-  '/docs': 'Docs',
-  '/docs/aws': 'Connecting AWS',
-  '/permissions': 'Permissions',
-  '/manual': 'User Manual',
-  '/dashboard': 'Dashboard',
-  '/connect-aws': 'Connections',
-  '/settings': 'Settings',
+const TITLE_KEY_BY_PATH: Record<string, TranslationKey> = {
+  '/': 'cnav.console.label',
+  '/topology': 'cnav.topology.label',
+  '/modules': 'cnav.modules.label',
+  '/environments': 'cnav.environments.label',
+  '/source': 'title.source',
+  '/costs': 'cnav.costs.label',
+  '/security': 'cnav.security.label',
+  '/logs': 'cnav.logs.label',
+  '/deployments': 'cnav.deployments.label',
+  '/docs': 'cnav.docs.label',
+  '/docs/aws': 'title.docsAws',
+  '/permissions': 'cnav.permissions.label',
+  '/manual': 'cnav.manual.label',
+  '/dashboard': 'cnav.dashboard.label',
+  '/connect-aws': 'cnav.connections.label',
+  '/settings': 'cnav.settings.label',
 };
 
 function isTyping(el: EventTarget | null) {
@@ -49,6 +50,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const setShortcutsOpen = useAppStore((s) => s.setShortcutsOpen);
   const toggleSidebar = useAppStore((s) => s.toggleSidebar);
   const waitG = useRef(false);
+  const { t } = useI18n();
 
   // Scroll to top on route change (no layout shift).
   useEffect(() => {
@@ -57,12 +59,12 @@ export function AppShell({ children }: { children?: ReactNode }) {
 
   // Keep the browser-tab title in sync with the active console route.
   useEffect(() => {
-    const label =
-      TITLE_BY_PATH[location.pathname] ??
-      ALL_NAV_ITEMS.find((n) => n.path === location.pathname)?.label ??
-      'Console';
-    document.title = `${label} · Three-Tier Console`;
-  }, [location.pathname]);
+    const key =
+      TITLE_KEY_BY_PATH[location.pathname] ??
+      ALL_NAV_ITEMS.find((n) => n.path === location.pathname)?.labelKey ??
+      'cnav.console.label';
+    document.title = `${t(key)} · Three-Tier Console`;
+  }, [location.pathname, t]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -99,12 +101,12 @@ export function AppShell({ children }: { children?: ReactNode }) {
 
   const current = ALL_NAV_ITEMS.find((n) => (n.path === '/' ? location.pathname === '/' : location.pathname.startsWith(n.path)));
   const section = !current
-    ? 'Console'
+    ? t('csec.console')
     : ACCOUNT_ITEMS.some((n) => n.path === current.path)
-      ? 'Account'
+      ? t('csec.account')
       : OPS_ITEMS.some((n) => n.path === current.path)
-        ? 'Operations'
-        : 'Console';
+        ? t('csec.operations')
+        : t('csec.console');
 
   return (
     <div className="flex min-h-dvh bg-bg">
@@ -112,19 +114,19 @@ export function AppShell({ children }: { children?: ReactNode }) {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-md focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-brand-fg"
       >
-        Skip to content
+        {t('shell.skipToContent')}
       </a>
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar />
         <main id="main-content" className="flex-1 pb-10 pt-6">
           <Container width="content">
-            <nav aria-label="Breadcrumb" className="mb-5 hidden items-center gap-2 text-xs text-muted md:flex">
+            <nav aria-label={t('shell.breadcrumbAria')} className="mb-5 hidden items-center gap-2 text-xs text-muted md:flex">
               <span className="text-fg">{section}</span>
               {current && (
                 <>
                   <span aria-hidden>/</span>
-                  <span className="text-fg">{current.label}</span>
+                  <span className="text-fg">{t(current.labelKey)}</span>
                 </>
               )}
             </nav>
@@ -134,8 +136,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
         </main>
         <footer className="border-t border-border pb-[calc(4rem+env(safe-area-inset-bottom)+1.5rem)] pt-6 md:pb-6">
           <Container width="content" className="text-center text-xs text-muted">
-            Three-Tier Console - an open operations console for AWS three-tier architectures. Connect a read-only IAM
-            role to see live metrics, topology and costs.
+            {t('shell.footer')}
           </Container>
         </footer>
       </div>

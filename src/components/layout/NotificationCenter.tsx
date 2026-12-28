@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { relativeTime } from '@/lib/utils';
+import { useI18n } from '@/lib/i18n';
 import type { InfraEvent } from '@/lib/api';
 
 const severityTone = {
@@ -22,20 +23,20 @@ const severityTone = {
 export function NotificationCenter() {
   const notifications = useAppStore((s) => s.notifications);
   const clear = useAppStore((s) => s.clearNotifications);
+  const { t } = useI18n();
+
+  const tooltip =
+    notifications.length === 0
+      ? t('notif.tooltipNone')
+      : notifications.length === 1
+        ? t('notif.tooltipOne')
+        : t('notif.tooltipMany', { count: notifications.length });
 
   return (
     <DropdownMenu.Root>
-      <Tooltip
-        content={
-          notifications.length > 0
-            ? `Notifications - ${notifications.length} recent alarm, deploy and scaling ${
-                notifications.length === 1 ? 'event' : 'events'
-              }`
-            : 'Notifications - no new events'
-        }
-      >
+      <Tooltip content={tooltip}>
         <DropdownMenu.Trigger asChild>
-          <Button variant="ghost" size="icon" aria-label={`Notifications (${notifications.length})`} className="relative">
+          <Button variant="ghost" size="icon" aria-label={t('notif.aria', { count: notifications.length })} className="relative">
             <Bell className="h-4 w-4" />
             {notifications.length > 0 && (
               <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white">
@@ -52,21 +53,19 @@ export function NotificationCenter() {
           className="z-50 w-80 rounded-lg border border-border bg-surface p-2 shadow-pop"
         >
           <div className="flex items-center justify-between px-2 py-1.5">
-            <span className="text-sm font-semibold">Notifications</span>
+            <span className="text-sm font-semibold">{t('notif.title')}</span>
             {notifications.length > 0 && (
               <button
                 onClick={clear}
                 className="text-xs text-muted hover:text-fg focus-ring rounded px-1"
               >
-                Clear all
+                {t('notif.clearAll')}
               </button>
             )}
           </div>
           <div className="max-h-80 overflow-auto">
             {notifications.length === 0 ? (
-              <p className="px-2 py-8 text-center text-sm text-muted">
-                No alerts yet. Events from your connected resources will appear here.
-              </p>
+              <p className="px-2 py-8 text-center text-sm text-muted">{t('notif.empty')}</p>
             ) : (
               notifications.map((n) => <NotificationRow key={n.id} event={n} />)
             )}

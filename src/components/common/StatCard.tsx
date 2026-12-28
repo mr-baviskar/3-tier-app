@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip } from '@/components/ui/tooltip';
 import { Sparkline } from '@/components/charts/Sparkline';
 import { CHART_COLORS } from '@/components/charts/palette';
+import { useI18n } from '@/lib/i18n';
 
 const toneColor: Record<NonNullable<StatCardProps['tone']>, string> = {
   neutral: CHART_COLORS.muted,
@@ -46,6 +47,7 @@ export function StatCard({
   hint,
   className,
 }: StatCardProps) {
+  const { t } = useI18n();
   const toneClass = {
     neutral: 'text-fg',
     success: 'text-success',
@@ -87,7 +89,7 @@ export function StatCard({
               )}
             >
               <DeltaIcon className="h-3 w-3" aria-hidden />
-              <span className="sr-only">{delta >= 0 ? 'increased' : 'decreased'} by </span>
+              <span className="sr-only">{t(delta >= 0 ? 'state.increaseBy' : 'state.decreaseBy')} </span>
               {Math.abs(delta).toFixed(1)}%
             </span>
           )}
@@ -100,7 +102,7 @@ export function StatCard({
       )}
       {sparkline && sparkline.length > 1 && (
         <div className="mt-3">
-          <Sparkline data={sparkline} color={toneColor[tone]} label={`${label} trend`} className="h-8" />
+          <Sparkline data={sparkline} color={toneColor[tone]} label={t('stat.trend', { label })} className="h-8" />
         </div>
       )}
     </Card>

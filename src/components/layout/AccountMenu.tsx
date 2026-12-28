@@ -11,13 +11,14 @@ import { Avatar } from '@/components/common/Avatar';
 import { ConnectionStatus } from './ConnectionStatus';
 import { ACCOUNT_ITEMS } from '@/lib/nav';
 import { useAuth } from '@/lib/auth';
+import { useI18n, type TranslationKey } from '@/lib/i18n';
 import { useAppStore, type Theme } from '@/store/useAppStore';
 import { cn } from '@/lib/utils';
 
-const THEME_OPTIONS: { value: Theme; label: string; icon: typeof Sun }[] = [
-  { value: 'light', label: 'Light', icon: Sun },
-  { value: 'dark', label: 'Dark', icon: Moon },
-  { value: 'system', label: 'System', icon: Monitor },
+const THEME_OPTIONS: { value: Theme; labelKey: TranslationKey; icon: typeof Sun }[] = [
+  { value: 'light', labelKey: 'account.themeLight', icon: Sun },
+  { value: 'dark', labelKey: 'account.themeDark', icon: Moon },
+  { value: 'system', labelKey: 'account.themeSystem', icon: Monitor },
 ];
 
 /**
@@ -34,11 +35,12 @@ export function AccountMenu() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
+  const { t } = useI18n();
 
   if (!user) {
     return (
       <Button variant="outline" size="sm" onClick={() => navigate('/login')}>
-        Sign in
+        {t('account.signIn')}
       </Button>
     );
   }
@@ -48,12 +50,12 @@ export function AccountMenu() {
     setBusy(true);
     try {
       await signOut();
-      toast.success('Signed out');
+      toast.success(t('account.signedOut'));
       setOpen(false);
       setConfirmOpen(false);
       navigate('/welcome');
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Sign out failed');
+      toast.error(err instanceof Error ? err.message : t('account.signOutFailed'));
     } finally {
       setBusy(false);
     }
@@ -62,11 +64,11 @@ export function AccountMenu() {
   return (
     <>
       <Drawer open={open} onOpenChange={setOpen}>
-        <Tooltip content="Open the account menu - profile, appearance and sign out">
+        <Tooltip content={t('account.openTooltip')}>
           <button
             onClick={() => setOpen(true)}
             className="inline-flex h-11 items-center gap-2 rounded-md px-1.5 transition duration-base hover:bg-surface-2 focus-ring sm:pr-3"
-            aria-label="Open account menu"
+            aria-label={t('account.openAria')}
           >
             <Avatar name={user.fullName} email={user.email} src={user.avatarUrl} size={30} />
             <span className="hidden min-w-0 max-w-[9rem] text-left leading-tight sm:block lg:max-w-[15rem]">
@@ -78,22 +80,22 @@ export function AccountMenu() {
 
         <DrawerContent side="right" aria-describedby="account-drawer-desc">
           <DrawerHeader>
-            <DrawerTitle className="text-base">Account</DrawerTitle>
-            <DrawerDescription id="account-drawer-desc">{user.fullName ?? 'Signed in'}</DrawerDescription>
+            <DrawerTitle className="text-base">{t('account.title')}</DrawerTitle>
+            <DrawerDescription id="account-drawer-desc">{user.fullName ?? t('account.signedIn')}</DrawerDescription>
           </DrawerHeader>
 
           <div className="flex items-center justify-between gap-3 border-b border-border p-5">
             <div className="flex min-w-0 items-center gap-3">
               <Avatar name={user.fullName} email={user.email} src={user.avatarUrl} size={44} />
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-fg">{user.fullName ?? 'Account'}</p>
+                <p className="truncate text-sm font-medium text-fg">{user.fullName ?? t('account.title')}</p>
                 <p className="truncate text-xs text-muted">{user.email}</p>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">
                   <Badge tone={mode === 'demo' ? 'warning' : 'success'} dot>
-                    {mode === 'demo' ? 'Local session' : 'Supabase'}
+                    {mode === 'demo' ? t('account.localSession') : 'Supabase'}
                   </Badge>
                   {!user.emailVerified && user.provider === 'email' && user.email && mode !== 'demo' && (
-                    <Badge tone="info">Unverified</Badge>
+                    <Badge tone="info">{t('account.unverified')}</Badge>
                   )}
                 </div>
               </div>
@@ -101,7 +103,7 @@ export function AccountMenu() {
             <ConnectionStatus />
           </div>
 
-          <nav className="flex-1 space-y-1 p-3" aria-label="Account">
+          <nav className="flex-1 space-y-1 p-3" aria-label={t('account.title')}>
             {ACCOUNT_ITEMS.map((item) => (
               <NavLink
                 key={item.path}
@@ -115,16 +117,16 @@ export function AccountMenu() {
                 }
               >
                 <item.icon className="h-4 w-4 shrink-0" />
-                {item.label}
+                {t(item.labelKey)}
               </NavLink>
             ))}
           </nav>
 
           <div className="space-y-3 border-t border-border p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted">Appearance</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted">{t('account.appearance')}</p>
             <div
               role="radiogroup"
-              aria-label="Theme"
+              aria-label={t('account.theme')}
               className="grid grid-cols-3 gap-1 rounded-md border border-border bg-surface-2 p-1"
             >
               {THEME_OPTIONS.map((option) => {
@@ -142,7 +144,7 @@ export function AccountMenu() {
                     )}
                   >
                     <option.icon className="h-3.5 w-3.5" aria-hidden />
-                    {option.label}
+                    {t(option.labelKey)}
                   </button>
                 );
               })}
@@ -156,7 +158,7 @@ export function AccountMenu() {
               className="focus-ring flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-muted transition duration-fast hover:bg-surface-2 hover:text-fg"
             >
               <Keyboard className="h-4 w-4 shrink-0" />
-              Keyboard shortcuts
+              {t('account.shortcuts')}
             </button>
           </div>
 
@@ -171,7 +173,7 @@ export function AccountMenu() {
               disabled={busy}
             >
               <LogOut className="h-4 w-4" />
-              Sign out
+              {t('account.signOut')}
             </Button>
           </div>
         </DrawerContent>
@@ -179,17 +181,15 @@ export function AccountMenu() {
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent>
-          <DialogTitle className="text-base font-semibold">Sign out?</DialogTitle>
-          <DialogDescription className="mt-1 text-sm text-muted">
-            You’ll be returned to the welcome page and will need to sign in again to reach the console.
-          </DialogDescription>
+          <DialogTitle className="text-base font-semibold">{t('account.signOutTitle')}</DialogTitle>
+          <DialogDescription className="mt-1 text-sm text-muted">{t('account.signOutBody')}</DialogDescription>
           <div className="mt-5 flex justify-end gap-2">
             <DialogClose asChild>
-              <Button variant="outline">Cancel</Button>
+              <Button variant="outline">{t('account.cancel')}</Button>
             </DialogClose>
             <Button variant="danger" onClick={confirmSignOut} disabled={busy}>
               <LogOut className="h-4 w-4" />
-              {busy ? 'Signing out…' : 'Sign out'}
+              {busy ? t('account.signingOut') : t('account.signOut')}
             </Button>
           </div>
         </DialogContent>

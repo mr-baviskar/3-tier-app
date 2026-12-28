@@ -1,6 +1,8 @@
 import { Search } from 'lucide-react';
 import { useAppStore } from '@/store/useAppStore';
+import { useI18n } from '@/lib/i18n';
 import { Container } from '@/components/common/Container';
+import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { NotificationCenter } from './NotificationCenter';
@@ -15,6 +17,7 @@ import { BrandMark } from './Sidebar';
  */
 export function Topbar() {
   const setCommandOpen = useAppStore((s) => s.setCommandOpen);
+  const { t } = useI18n();
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface">
@@ -23,14 +26,14 @@ export function Topbar() {
           <BrandMark />
         </div>
 
-        <Tooltip content="Open the command palette - search, jump to a page and run actions (⌘K)">
+        <Tooltip content={t('topbar.paletteTooltip')}>
           <button
             onClick={() => setCommandOpen(true)}
             className="ml-auto hidden h-9 w-full max-w-xs items-center gap-2 rounded-md border border-border bg-surface-2 px-3 text-sm text-muted transition duration-base hover:border-brand/40 hover:text-fg focus-ring md:flex"
-            aria-label="Open command palette"
+            aria-label={t('topbar.paletteAria')}
           >
             <Search className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="truncate">Search or jump to…</span>
+            <span className="truncate">{t('topbar.searchPlaceholder')}</span>
             <kbd className="ml-auto shrink-0 rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px]">
               ⌘K
             </kbd>
@@ -38,17 +41,18 @@ export function Topbar() {
         </Tooltip>
 
         <div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0">
-          <Tooltip content="Open the command palette">
+          <Tooltip content={t('topbar.openPalette')}>
             <Button
               variant="ghost"
               size="icon"
               className="md:hidden"
-              aria-label="Search"
+              aria-label={t('topbar.searchAria')}
               onClick={() => setCommandOpen(true)}
             >
               <Search className="h-5 w-5" />
             </Button>
           </Tooltip>
+          <LanguageSwitcher />
           <NotificationCenter />
           <AccountMenu />
         </div>

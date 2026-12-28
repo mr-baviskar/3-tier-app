@@ -16,24 +16,25 @@ import {
   KeyRound,
   type LucideIcon,
 } from 'lucide-react';
+import type { TranslationKey } from '@/lib/i18n';
 
 export interface NavItem {
   path: string;
-  label: string;
+  labelKey: TranslationKey;
   /** Short label for the 5-slot mobile bottom bar (never wraps). */
-  shortLabel: string;
+  shortKey: TranslationKey;
   icon: LucideIcon;
-  description: string;
+  descKey: TranslationKey;
 }
 
 /** Primary console navigation. */
 export const NAV_ITEMS: NavItem[] = [
-  { path: '/', label: 'Console', shortLabel: 'Console', icon: LayoutDashboard, description: 'Metrics, health & real resources' },
-  { path: '/modules', label: 'Modules', shortLabel: 'Modules', icon: Boxes, description: 'Terraform module explorer' },
-  { path: '/environments', label: 'Environments', shortLabel: 'Envs', icon: Layers, description: 'Compare environments & estimate cost' },
-  { path: '/source', label: 'Source', shortLabel: 'Source', icon: Code2, description: 'Source code viewer & API sandbox' },
-  { path: '/docs', label: 'Docs', shortLabel: 'Docs', icon: BookOpen, description: 'Guides, playbooks & onboarding' },
-  { path: '/manual', label: 'User Manual', shortLabel: 'Manual', icon: BookMarked, description: 'Interactive guide to using the console' },
+  { path: '/', labelKey: 'cnav.console.label', shortKey: 'cnav.console.short', icon: LayoutDashboard, descKey: 'cnav.console.desc' },
+  { path: '/modules', labelKey: 'cnav.modules.label', shortKey: 'cnav.modules.short', icon: Boxes, descKey: 'cnav.modules.desc' },
+  { path: '/environments', labelKey: 'cnav.environments.label', shortKey: 'cnav.environments.short', icon: Layers, descKey: 'cnav.environments.desc' },
+  { path: '/source', labelKey: 'cnav.source.label', shortKey: 'cnav.source.short', icon: Code2, descKey: 'cnav.source.desc' },
+  { path: '/docs', labelKey: 'cnav.docs.label', shortKey: 'cnav.docs.short', icon: BookOpen, descKey: 'cnav.docs.desc' },
+  { path: '/manual', labelKey: 'cnav.manual.label', shortKey: 'cnav.manual.short', icon: BookMarked, descKey: 'cnav.manual.desc' },
 ];
 
 /**
@@ -44,19 +45,19 @@ export const BOTTOM_NAV_ITEMS: NavItem[] = NAV_ITEMS.filter((i) => i.path !== '/
 
 /** Operations surfaces - secondary nav, surfaced in the sidebar and mobile sheet. */
 export const OPS_ITEMS: NavItem[] = [
-  { path: '/topology', label: 'Topology', shortLabel: 'Topology', icon: Network, description: 'Architecture diagram & layers' },
-  { path: '/costs', label: 'Cost Explorer', shortLabel: 'Costs', icon: Coins, description: 'Spend, forecast & savings' },
-  { path: '/security', label: 'Security', shortLabel: 'Security', icon: ShieldCheck, description: 'Findings, network & IAM posture' },
-  { path: '/logs', label: 'Logs', shortLabel: 'Logs', icon: ScrollText, description: 'Log & event stream' },
-  { path: '/deployments', label: 'Deployments', shortLabel: 'Deploys', icon: Rocket, description: 'CI/CD pipeline & rollbacks' },
+  { path: '/topology', labelKey: 'cnav.topology.label', shortKey: 'cnav.topology.short', icon: Network, descKey: 'cnav.topology.desc' },
+  { path: '/costs', labelKey: 'cnav.costs.label', shortKey: 'cnav.costs.short', icon: Coins, descKey: 'cnav.costs.desc' },
+  { path: '/security', labelKey: 'cnav.security.label', shortKey: 'cnav.security.short', icon: ShieldCheck, descKey: 'cnav.security.desc' },
+  { path: '/logs', labelKey: 'cnav.logs.label', shortKey: 'cnav.logs.short', icon: ScrollText, descKey: 'cnav.logs.desc' },
+  { path: '/deployments', labelKey: 'cnav.deployments.label', shortKey: 'cnav.deployments.short', icon: Rocket, descKey: 'cnav.deployments.desc' },
 ];
 
 /** Account-scoped navigation, shown in the sidebar and the account drawer. */
 export const ACCOUNT_ITEMS: NavItem[] = [
-  { path: '/dashboard', label: 'Dashboard', shortLabel: 'Account', icon: Gauge, description: 'Connected account overview' },
-  { path: '/connect-aws', label: 'Connections', shortLabel: 'Connect', icon: PlugZap, description: 'Link a read-only AWS account' },
-  { path: '/permissions', label: 'Permissions', shortLabel: 'Perms', icon: KeyRound, description: 'Required read-only IAM actions' },
-  { path: '/settings', label: 'Settings', shortLabel: 'Settings', icon: Settings, description: 'Profile, appearance & security' },
+  { path: '/dashboard', labelKey: 'cnav.dashboard.label', shortKey: 'cnav.dashboard.short', icon: Gauge, descKey: 'cnav.dashboard.desc' },
+  { path: '/connect-aws', labelKey: 'cnav.connections.label', shortKey: 'cnav.connections.short', icon: PlugZap, descKey: 'cnav.connections.desc' },
+  { path: '/permissions', labelKey: 'cnav.permissions.label', shortKey: 'cnav.permissions.short', icon: KeyRound, descKey: 'cnav.permissions.desc' },
+  { path: '/settings', labelKey: 'cnav.settings.label', shortKey: 'cnav.settings.short', icon: Settings, descKey: 'cnav.settings.desc' },
 ];
 
 /** Flat list used by breadcrumbs and the command palette. */

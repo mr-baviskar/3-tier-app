@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { useI18n } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 
 export function EmptyState({
@@ -34,7 +35,7 @@ export function EmptyState({
 }
 
 export function ErrorState({
-  title = 'Something went wrong',
+  title,
   description,
   onRetry,
   className,
@@ -44,18 +45,20 @@ export function ErrorState({
   onRetry?: () => void;
   className?: string;
 }) {
+  const { t } = useI18n();
+
   return (
     <div className={cn('flex flex-col items-center justify-center gap-3 py-14 text-center', className)} role="alert">
       <div className="flex h-14 w-14 items-center justify-center rounded-full bg-danger/10 text-danger" aria-hidden>
         !
       </div>
       <div>
-        <p className="font-medium text-fg">{title}</p>
+        <p className="font-medium text-fg">{title ?? t('state.error')}</p>
         {description && <p className="mx-auto mt-1 max-w-sm text-sm text-muted">{description}</p>}
       </div>
       {onRetry && (
         <Button variant="outline" size="sm" onClick={onRetry}>
-          Try again
+          {t('state.tryAgain')}
         </Button>
       )}
     </div>

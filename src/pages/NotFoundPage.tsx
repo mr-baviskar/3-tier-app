@@ -28,14 +28,12 @@ export default function NotFoundPage({ standalone = false }: { standalone?: bool
 }
 
 function InShellNotFound() {
+  const { t } = useI18n();
   const suggestions = [...NAV_ITEMS.slice(1), ...OPS_ITEMS];
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Page not found"
-        description="That route doesn’t exist in the console. Here are some places that do."
-      />
+      <PageHeader title={t('notFound.title')} description={t('notFound.inBody')} />
       <Card>
         <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
           <span className="grid h-14 w-14 place-items-center rounded-full bg-surface-2 text-muted" aria-hidden>
@@ -43,18 +41,18 @@ function InShellNotFound() {
           </span>
           <div>
             <p className="text-lg font-semibold">404</p>
-            <p className="mt-1 text-sm text-muted">We couldn’t find the page you were looking for.</p>
+            <p className="mt-1 text-sm text-muted">{t('notFound.inNotFound')}</p>
           </div>
           <Link
             to="/"
             className="inline-flex h-10 items-center gap-2 rounded-md bg-brand px-4 text-sm font-medium text-brand-fg shadow-card transition duration-fast hover:brightness-110 focus-ring"
           >
-            <Home className="h-4 w-4" aria-hidden /> Back to console
+            <Home className="h-4 w-4" aria-hidden /> {t('notFound.backToConsole')}
           </Link>
         </CardContent>
       </Card>
 
-      <nav aria-label="Suggested pages" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <nav aria-label={t('notFound.suggestedAria')} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {suggestions.map((item) => (
           <Link
             key={item.path}
@@ -63,8 +61,8 @@ function InShellNotFound() {
           >
             <item.icon className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
             <span className="min-w-0">
-              <span className="block text-sm font-medium text-fg">{item.label}</span>
-              <span className="block text-xs text-muted">{item.description}</span>
+              <span className="block text-sm font-medium text-fg">{t(item.labelKey)}</span>
+              <span className="block text-xs text-muted">{t(item.descKey)}</span>
             </span>
           </Link>
         ))}

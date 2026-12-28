@@ -11,6 +11,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useAppStore } from '@/store/useAppStore';
+import { useI18n } from '@/lib/i18n';
 import { ACCOUNT_ITEMS, NAV_ITEMS, OPS_ITEMS } from '@/lib/nav';
 import { api } from '@/lib/api';
 import { DOCS } from '@/data/docs';
@@ -23,6 +24,7 @@ export function CommandPalette() {
   const pushRecent = useAppStore((s) => s.pushRecent);
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
+  const { t } = useI18n();
 
   const { data: modules } = useQuery({
     queryKey: ['modules', 'all'],
@@ -44,7 +46,7 @@ export function CommandPalette() {
     <Command.Dialog
       open={open}
       onOpenChange={setOpen}
-      label="Command palette"
+      label={t('palette.label')}
       shouldFilter
       // The positioning belongs on the dialog content element (the one carrying
       // role="dialog"); styling the inner Command instead leaves the dialog
@@ -55,40 +57,40 @@ export function CommandPalette() {
       <Command.Input
         value={search}
         onValueChange={setSearch}
-        placeholder="Search pages, modules, docs, actions…"
+        placeholder={t('palette.placeholder')}
         className="w-full border-b border-border bg-transparent px-4 py-3.5 text-sm text-fg placeholder:text-muted focus:outline-none"
       />
       <Command.List className="max-h-[60vh] overflow-auto p-2">
         <Command.Empty className="px-3 py-8 text-center text-sm text-muted">
-          No results for “{search}”.
+          {t('palette.empty', { query: search })}
         </Command.Empty>
 
-        <Group heading="Navigation">
+        <Group heading={t('palette.groupNavigation')}>
           {NAV_ITEMS.map((item) => (
-            <Item key={item.path} icon={item.icon} label={item.label} hint={item.description} onSelect={() => go(item.path, item.label)} />
+            <Item key={item.path} icon={item.icon} label={t(item.labelKey)} hint={t(item.descKey)} onSelect={() => go(item.path, t(item.labelKey))} />
           ))}
         </Group>
 
-        <Group heading="Operations">
+        <Group heading={t('palette.groupOperations')}>
           {OPS_ITEMS.map((item) => (
-            <Item key={item.path} icon={item.icon} label={item.label} hint={item.description} onSelect={() => go(item.path, item.label)} />
+            <Item key={item.path} icon={item.icon} label={t(item.labelKey)} hint={t(item.descKey)} onSelect={() => go(item.path, t(item.labelKey))} />
           ))}
         </Group>
 
-        <Group heading="Account">
+        <Group heading={t('palette.groupAccount')}>
           {ACCOUNT_ITEMS.map((item) => (
-            <Item key={item.path} icon={item.icon} label={item.label} hint={item.description} onSelect={() => go(item.path, item.label)} />
+            <Item key={item.path} icon={item.icon} label={t(item.labelKey)} hint={t(item.descKey)} onSelect={() => go(item.path, t(item.labelKey))} />
           ))}
         </Group>
 
-        <Group heading="Actions">
-          <Item icon={Moon} label="Switch to dark theme" onSelect={() => { setTheme('dark'); setOpen(false); }} />
-          <Item icon={Sun} label="Switch to light theme" onSelect={() => { setTheme('light'); setOpen(false); }} />
-          <Item icon={Keyboard} label="Show keyboard shortcuts" onSelect={() => { setShortcutsOpen(true); setOpen(false); }} />
+        <Group heading={t('palette.groupActions')}>
+          <Item icon={Moon} label={t('palette.darkTheme')} onSelect={() => { setTheme('dark'); setOpen(false); }} />
+          <Item icon={Sun} label={t('palette.lightTheme')} onSelect={() => { setTheme('light'); setOpen(false); }} />
+          <Item icon={Keyboard} label={t('palette.shortcuts')} onSelect={() => { setShortcutsOpen(true); setOpen(false); }} />
         </Group>
 
         {modules?.modules?.length ? (
-          <Group heading="Terraform modules">
+          <Group heading={t('palette.groupModules')}>
             {modules.modules.map((m) => (
               <Item
                 key={m.name}
@@ -101,7 +103,7 @@ export function CommandPalette() {
           </Group>
         ) : null}
 
-        <Group heading="Documentation">
+        <Group heading={t('palette.groupDocs')}>
           {DOCS.map((d) => (
             <Item
               key={d.id}
