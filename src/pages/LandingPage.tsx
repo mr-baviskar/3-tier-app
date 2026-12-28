@@ -16,9 +16,11 @@ import {
   HelpCircle,
   KeyRound,
   Layers,
+  LayoutDashboard,
   LockKeyhole,
   Menu,
   Network,
+  PlugZap,
   ShieldCheck,
   Terminal,
   Waypoints,
@@ -26,6 +28,9 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { AccountMenu } from '@/components/layout/AccountMenu';
+import { Avatar } from '@/components/common/Avatar';
+import { useAuth } from '@/lib/auth';
 import { Container } from '@/components/common/Container';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -315,6 +320,8 @@ function ArchitectureExplorer() {
 /* -------------------------------------------------------------------------- */
 
 export default function LandingPage() {
+  const { status, user } = useAuth();
+  const signedIn = status === 'authenticated' && Boolean(user);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState('#architecture');
@@ -434,18 +441,35 @@ export default function LandingPage() {
 
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
             <ThemeToggle />
-            <Link
-              to="/login"
-              className="hidden h-9 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium text-muted transition duration-base hover:bg-surface-2 hover:text-fg focus-ring sm:inline-flex"
-            >
-              Sign in
-            </Link>
-            <Link
-              to="/signup"
-              className="hidden h-9 items-center whitespace-nowrap rounded-md bg-brand px-3.5 text-sm font-medium text-brand-fg transition duration-base hover:brightness-110 focus-ring sm:inline-flex"
-            >
-              Get started
-            </Link>
+            {signedIn ? (
+              <>
+                <Link
+                  to="/"
+                  className="hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-md bg-brand px-3.5 text-sm font-medium text-brand-fg transition duration-base hover:brightness-110 focus-ring sm:inline-flex"
+                >
+                  <LayoutDashboard className="h-4 w-4" aria-hidden />
+                  Open console
+                </Link>
+                <AccountMenu />
+              </>
+            ) : status === 'loading' ? (
+              <span className="hidden h-9 w-28 animate-pulse rounded-md bg-surface-2 sm:block" aria-hidden />
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="hidden h-9 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium text-muted transition duration-base hover:bg-surface-2 hover:text-fg focus-ring sm:inline-flex"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/signup"
+                  className="hidden h-9 items-center whitespace-nowrap rounded-md bg-brand px-3.5 text-sm font-medium text-brand-fg transition duration-base hover:brightness-110 focus-ring sm:inline-flex"
+                >
+                  Get started
+                </Link>
+              </>
+            )}
             <Tooltip content={menuOpen ? 'Close the navigation menu' : 'Open the navigation menu'}>
               <button
                 ref={menuButtonRef}
@@ -520,20 +544,42 @@ export default function LandingPage() {
                   </Link>
                 </nav>
                 <div className="mt-3 grid grid-cols-2 gap-2 border-t border-border pt-3">
-                  <Link
-                    to="/login"
-                    onClick={() => setMenuOpen(false)}
-                    className="tap-target flex items-center justify-center rounded-md border border-border px-3 py-2.5 text-sm font-medium text-fg transition hover:bg-surface-2 focus-ring"
-                  >
-                    Sign in
-                  </Link>
-                  <Link
-                    to="/signup"
-                    onClick={() => setMenuOpen(false)}
-                    className="tap-target flex items-center justify-center rounded-md bg-brand px-3 py-2.5 text-sm font-medium text-brand-fg transition hover:brightness-110 focus-ring"
-                  >
-                    Get started
-                  </Link>
+                  {signedIn ? (
+                    <>
+                      <Link
+                        to="/settings"
+                        onClick={() => setMenuOpen(false)}
+                        className="tap-target flex items-center justify-center rounded-md border border-border px-3 py-2.5 text-sm font-medium text-fg transition hover:bg-surface-2 focus-ring"
+                      >
+                        Account
+                      </Link>
+                      <Link
+                        to="/"
+                        onClick={() => setMenuOpen(false)}
+                        className="tap-target flex items-center justify-center gap-1.5 rounded-md bg-brand px-3 py-2.5 text-sm font-medium text-brand-fg transition hover:brightness-110 focus-ring"
+                      >
+                        <LayoutDashboard className="h-4 w-4" aria-hidden />
+                        Open console
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        to="/login"
+                        onClick={() => setMenuOpen(false)}
+                        className="tap-target flex items-center justify-center rounded-md border border-border px-3 py-2.5 text-sm font-medium text-fg transition hover:bg-surface-2 focus-ring"
+                      >
+                        Sign in
+                      </Link>
+                      <Link
+                        to="/signup"
+                        onClick={() => setMenuOpen(false)}
+                        className="tap-target flex items-center justify-center rounded-md bg-brand px-3 py-2.5 text-sm font-medium text-brand-fg transition hover:brightness-110 focus-ring"
+                      >
+                        Get started
+                      </Link>
+                    </>
+                  )}
                 </div>
               </Container>
             </div>
@@ -554,20 +600,45 @@ export default function LandingPage() {
                 Metrics, topology, Terraform modules, environment diffs and cost in one read-only console. Connect your
                 own account with an External ID — no access keys, no write access, revoke any time.
               </p>
-              <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                <Link
-                  to="/signup"
-                  className="inline-flex h-[52px] items-center justify-center gap-2 rounded-md bg-brand px-6 text-base font-medium text-brand-fg transition duration-base hover:brightness-110 focus-ring"
-                >
-                  Create your account <ArrowRight className="h-4 w-4" aria-hidden />
-                </Link>
-                <Link
-                  to="/login"
-                  className="inline-flex h-[52px] items-center justify-center gap-2 rounded-md border border-border px-6 text-base font-medium text-fg transition duration-base hover:bg-surface-2 focus-ring"
-                >
-                  Sign in to the console
-                </Link>
-              </div>
+              {signedIn && user ? (
+                <>
+                  <div className="mt-6 inline-flex items-center gap-2.5 rounded-full border border-border bg-surface py-1.5 pl-1.5 pr-3.5 text-sm shadow-card">
+                    <Avatar name={user.fullName} email={user.email} src={user.avatarUrl} size={26} />
+                    <span className="text-muted">
+                      Signed in as <span className="font-medium text-fg">{user.fullName ?? user.email}</span>
+                    </span>
+                  </div>
+                  <div className="mt-6 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+                    <Link
+                      to="/"
+                      className="inline-flex h-[52px] items-center justify-center gap-2 rounded-md bg-brand px-6 text-base font-medium text-brand-fg transition duration-base hover:brightness-110 focus-ring"
+                    >
+                      Open the console <ArrowRight className="h-4 w-4" aria-hidden />
+                    </Link>
+                    <Link
+                      to="/connect-aws"
+                      className="inline-flex h-[52px] items-center justify-center gap-2 rounded-md border border-border px-6 text-base font-medium text-fg transition duration-base hover:bg-surface-2 focus-ring"
+                    >
+                      <PlugZap className="h-4 w-4" aria-hidden /> Connect your AWS account
+                    </Link>
+                  </div>
+                </>
+              ) : (
+                <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+                  <Link
+                    to="/signup"
+                    className="inline-flex h-[52px] items-center justify-center gap-2 rounded-md bg-brand px-6 text-base font-medium text-brand-fg transition duration-base hover:brightness-110 focus-ring"
+                  >
+                    Create your account <ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
+                  <Link
+                    to="/login"
+                    className="inline-flex h-[52px] items-center justify-center gap-2 rounded-md border border-border px-6 text-base font-medium text-fg transition duration-base hover:bg-surface-2 focus-ring"
+                  >
+                    Sign in to the console
+                  </Link>
+                </div>
+              )}
               <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted">
                 {['No credit card', 'Read-only AWS role (External ID)', 'Revoke access any time'].map((item) => (
                   <li key={item} className="flex items-center gap-2">
@@ -845,16 +916,33 @@ export default function LandingPage() {
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-muted">Account</p>
               <ul className="mt-3 space-y-2 text-sm">
-                <li>
-                  <Link to="/login" className="text-muted transition hover:text-fg focus-ring">
-                    Sign in
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/signup" className="text-muted transition hover:text-fg focus-ring">
-                    Create account
-                  </Link>
-                </li>
+                {signedIn ? (
+                  <>
+                    <li>
+                      <Link to="/" className="text-muted transition hover:text-fg focus-ring">
+                        Open console
+                      </Link>
+                    </li>
+                    <li>
+                      <Link to="/settings" className="text-muted transition hover:text-fg focus-ring">
+                        Account settings
+                      </Link>
+                    </li>
+                  </>
+                ) : (
+                  <>
+                    <li>
+                      <Link to="/login" className="text-muted transition hover:text-fg focus-ring">
+                        Sign in
+                      </Link>
+                    </li>
+                    <li>
+                      <Link to="/signup" className="text-muted transition hover:text-fg focus-ring">
+                        Create account
+                      </Link>
+                    </li>
+                  </>
+                )}
                 <li>
                   <Link to="/forgot-password" className="text-muted transition hover:text-fg focus-ring">
                     Reset password
